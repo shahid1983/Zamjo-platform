@@ -862,6 +862,7 @@
   </main>
 </div>
 <script>
+window.__zamjoFixAll=function(){const l=document.getElementById("login-screen")||document.querySelector(".login-wrap,.login-screen,#loginBox");const a=document.getElementById("app-shell")||document.querySelector(".app-shell,#dashboard-shell,main")?.parentElement;if(l)l.style.setProperty("display","none","important");if(a){a.style.setProperty("display","block","important");a.classList.remove("hidden","d-none");}const d=document.getElementById("panel-dashboard");if(d&&![...document.querySelectorAll(".panel-sec")].some(s=>s.classList.contains("active"))){d.classList.add("active");d.style.setProperty("display","block","important");}};
     window.__zamjoDbgHook = true;
     window.__setDbg = function(txt) {
       const b = document.getElementById("zamjo-dbg");
