@@ -1935,7 +1935,7 @@ const API_BASE = "https://zamjo-platform.onrender.com";
       body: JSON.stringify(payload)
     });
     if (res.ok) { clearProductImage(); showToast("Product Published Live!"); refreshAll(); }
-    else showToast("Error adding product");
+    else showToast(data.error || "Error adding product");
   }
 
   async function deleteProduct(id) {
