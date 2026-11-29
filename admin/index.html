@@ -867,6 +867,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
+const API_BASE = "https://zamjo-platform.onrender.com";
   document.getElementById("ex-date").valueAsDate = new Date();
 
   function calcPrice(base) {
@@ -1033,7 +1034,7 @@
 
   async function loadPnlReport() {
     const period = document.getElementById("pnl-period").value;
-    const res = await fetch(`/api/admin/pnl?period=${period}`);
+    const res = await fetch(`${API_BASE}/api/admin/pnl?period=${period}`);
     if (!res.ok) return;
     const data = await res.json();
 
@@ -1178,7 +1179,7 @@
       await loadSystemHealth();
       const q = encodeURIComponent(document.getElementById("usr-search-q")?.value.trim() || "");
       const m = encodeURIComponent(document.getElementById("tb-month")?.value.trim() || "2026-11");
-      const res = await fetch(`/api/admin/users-directory?q=${q}&month=${m}`);
+      const res = await fetch(`${API_BASE}/api/admin/users-directory?q=${q}&month=${m}`);
       if (!res.ok) return;
       const data = await res.json();
       const users = data.users || [];
@@ -1312,7 +1313,7 @@
 
   async function toggleFamilyUser(uid, makeFamily) {
     const note = makeFamily ? (prompt("Family tag note (optional, e.g. Brother / Khala / Relative):") || "Family") : "";
-    const res = await fetch(`/api/admin/users/${uid}/family`, {
+    const res = await fetch(`${API_BASE}/api/admin/users/${uid}/family`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ is_family_member: makeFamily, family_note: note })
@@ -1330,7 +1331,7 @@
     if (!uid) return showToast("Select a user");
     if (!super_coins && (!coupon_code || !discount_value)) return showToast("Enter Super Coins or Coupon Code + Value");
 
-    const res = await fetch(`/api/admin/users/${uid}/reward`, {
+    const res = await fetch(`${API_BASE}/api/admin/users/${uid}/reward`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ super_coins, coupon_code, discount_type, discount_value, min_order })
@@ -1386,7 +1387,7 @@
   async function updateSupportTicket(tid) {
     const status = document.getElementById(`tkt-st-${tid}`)?.value || "Contacted";
     const owner_notes = document.getElementById(`tkt-note-${tid}`)?.value || "";
-    const res = await fetch(`/api/admin/support-tickets/${tid}`, {
+    const res = await fetch(`${API_BASE}/api/admin/support-tickets/${tid}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status, owner_notes })
@@ -1783,12 +1784,12 @@
   }
 
   async function deleteClearanceItem(id) {
-    const res = await fetch(`/api/admin/clearance-stock/${id}`, { method: "DELETE" });
+    const res = await fetch(`${API_BASE}/api/admin/clearance-stock/${id}`, { method: "DELETE" });
     if (res.ok) { showToast("Removed from clearance"); loadClearanceAdmin(); }
   }
 
   async function toggleSale(id) {
-    await fetch(`/api/admin/sales/${id}/toggle`, { method: "PUT" });
+    await fetch(`${API_BASE}/api/admin/sales/${id}/toggle`, { method: "PUT" });
     refreshAll();
   }
 
@@ -1805,7 +1806,7 @@
       "Delivered": "Delivered successfully to customer",
       "Cancelled": "Order cancelled by admin"
     };
-    await fetch(`/api/admin/orders/${id}/status`, {
+    await fetch(`${API_BASE}/api/admin/orders/${id}/status`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ order_status, courier_name, tracking_id, tracking_note: noteMap[order_status] })
@@ -1823,7 +1824,7 @@
       "Delivered": "Delivered successfully to customer",
       "Cancelled": "Order cancelled by admin"
     };
-    await fetch(`/api/admin/orders/${id}/status`, {
+    await fetch(`${API_BASE}/api/admin/orders/${id}/status`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ order_status, tracking_note: noteMap[order_status] })
@@ -1937,7 +1938,7 @@
   }
 
   async function deleteProduct(id) {
-    await fetch(`/api/admin/products/${id}`, { method: "DELETE" });
+    await fetch(`${API_BASE}/api/admin/products/${id}`, { method: "DELETE" });
     showToast("Product Removed");
     refreshAll();
   }
@@ -1953,13 +1954,13 @@
 
 
   async function toggleCoupon(id) {
-    await fetch(`/api/admin/coupons/${id}/toggle`, { method: "PUT" });
+    await fetch(`${API_BASE}/api/admin/coupons/${id}/toggle`, { method: "PUT" });
     showToast("Coupon status updated!");
     refreshAll();
   }
 
   async function deleteCoupon(id) {
-    await fetch(`/api/admin/coupons/${id}`, { method: "DELETE" });
+    await fetch(`${API_BASE}/api/admin/coupons/${id}`, { method: "DELETE" });
     showToast("Coupon deleted!");
     refreshAll();
   }
@@ -2002,7 +2003,7 @@
   }
 
   async function updateReturn(id, status) {
-    await fetch(`/api/admin/returns/${id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) });
+    await fetch(`${API_BASE}/api/admin/returns/${id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) });
     showToast(`Return ${status}`);
     refreshAll();
   }
@@ -2025,7 +2026,7 @@
     if (res.ok) { showToast("Slot Deal Published!"); refreshAll(); }
   }
   async function deleteSlotDeal(id) {
-    await fetch(`/api/admin/tiered-deals/${id}`, { method: "DELETE" });
+    await fetch(`${API_BASE}/api/admin/tiered-deals/${id}`, { method: "DELETE" });
     showToast("Slot Deal Removed");
     refreshAll();
   }
@@ -2064,7 +2065,7 @@
   }
 
   async function adminConfirmOrderPaid(id, orderNumber) {
-    const res = await fetch(`/api/admin/orders/${id}/mark-paid`, { method: "POST" });
+    const res = await fetch(`${API_BASE}/api/admin/orders/${id}/mark-paid`, { method: "POST" });
     if (res.ok) {
       showToast(`✔ Order ${orderNumber} Marked PAID!`);
       refreshAll();
@@ -2123,7 +2124,7 @@
   }
 
   async function decideCancelRequest(id, status) {
-    const res = await fetch(`/api/admin/cancellation-requests/${id}`, {
+    const res = await fetch(`${API_BASE}/api/admin/cancellation-requests/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status })
@@ -2136,7 +2137,7 @@
 
 
   async function directAdminCancelOrder(id, orderNumber) {
-    const res = await fetch(`/api/admin/orders/${id}/cancel`, {
+    const res = await fetch(`${API_BASE}/api/admin/orders/${id}/cancel`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ reason: `Order ${orderNumber} cancelled by Admin` })
