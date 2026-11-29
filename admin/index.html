@@ -862,6 +862,13 @@
     </section>
 
   
+
+</main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+
 <section id="panel-ownerhub" class="panel-sec">
   <div class="card">
     <h3>Owner Hub &amp; Users</h3>
@@ -893,11 +900,6 @@
     <div class="tbl-wrap"><table><thead><tr><th>TICKET ID</th><th>SUBJECT</th><th>PRIORITY</th><th>STATUS</th></tr></thead><tbody><tr><td colspan="4" style="text-align:center;color:#64748b;">No open support tickets</td></tr></tbody></table></div>
   </div>
 </section>
-</main>
-</div>
-
-<div class="toast" id="toast"></div>
-
 <script>
 window.addEventListener("error",function(e){if(typeof showToast==="function")showToast("JS Error: "+(e.message||"unknown"));});window.addEventListener("unhandledrejection",function(e){if(typeof showToast==="function")showToast("Async Error: "+(e.reason&&e.reason.message?e.reason.message:String(e.reason||"unknown")));});
 
