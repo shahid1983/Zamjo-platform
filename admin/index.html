@@ -862,6 +862,8 @@
   </div>
 </section>
 <script>
+window.__activePanel="panel-dashboard";setInterval(()=>{if(!window.__activePanel)return;const act=document.getElementById(window.__activePanel);if(act&&getComputedStyle(act).display==="none"){act.classList.add("active");act.style.setProperty("display","block","important");act.style.setProperty("opacity","1","important");act.style.setProperty("visibility","visible","important");}},120);
+
 window.addEventListener("error",function(e){if(typeof showToast==="function")showToast("JS Error: "+(e.message||"unknown"));});window.addEventListener("unhandledrejection",function(e){if(typeof showToast==="function")showToast("Async Error: "+(e.reason&&e.reason.message?e.reason.message:String(e.reason||"unknown")));});
 
 const API_BASE = "https://zamjo-platform.onrender.com";
@@ -915,7 +917,7 @@ const API_BASE = "https://zamjo-platform.onrender.com";
       if (ov) { ov.classList.toggle("open", state); ov.classList.toggle("active", state); }
     }
 
-  function openPanel(name, btn) {
+  function openPanel(name,btn){window.__activePanel="panel-"+name;
       const t = document.getElementById("panel-" + name);
       if (!t) {
         if (typeof showToast === "function") showToast("Panel not found: " + name);
