@@ -1898,7 +1898,7 @@
         </div>
 
         <button class="add-cart-btn" style="padding:12px; font-size:14px;" onclick="submitLogin()">Login Securely →</button>
-        <p style="text-align:center; font-size:12.5px; margin-top:12px;">New to ZAMJO? <a href="#" onclick="openAuthModal('register')" style="color:var(--royal-blue); font-weight:700;">Create Free Account</a></p>
+        <p style="text-align:center; font-size:12.5px; margin-top:12px;">New to ZAMJO? <button type="button" onclick="event.preventDefault(); event.stopPropagation(); openAuthModal('register');" style="background:none;border:none;padding:6px 10px;color:var(--royal-blue);font-weight:800;font-size:13px;text-decoration:underline;cursor:pointer;">Create Free Account</button></p>
       `);
     }
   }
