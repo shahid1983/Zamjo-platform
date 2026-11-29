@@ -949,7 +949,7 @@ const API_BASE = "https://zamjo-platform.onrender.com";
     document.getElementById("sidebar-overlay").classList.toggle("open", open);
   }
 
-  function openPanel(name, btn) { const el = document.getElementById("panel-" + name); if (!el) { showToast("Panel (" + name + ") is not added in HTML yet"); toggleSidebar(false); return; } document.querySelectorAll(".panel-sec").forEach(p => p.classList.remove("active")); el.classList.add("active"); if (btn) { document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active")); btn.classList.add("active"); } toggleSidebar(false); }
+  function openPanel(name, btn) { const el = document.getElementById("panel-" + name); if (!el) { showToast("Panel (" + name + ") is not added in HTML yet"); toggleSidebar(false); return; } document.querySelectorAll(".panel-sec").forEach(p => { p.classList.remove("active"); p.style.display = "none"; }); el.classList.add("active"); el.style.display = "block"; if (btn) { document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active")); btn.classList.add("active"); } toggleSidebar(false); } document.querySelectorAll(".panel-sec").forEach(p => p.classList.remove("active")); el.classList.add("active"); if (btn) { document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active")); btn.classList.add("active"); } toggleSidebar(false); }
 
   // Render Trading-Style Line Chart (SVG)
   function renderSalesLineChart(series) {
