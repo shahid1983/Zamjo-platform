@@ -899,6 +899,8 @@
 <div class="toast" id="toast"></div>
 
 <script>
+window.addEventListener("error",function(e){if(typeof showToast==="function")showToast("JS Error: "+(e.message||"unknown"));});window.addEventListener("unhandledrejection",function(e){if(typeof showToast==="function")showToast("Async Error: "+(e.reason&&e.reason.message?e.reason.message:String(e.reason||"unknown")));});
+
 const API_BASE = "https://zamjo-platform.onrender.com";
 
   document.getElementById("ex-date").valueAsDate = new Date();
