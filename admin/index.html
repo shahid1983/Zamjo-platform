@@ -953,16 +953,16 @@ const API_BASE = "https://zamjo-platform.onrender.com";
   function openPanel(name, btn) {
       const target = document.getElementById("panel-" + name);
       if (!target) {
-        if (typeof showToast === "function") showToast("Panel (" + name + ") not added in HTML yet");
+        if (typeof showToast === "function") showToast("Panel (" + name + ") not found");
         if (typeof toggleSidebar === "function") toggleSidebar(false);
         return;
       }
       document.querySelectorAll(".panel-sec").forEach(sec => {
         sec.classList.remove("active");
-        sec.style.display = "none";
+        sec.style.removeProperty("display");
       });
       target.classList.add("active");
-      target.style.display = "block";
+      target.style.removeProperty("display");
       if (btn) {
         document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
         btn.classList.add("active");
