@@ -883,20 +883,23 @@ const API_BASE = "https://zamjo-platform.onrender.com";
   async function adminLogin() {
     const email = document.getElementById("admin-email").value.trim();
     const password = document.getElementById("admin-pass").value;
-    const res = await fetch(`${API_BASE}/api/admin/login", {
+    const res = await try { const res = await fetch(`${API_BASE}/api/admin/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password })
     });
     const data = await res.json();
-    if (!res.ok) return showToast(data.error || "Invalid credentials");
-    document.getElementById("login-screen").style.display = "none";
-    document.getElementById("admin-app").classList.add("active");
-    refreshAll();
+      if (!res.ok) return showToast(data.error || "Invalid credentials");
+      document.getElementById("login-screen").style.display = "none";
+      document.getElementById("admin-app").classList.add("active");
+      refreshAll();
+    } catch (err) {
+      showToast("Server connection error: " + err.message);
+    }
   }
 
   async function adminLogout() {
-    await fetch(`${API_BASE}/api/admin/logout", { method: "POST" });
+    await fetch(`${API_BASE}/api/admin/logout`, { method: "POST" });
     location.reload();
   }
 
