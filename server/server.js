@@ -49,10 +49,21 @@ app.use(cors({
   credentials: true
 }));
 
+
+function zamjoClientKey(req) {
+  const xff = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
+  const ip = xff || req.ip || req.socket?.remoteAddress || "unknown";
+  const ua = String(req.headers["user-agent"] || "").slice(0, 48);
+  return ip + "|" + ua;
+}
+
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 30,
-  message: { error: 'Too many login attempts. Please try again after 15 minutes.' }
+  max: 200,
+  keyGenerator: (req) => zamjoClientKey(req),
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many login attempts from this connection. Please wait a few minutes or switch network." }
 });
 
 // Exact ZAMJO Pricing Formula: Base + 20% Markup + .99 Psychological Rounding
@@ -644,7 +655,15 @@ app.get('/api/store/home', async (req, res) => {
   }
 });
 
-app.post('/api/auth/register', authLimiter, async (req, res) => {
+const registerLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  keyGenerator: (req) => "reg:" + zamjoClientKey(req),
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many registration attempts from this IP/network. Please try again later." }
+});
+app.post("/api/auth/register", registerLimiter, async (req, res) => {
   const { full_name, phone, email, password, human_verified, age_18_plus, terms_accepted } = req.body;
   if (!human_verified) return res.status(400).json({ error: 'Please complete the Not a Robot verification' });
   if (!age_18_plus) return res.status(400).json({ error: 'Please confirm Age 18+ eligibility' });
