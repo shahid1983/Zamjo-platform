@@ -1583,7 +1583,7 @@
       } catch (_) {}
       showToast("Customer & Backend Store Synced Live!");
     } catch (e) {
-      showToast("Sync note: " + e.message);
+      showToast(String(e.message||"").includes("Unauthorized") ? "Admin UI ready (Login to sync live DB)" : "Sync note: " + e.message);
     }
   };
 
