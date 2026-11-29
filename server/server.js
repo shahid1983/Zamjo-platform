@@ -41,7 +41,7 @@ const allowedOrigins = [
 app.use(cors({
   origin: function (origin, callback) {
     if (!origin) return callback(null, true);
-    if (allowedOrigins.includes(origin) || origin.endsWith('.vercel.app')) {
+    if (allowedOrigins.includes(origin) || origin.endsWith(".vercel.app") || origin.endsWith(".onrender.com") || origin.includes("zamjo.shop")) {
       return callback(null, true);
     }
     return callback(new Error('Not allowed by CORS'));
@@ -967,7 +967,7 @@ app.post('/api/admin/login', authLimiter, async (req, res) => {
     if (!valid) return res.status(401).json({ error: 'Invalid admin credentials' });
     const token = jwt.sign({ id: admin.id, email: admin.email, role: 'admin' }, JWT_SECRET, { expiresIn: '12h' });
     const isHttpsAdmin = req.secure || req.headers['x-forwarded-proto'] === 'https' || process.env.NODE_ENV === 'production';
-    res.cookie('zamjo_admin', token, { httpOnly: true, sameSite: 'strict', secure: isHttpsAdmin, maxAge: 12 * 3600000 });
+    res.cookie('zamjo_admin', token, { httpOnly: true, sameSite: isHttpsAdmin ? "none" : "lax", secure: isHttpsAdmin, maxAge: 12 * 3600000 });
     res.json({ admin: { id: admin.id, name: admin.name, email: admin.email } });
   } catch {
     res.status(500).json({ error: 'Admin login failed' });
