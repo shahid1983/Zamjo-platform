@@ -901,6 +901,15 @@
   </div>
 </section>
 <script>
+    window.__zamjoSafeErr = true;
+    window.addEventListener("error", function(ev) {
+      if (typeof showToast === "function") showToast("ERR: " + (ev.message || "runtime error"));
+    });
+    window.addEventListener("unhandledrejection", function(ev) {
+      const m = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : "promise error";
+      if (typeof showToast === "function") showToast("ERR: " + m);
+    });
+
     window.__zamjoErrHook = true;
     window.addEventListener("error", function(ev) {
       if (typeof showToast === "function") showToast("ERR: " + (ev.message || "script error"));
@@ -970,23 +979,29 @@ const API_BASE = "https://zamjo-platform.onrender.com";
     }
 
   function openPanel(name, btn) {
-      const target = document.getElementById("panel-" + name);
-      if (!target) {
-        if (typeof showToast === "function") showToast("Panel not found: " + name);
+      try {
+        const target = document.getElementById("panel-" + name);
+        if (!target) {
+          if (typeof showToast === "function") showToast("Panel not found: " + name);
+          toggleSidebar(false);
+          return;
+        }
+        document.querySelectorAll(".panel-sec").forEach((sec) => {
+          sec.classList.remove("active");
+          sec.style.display = "none";
+        });
+        target.classList.add("active");
+        target.style.setProperty("display", "block", "important");
+        target.style.setProperty("opacity", "1", "important");
+        target.style.setProperty("visibility", "visible", "important");
+        if (btn) {
+          document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
+          btn.classList.add("active");
+        }
         toggleSidebar(false);
-        return;
+      } catch (e) {
+        if (typeof showToast === "function") showToast("openPanel err: " + e.message);
       }
-      document.querySelectorAll(".panel-sec").forEach((sec) => {
-        sec.classList.remove("active");
-        sec.style.display = "none";
-      });
-      target.classList.add("active");
-      target.style.setProperty("display", "block", "important");
-      if (btn) {
-        document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
-        btn.classList.add("active");
-      }
-      toggleSidebar(false);
     }
 
   // Render Trading-Style Line Chart (SVG)
