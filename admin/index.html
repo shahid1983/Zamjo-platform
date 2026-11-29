@@ -968,6 +968,17 @@
           <div class="grid-2" style="margin-top:12px;">
             <div class="form-group"><label>Category Name</label><input id="cat-name" class="inp" placeholder="e.g. Men's Streetwear" /></div>
             <div class="form-group"><label>Icon / Emoji</label><input id="cat-icon" class="inp" placeholder="&#128085;" /></div>
+          <div class="form-group">
+            <label>Category Image from Phone Gallery</label>
+            <label for="cat-file" class="gallery-picker-box" style="display:block;">
+              <div style="font-size:20px;margin-bottom:4px;">&#128247;</div>
+              <div style="font-weight:700;color:var(--blue);font-size:13px;" id="cat-file-label">Tap to Choose Category Image from Gallery</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:2px;">Optional: upload photo or keep emoji</div>
+              <img id="cat-preview" class="gallery-preview-img" alt="Category Preview" />
+            </label>
+            <input type="file" id="cat-file" accept="image/*" style="display:none;" />
+            <input type="hidden" id="cat-img" />
+          </div>
           </div>
           <button type="button" class="btn btn-primary" onclick="addCategory()">Add Category</button>
           <div class="tbl-wrap">
@@ -1396,11 +1407,19 @@
     }
 
     function addCategory() {
-      var name = document.getElementById("cat-name").value.trim();
-      var icon = document.getElementById("cat-icon").value.trim() || "\uD83D\uDCE6";
+      var name = (document.getElementById("cat-name")?.value || "").trim();
+      var icon = (document.getElementById("cat-icon")?.value || "").trim() || "\uD83D\uDCE6";
+      var imgData = (document.getElementById("cat-img")?.value || "").trim();
       if (!name) return showToast("Enter category name");
-      document.getElementById("categories-tbody").insertAdjacentHTML("beforeend", '<tr><td>' + icon + '</td><td>' + name + '</td><td><span class="badge badge-green">Visible</span></td></tr>');
+      var visualCell = imgData
+        ? "<img src=\"" + imgData + "\" class=\"thumb-img\" alt=\"Category\" />"
+        : icon;
+      document.getElementById("categories-tbody").insertAdjacentHTML("beforeend", "<tr><td>" + visualCell + "</td><td><strong>" + name + "</strong></td><td><span class=\"badge badge-green\">Visible</span></td></tr>");
       document.getElementById("cat-name").value = "";
+      if (document.getElementById("cat-img")) document.getElementById("cat-img").value = "";
+      if (document.getElementById("cat-file")) document.getElementById("cat-file").value = "";
+      if (document.getElementById("cat-preview")) document.getElementById("cat-preview").style.display = "none";
+      if (document.getElementById("cat-file-label")) document.getElementById("cat-file-label").textContent = "Tap to Choose Category Image from Gallery";
       showToast("Category added!");
     }
 
@@ -1444,6 +1463,7 @@
     document.addEventListener("DOMContentLoaded", function () {
       bindGalleryInput("prod-file", "prod-img", "prod-preview", "prod-file-label", "Tap to Choose Image from Gallery");
       bindGalleryInput("ban-file", "ban-url", "ban-preview", "ban-file-label", "Tap to Choose Banner from Gallery");
+      bindGalleryInput("cat-file", "cat-img", "cat-preview", "cat-file-label", "Tap to Choose Category Image from Gallery");
 
       var loginForm = document.getElementById("login-form");
       if (loginForm) {
@@ -1635,7 +1655,7 @@
     const icon = (document.getElementById("cat-icon")?.value || "").trim() || "🛍️";
     if (!name) return showToast("Enter category name");
     try {
-      await apiCall("/api/admin/categories", { method: "POST", body: JSON.stringify({ name, icon }) });
+      await apiCall("/api/admin/categories", { method: "POST", body: JSON.stringify({ name, icon, image_url: (document.getElementById("cat-img")?.value || "").trim() }) });
       showToast("Category LIVE on Storefront!");
     } catch (e) { showToast("Category error: " + e.message); }
     if (typeof origAddCat === "function") origAddCat();
