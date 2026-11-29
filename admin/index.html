@@ -917,11 +917,12 @@ const API_BASE = "https://zamjo-platform.onrender.com";
       if (ov) { ov.classList.toggle("open", state); ov.classList.toggle("active", state); }
     }
 
-  function openPanel(name,btn){window.__activePanel="panel-"+name;
+  function openPanel(name, btn) {
+      window.__activePanel = "panel-" + name;
       const t = document.getElementById("panel-" + name);
       if (!t) {
         if (typeof showToast === "function") showToast("Panel not found: " + name);
-        toggleSidebar(false);
+        if (typeof toggleSidebar === "function") toggleSidebar(false);
         return;
       }
       document.querySelectorAll(".panel-sec").forEach((s) => {
@@ -936,7 +937,7 @@ const API_BASE = "https://zamjo-platform.onrender.com";
         document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
         btn.classList.add("active");
       }
-      toggleSidebar(false);
+      if (typeof toggleSidebar === "function") toggleSidebar(false);
     }
 
   // Render Trading-Style Line Chart (SVG)
