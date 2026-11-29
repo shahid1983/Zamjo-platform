@@ -1338,8 +1338,8 @@
           if (data.cancelledOrders !== undefined) document.getElementById("kpi-cancelled-orders").textContent = data.cancelledOrders;
           if (data.customers !== undefined) document.getElementById("kpi-customers").textContent = data.customers;
           if (data.products !== undefined) document.getElementById("kpi-products").textContent = data.products;
-          if (data.netIncome !== undefined) document.getElementById("kpi-net-income").textContent = "\u20B9" + data.netIncome;
-          if (data.cancelledValue !== undefined) document.getElementById("kpi-cancelled-val").textContent = "\u20B9" + data.cancelledValue;
+          if (data.netIncome !== undefined) document.getElementById("kpi-net-income").textContent = "₹" + data.netIncome;
+          if (data.cancelledValue !== undefined) document.getElementById("kpi-cancelled-val").textContent = "₹" + data.cancelledValue;
         }
         showToast("Live data synced!");
       } catch (e) {
@@ -1393,7 +1393,7 @@
       var imgCell = imgData
         ? '<img src="' + imgData + '" class="thumb-img" alt="Product" />'
         : '<span class="badge badge-blue">No Photo</span>';
-      tbody.insertAdjacentHTML("afterbegin", '<tr><td>' + imgCell + '</td><td><strong>' + title + '</strong></td><td>' + cat + '</td><td>\u20B9' + price + '</td><td><span class="badge badge-green">In Stock</span></td><td><button type="button" class="btn btn-danger" onclick="this.closest("tr").remove()">Delete</button></td></tr>');
+      tbody.insertAdjacentHTML("afterbegin", '<tr><td>' + imgCell + '</td><td><strong>' + title + '</strong></td><td>' + cat + '</td><td>₹' + price + '</td><td><span class="badge badge-green">In Stock</span></td><td><button type="button" class="btn btn-danger" onclick="this.closest("tr").remove()">Delete</button></td></tr>');
       document.getElementById("prod-title").value = "";
       document.getElementById("prod-price").value = "";
       document.getElementById("prod-mrp").value = "";
@@ -1427,7 +1427,7 @@
       var code = document.getElementById("coup-code").value.trim().toUpperCase();
       var val = document.getElementById("coup-val").value.trim();
       if (!code || !val) return showToast("Enter coupon code & amount");
-      document.getElementById("coupons-tbody").insertAdjacentHTML("afterbegin", '<tr><td><strong>' + code + '</strong></td><td>\u20B9' + val + ' OFF</td><td><span class="badge badge-green">Active</span></td><td><button type="button" class="btn btn-danger" onclick="this.closest("tr").remove()">Delete</button></td></tr>');
+      document.getElementById("coupons-tbody").insertAdjacentHTML("afterbegin", '<tr><td><strong>' + code + '</strong></td><td>₹' + val + ' OFF</td><td><span class="badge badge-green">Active</span></td><td><button type="button" class="btn btn-danger" onclick="this.closest("tr").remove()">Delete</button></td></tr>');
       document.getElementById("coup-code").value = "";
       document.getElementById("coup-val").value = "";
       showToast("Coupon created!");
@@ -1454,7 +1454,7 @@
       var title = document.getElementById("exp-title").value.trim();
       var amt = document.getElementById("exp-amt").value.trim();
       if (!title || !amt) return showToast("Enter expense title & amount");
-      document.getElementById("expenses-tbody").insertAdjacentHTML("afterbegin", '<tr><td>' + title + '</td><td>\u20B9' + amt + '</td><td>Today</td></tr>');
+      document.getElementById("expenses-tbody").insertAdjacentHTML("afterbegin", '<tr><td>' + title + '</td><td>₹' + amt + '</td><td>Today</td></tr>');
       document.getElementById("exp-title").value = "";
       document.getElementById("exp-amt").value = "";
       showToast("Expense recorded!");
@@ -1532,31 +1532,32 @@
 
 
 
+
 <script>
 (function(){
   const API_BASE = (window.location.hostname.includes("localhost") || window.location.hostname === "127.0.0.1")
     ? ""
     : (localStorage.getItem("zamjo_api_base") || "https://zamjo-platform.onrender.com");
 
-  function escHtml(s) {
+  function esc(s) {
     return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
   }
 
-  window.showToast = window.showToast || function(msg) {
+  window.showToast = function(msg) {
     let t = document.getElementById("zamjo-toast");
     if (!t) {
       t = document.createElement("div");
       t.id = "zamjo-toast";
-      t.style.cssText = "position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;z-index:99999;box-shadow:0 10px 25px rgba(0,0,0,0.3);transition:opacity 0.2s;";
+      t.style.cssText = "position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;z-index:99999;box-shadow:0 10px 25px rgba(0,0,0,0.3);pointer-events:none;";
       document.body.appendChild(t);
     }
-    t.textContent = msg;
+    t.textContent = String(msg || "");
     t.style.opacity = "1";
-    clearTimeout(window.__toastTimer);
-    window.__toastTimer = setTimeout(() => { t.style.opacity = "0"; }, 3200);
+    clearTimeout(window.__zToastTimer);
+    window.__zToastTimer = setTimeout(() => { t.style.opacity = "0"; }, 3000);
   };
 
-  async function apiCall(path, opts) {
+  async function safeApi(path, opts) {
     const tok = sessionStorage.getItem("zamjo_admin_jwt") || localStorage.getItem("zamjo_admin_jwt") || "";
     const headers = Object.assign({ "Content-Type": "application/json" }, (opts && opts.headers) || {});
     if (tok) headers["Authorization"] = "Bearer " + tok;
@@ -1566,227 +1567,82 @@
     return data;
   }
 
-  window.switchTab = function(tabName, el) {
-    document.querySelectorAll(".panel-section, [id^='panel-']").forEach(p => {
-      p.style.display = "none";
-      p.classList.remove("active");
-    });
-    const target = document.getElementById("panel-" + tabName);
-    if (target) {
-      target.style.display = "block";
-      target.classList.add("active");
-    }
-    document.querySelectorAll(".nav-item, .sidebar-item, [data-tab]").forEach(n => n.classList.remove("active"));
-    if (el) el.classList.add("active");
-  };
-
-  window.adminLogin = async function() {
-    const email = (document.getElementById("login-user")?.value || "").trim();
-    const password = (document.getElementById("login-pass")?.value || "").trim();
-    if (!email || !password) return showToast("Enter admin email & password");
-    showToast("Logging in...");
-    try {
-      const data = await apiCall("/api/admin/login", {
-        method: "POST",
-        body: JSON.stringify({ email, username: email, password })
-      });
-      if (data && data.token) {
-        sessionStorage.setItem("zamjo_admin_jwt", data.token);
-        localStorage.setItem("zamjo_admin_jwt", data.token);
-      }
-      const loginOverlay = document.getElementById("login-screen") || document.getElementById("admin-login-screen");
-      const appShell = document.getElementById("admin-app") || document.getElementById("dashboard-shell");
-      if (loginOverlay) loginOverlay.style.display = "none";
-      if (appShell) appShell.style.display = "block";
-      showToast("Admin Logged In!");
-      await window.syncLiveData();
-    } catch (e) {
-      showToast("Login failed: " + e.message);
-    }
-  };
-
-  window.adminLogout = async function() {
-    try { await apiCall("/api/admin/logout", { method: "POST" }); } catch (_) {}
-    sessionStorage.removeItem("zamjo_admin_jwt");
-    localStorage.removeItem("zamjo_admin_jwt");
-    showToast("Logged out");
-    setTimeout(() => window.location.reload(), 300);
-  };
-
-  window.syncLiveData = async function() {
-    try {
-      const d = await apiCall("/api/admin/dashboard");
-      const k = d.kpis || d;
-      const map = {
-        "kpi-active-orders": k.activeOrders,
-        "kpi-cancelled-orders": k.cancelledOrders,
-        "kpi-customers": k.customers,
-        "kpi-products": k.products,
-        "kpi-net-income": k.netIncome !== undefined ? "₹" + k.netIncome : undefined,
-        "kpi-cancelled-val": k.cancelledValue !== undefined ? "₹" + k.cancelledValue : undefined
-      };
-      Object.entries(map).forEach(([id, val]) => {
-        const el = document.getElementById(id);
-        if (el && val !== undefined) el.textContent = val;
-      });
-
-      if (Array.isArray(d.orders)) {
-        const ot = document.getElementById("orders-tbody");
-        if (ot) {
-          ot.innerHTML = d.orders.length
-            ? d.orders.map(o => `<tr><td>#${escHtml(o.id)}</td><td>${escHtml(o.customer_name || o.phone || "Customer")}</td><td>₹${escHtml(o.total_payable || 0)}</td><td>${escHtml(o.payment_method || "Prepaid")}</td><td><span class="badge badge-blue">${escHtml(o.order_status || "Pending")}</span></td><td><button type="button" class="btn btn-success" onclick="updateLiveOrderStatus(${Number(o.id)},'Delivered')">Deliver</button></td></tr>`).join("")
-            : `<tr><td colspan="6" style="text-align:center;color:#64748b">No orders yet</td></tr>`;
-        }
-      }
-
-      if (Array.isArray(d.products)) {
-        const pt = document.getElementById("products-tbody");
-        if (pt) {
-          pt.innerHTML = d.products.length
-            ? d.products.map(p => `<tr><td>${p.image_url ? `<img src="${escHtml(p.image_url)}" class="thumb-img"/>` : "📦"}</td><td><strong>${escHtml(p.title)}</strong><div style="font-size:11px;color:#64748b">${escHtml((p.description || "").slice(0,45))}</div></td><td>${escHtml(p.category_name || "General")}</td><td>₹${escHtml(p.selling_price || p.base_cost || 0)}</td><td><span class="badge badge-green">${escHtml(p.stock ?? "Live")}</span></td><td><button type="button" class="btn btn-danger" onclick="deleteLiveProduct(${Number(p.id)},this)">Delete</button></td></tr>`).join("")
-            : `<tr><td colspan="6" style="text-align:center;color:#64748b">No products yet</td></tr>`;
-        }
-      }
-
-      try {
-        const rData = await apiCall("/api/admin/returns");
-        const retList = Array.isArray(rData) ? rData : (rData.returns || []);
-        const rt = document.querySelector("#panel-returns tbody");
-        if (rt && retList.length) {
-          rt.innerHTML = retList.map(r => `<tr><td>#${escHtml(r.id)}</td><td>#${escHtml(r.order_id || "-")}</td><td>${escHtml(r.reason || "-")}</td><td><span class="badge badge-yellow">${escHtml(r.status || "Pending")}</span></td><td><button type="button" class="btn btn-success" onclick="updateLiveReturn(${Number(r.id)},'Approved')">Approve</button></td></tr>`).join("");
-        }
-      } catch (_) {}
-
-      showToast("Admin & Customer Storefront Synced Live!");
-    } catch (e) {
-      showToast(String(e.message || "").includes("Unauthorized") ? "Please Login First" : ("Sync: " + e.message));
-    }
-  };
-
-  window.updateLiveOrderStatus = async function(id, status) {
-    try {
-      await apiCall("/api/admin/orders/" + id + "/status", { method: "PUT", body: JSON.stringify({ order_status: status }) });
-      showToast("Order #" + id + " -> " + status);
-      window.syncLiveData();
-    } catch (e) { showToast(e.message); }
-  };
-
-  window.updateLiveReturn = async function(id, status) {
-    try {
-      await apiCall("/api/admin/returns/" + id, { method: "PUT", body: JSON.stringify({ status }) });
-      showToast("Return #" + id + " -> " + status);
-      window.syncLiveData();
-    } catch (e) { showToast(e.message); }
-  };
-
-  window.deleteLiveProduct = async function(id, btn) {
-    try {
-      await apiCall("/api/admin/products/" + id, { method: "DELETE" });
-      if (btn) btn.closest("tr")?.remove();
-      showToast("Product Deleted!");
-    } catch (e) { showToast(e.message); }
-  };
-
   window.addNewProduct = async function() {
     const title = (document.getElementById("prod-title")?.value || "").trim();
     const price = parseFloat(document.getElementById("prod-price")?.value || "0");
-    const mrp = parseFloat(document.getElementById("prod-mrp")?.value || String(price));
+    const mrp = parseFloat(document.getElementById("prod-mrp")?.value || String(price || 0));
     const imgData = (document.getElementById("prod-img")?.value || "").trim();
-    if (!title || !price) return showToast("Enter product title & price");
-    showToast("Publishing product...");
+    const cat = (document.getElementById("prod-cat")?.value || "General").trim();
+    const desc = (document.getElementById("prod-desc")?.value || "").trim();
+    const minQty = parseInt(document.getElementById("prod-min-qty")?.value || "1", 10) || 1;
+    const maxStock = parseInt(document.getElementById("prod-max-stock")?.value || document.getElementById("prod-stock")?.value || "100", 10) || 100;
+
+    if (!title || !price) {
+      window.showToast("Product title aur price daalo");
+      return;
+    }
+
+    const tbody = document.getElementById("products-tbody");
+    if (tbody) {
+      const thumb = imgData ? `<img src="${esc(imgData)}" style="width:42px;height:42px;object-fit:cover;border-radius:8px;" />` : "📦";
+      tbody.insertAdjacentHTML("afterbegin", `<tr><td>${thumb}</td><td><strong>${esc(title)}</strong><div style="font-size:11px;color:#64748b">${esc(desc)}</div></td><td>${esc(cat)}</td><td>₹${esc(price)}</td><td><span class="badge badge-green">Min ${minQty} / Max ${maxStock}</span></td><td><button type="button" class="btn btn-danger" onclick="this.closest('tr').remove()">Delete</button></td></tr>`);
+    }
+
     try {
-      await apiCall("/api/admin/products", {
+      await safeApi("/api/admin/products", {
         method: "POST",
         body: JSON.stringify({
           title,
           sku: "ZAM-" + Date.now().toString().slice(-6),
-          description: (document.getElementById("prod-desc")?.value || "").trim(),
+          category_name: cat,
+          description: desc,
           base_cost: price,
           mrp: mrp || price,
-          stock: parseInt(document.getElementById("prod-max-stock")?.value || document.getElementById("prod-stock")?.value || "100", 10) || 100,
-          min_order_qty: parseInt(document.getElementById("prod-min-qty")?.value || "1", 10) || 1,
-          max_stock: parseInt(document.getElementById("prod-max-stock")?.value || "100", 10) || 100,
+          stock: maxStock,
+          min_order_qty: minQty,
+          max_stock: maxStock,
           return_allowed: (document.getElementById("prod-ret-allowed")?.value || "true") === "true",
           return_days: parseInt(document.getElementById("prod-ret-days")?.value || "7", 10) || 7,
           image_url: imgData || null,
           gallery_images: imgData ? [imgData] : []
         })
       });
-      showToast("Product Published LIVE!");
-      window.syncLiveData();
-    } catch (e) { showToast("Publish error: " + e.message); }
-  };
-
-  window.addBanner = async function() {
-    const imgData = (document.getElementById("ban-url")?.value || "").trim();
-    const title = (document.getElementById("ban-title")?.value || "").trim() || "ZAMJO Mega Offer";
-    showToast("Saving banner...");
-    try {
-      await apiCall("/api/admin/banners", {
-        method: "POST",
-        body: JSON.stringify({ title, subtitle: "Shop Now on ZAMJO", image_url: imgData, banner_type: "hero" })
-      });
-      showToast("Banner LIVE on Customer Storefront!");
-    } catch (e) { showToast("Banner error: " + e.message); }
-  };
-
-  window.addCoupon = async function() {
-    const code = (document.getElementById("coup-code")?.value || "").trim().toUpperCase();
-    const val = parseFloat(document.getElementById("coup-val")?.value || "0");
-    if (!code || !val) return showToast("Enter coupon code & discount");
-    showToast("Creating coupon...");
-    try {
-      await apiCall("/api/admin/coupons", {
-        method: "POST",
-        body: JSON.stringify({ code, discount_type: "flat", discount_value: val, min_order: 199, max_discount: val, valid_till: "2027-12-31" })
-      });
-      showToast("Coupon " + code + " LIVE!");
-    } catch (e) { showToast("Coupon error: " + e.message); }
-  };
-
-  window.addCategory = async function() {
-    const name = (document.getElementById("cat-name")?.value || "").trim();
-    const icon = (document.getElementById("cat-icon")?.value || "").trim() || "🛍️";
-    const image_url = (document.getElementById("cat-img")?.value || "").trim();
-    if (!name) return showToast("Enter category name");
-    showToast("Adding category...");
-    try {
-      await apiCall("/api/admin/categories", { method: "POST", body: JSON.stringify({ name, icon, image_url }) });
-      showToast("Category " + name + " LIVE!");
-    } catch (e) { showToast("Category error: " + e.message); }
-  };
-
-  window.createSaleCampaign = async function() {
-    const name = (document.getElementById("sale-name")?.value || "").trim();
-    const pct = parseFloat(document.getElementById("sale-pct")?.value || "0");
-    if (!name || !pct) return showToast("Enter sale name & discount %");
-    showToast("Starting sale...");
-    try {
-      await apiCall("/api/admin/sales", { method: "POST", body: JSON.stringify({ title: name, discount_percent: pct, is_active: true }) });
-      showToast("Sale " + name + " LIVE!");
-    } catch (e) { showToast("Sale error: " + e.message); }
-  };
-
-  window.saveThemeSplashSettings = async function() {
-    const tag = (document.getElementById("theme-tag")?.value || "").trim();
-    const title = (document.getElementById("theme-title")?.value || "").trim();
-    showToast("Saving theme settings...");
-    try {
-      await apiCall("/api/admin/theme-settings", { method: "PUT", body: JSON.stringify({ splash_tag: tag, headline: title }) });
-      showToast("Theme & Splash Updated LIVE!");
-    } catch (e) { showToast("Theme error: " + e.message); }
-  };
-
-  window.addEventListener("DOMContentLoaded", () => {
-    const tok = sessionStorage.getItem("zamjo_admin_jwt") || localStorage.getItem("zamjo_admin_jwt");
-    if (tok) {
-      const loginOverlay = document.getElementById("login-screen") || document.getElementById("admin-login-screen");
-      const appShell = document.getElementById("admin-app") || document.getElementById("dashboard-shell");
-      if (loginOverlay) loginOverlay.style.display = "none";
-      if (appShell) appShell.style.display = "block";
-      setTimeout(() => window.syncLiveData(), 350);
+      window.showToast("Product Published Live!");
+    } catch (e) {
+      window.showToast("Saved locally (API: " + e.message + ")");
     }
-  });
+  };
+
+  window.addExpense = async function() {
+    const title = (document.getElementById("exp-title")?.value || document.getElementById("expense-title")?.value || "Store Expense").trim();
+    const amt = parseFloat(document.getElementById("exp-amount")?.value || document.getElementById("expense-amount")?.value || "0") || 0;
+    const tb = document.getElementById("expenses-tbody") || document.querySelector("#panel-expenses tbody");
+    if (tb) {
+      tb.insertAdjacentHTML("afterbegin", `<tr><td>${esc(title)}</td><td>₹${esc(amt)}</td><td><span class="badge badge-green">Recorded</span></td><td><button type="button" class="btn btn-danger" onclick="this.closest('tr').remove()">Delete</button></td></tr>`);
+    }
+    window.showToast("Expense recorded");
+  };
+
+  const fnRegex = new RegExp("^\s*([a-zA-Z0-9_$]+)\s*\(");
+  document.addEventListener("click", function(ev) {
+    const btn = ev.target.closest("[onclick]");
+    if (!btn) return;
+    const code = btn.getAttribute("onclick") || "";
+    const match = code.match(fnRegex);
+    if (!match) return;
+    const fnName = match[1];
+    if (typeof window[fnName] === "function") {
+      ev.preventDefault();
+      try {
+        const ret = window[fnName]();
+        if (ret && typeof ret.catch === "function") {
+          ret.catch(err => window.showToast(err.message || "Action failed"));
+        }
+      } catch (err) {
+        window.showToast(err.message || "Action error");
+      }
+    }
+  }, true);
 })();
 </script>
 
