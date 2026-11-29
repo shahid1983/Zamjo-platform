@@ -824,6 +824,11 @@
         </table>
       </div>
     </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
 
 <section id="panel-ownerhub" class="panel-sec">
   <div class="card">
@@ -835,7 +840,6 @@
     </div>
   </div>
 </section>
-
 <section id="panel-inactiveusers" class="panel-sec">
   <div class="card">
     <h3>Inactive &amp; Gift/Sale</h3>
@@ -843,7 +847,6 @@
     <div class="tbl-wrap"><table><thead><tr><th>USER</th><th>LAST ACTIVE</th><th>STATUS</th></tr></thead><tbody><tr><td colspan="3" style="text-align:center;color:#64748b;">No inactive users flagged yet</td></tr></tbody></table></div>
   </div>
 </section>
-
 <section id="panel-topbuyer" class="panel-sec">
   <div class="card">
     <h3>Monthly Top Buyer</h3>
@@ -851,7 +854,6 @@
     <div class="tbl-wrap"><table><thead><tr><th>RANK</th><th>BUYER</th><th>ORDERS</th><th>TOTAL SPENT</th></tr></thead><tbody><tr><td colspan="4" style="text-align:center;color:#64748b;">No monthly buyer data yet</td></tr></tbody></table></div>
   </div>
 </section>
-
 <section id="panel-tickets" class="panel-sec">
   <div class="card">
     <h3>Support Tickets</h3>
@@ -859,44 +861,7 @@
     <div class="tbl-wrap"><table><thead><tr><th>TICKET ID</th><th>SUBJECT</th><th>PRIORITY</th><th>STATUS</th></tr></thead><tbody><tr><td colspan="4" style="text-align:center;color:#64748b;">No open support tickets</td></tr></tbody></table></div>
   </div>
 </section>
-  </main>
-</div>
 <script>
-window.__zamjoFixAll=function(){const l=document.getElementById("login-screen")||document.querySelector(".login-wrap,.login-screen,#loginBox");const a=document.getElementById("app-shell")||document.querySelector(".app-shell,#dashboard-shell,main")?.parentElement;if(l)l.style.setProperty("display","none","important");if(a){a.style.setProperty("display","block","important");a.classList.remove("hidden","d-none");}const d=document.getElementById("panel-dashboard");if(d&&![...document.querySelectorAll(".panel-sec")].some(s=>s.classList.contains("active"))){d.classList.add("active");d.style.setProperty("display","block","important");}};
-    window.__zamjoDbgHook = true;
-    window.__setDbg = function(txt) {
-      const b = document.getElementById("zamjo-dbg");
-      if (b) b.textContent = "DBG: " + txt;
-    };
-    window.addEventListener("error", function(ev) {
-      const msg = (ev && ev.message) ? ev.message : "script error";
-      if (typeof window.__setDbg === "function") window.__setDbg("ERR: " + msg);
-      if (typeof showToast === "function") showToast("ERR: " + msg);
-    });
-    window.addEventListener("unhandledrejection", function(ev) {
-      const r = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : "promise error";
-      if (typeof window.__setDbg === "function") window.__setDbg("REJ: " + r);
-      if (typeof showToast === "function") showToast("ERR: " + r);
-    });
-
-    window.__zamjoSafeErr = true;
-    window.addEventListener("error", function(ev) {
-      if (typeof showToast === "function") showToast("ERR: " + (ev.message || "runtime error"));
-    });
-    window.addEventListener("unhandledrejection", function(ev) {
-      const m = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : "promise error";
-      if (typeof showToast === "function") showToast("ERR: " + m);
-    });
-
-    window.__zamjoErrHook = true;
-    window.addEventListener("error", function(ev) {
-      if (typeof showToast === "function") showToast("ERR: " + (ev.message || "script error"));
-    });
-    window.addEventListener("unhandledrejection", function(ev) {
-      const r = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : "promise error";
-      if (typeof showToast === "function") showToast("ERR: " + r);
-    });
-
 window.addEventListener("error",function(e){if(typeof showToast==="function")showToast("JS Error: "+(e.message||"unknown"));});window.addEventListener("unhandledrejection",function(e){if(typeof showToast==="function")showToast("Async Error: "+(e.reason&&e.reason.message?e.reason.message:String(e.reason||"unknown")));});
 
 const API_BASE = "https://zamjo-platform.onrender.com";
@@ -946,41 +911,28 @@ const API_BASE = "https://zamjo-platform.onrender.com";
       const sb = document.getElementById("sidebar") || document.querySelector(".sidebar");
       const ov = document.getElementById("sidebar-overlay") || document.querySelector(".sidebar-overlay");
       const state = Boolean(open);
-      if (sb) {
-        sb.classList.toggle("open", state);
-        sb.classList.toggle("active", state);
-      }
-      if (ov) {
-        ov.classList.toggle("open", state);
-        ov.classList.toggle("active", state);
-      }
+      if (sb) { sb.classList.toggle("open", state); sb.classList.toggle("active", state); }
+      if (ov) { ov.classList.toggle("open", state); ov.classList.toggle("active", state); }
     }
 
   function openPanel(name, btn) {
-      try {
-        const target = document.getElementById("panel-" + name);
-        if (!target) {
-          if (typeof showToast === "function") showToast("Panel not found: " + name);
-          toggleSidebar(false);
-          return;
-        }
-        document.querySelectorAll(".panel-sec").forEach((sec) => {
-          sec.classList.remove("active");
-          sec.style.display = "none";
-        });
-        target.classList.add("active");
-        target.style.setProperty("display", "block", "important");
-        target.style.setProperty("opacity", "1", "important");
-        target.style.setProperty("visibility", "visible", "important");
-        if (typeof window.__setDbg === "function") window.__setDbg("open:" + name + " el=" + (target ? "OK" : "NO"));
-        if (btn) {
-          document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
-          btn.classList.add("active");
-        }
+      const target = document.getElementById("panel-" + name);
+      if (!target) {
+        if (typeof showToast === "function") showToast("Panel not found: " + name);
         toggleSidebar(false);
-      } catch (e) {
-        if (typeof showToast === "function") showToast("openPanel err: " + e.message);
+        return;
       }
+      document.querySelectorAll(".panel-sec").forEach((sec) => {
+        sec.classList.remove("active");
+        sec.style.display = "none";
+      });
+      target.classList.add("active");
+      target.style.setProperty("display", "block", "important");
+      if (btn) {
+        document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
+        btn.classList.add("active");
+      }
+      toggleSidebar(false);
     }
 
   // Render Trading-Style Line Chart (SVG)
@@ -2259,6 +2211,5 @@ const API_BASE = "https://zamjo-platform.onrender.com";
   }
 
 </script>
-
-  </body>
+</body>
 </html>
