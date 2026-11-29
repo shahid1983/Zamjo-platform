@@ -32,8 +32,20 @@ const pool = new Pool({
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: '25mb' }));
 app.use(cookieParser());
+const allowedOrigins = [
+  process.env.STORE_ORIGIN,
+  process.env.ADMIN_ORIGIN,
+  'http://localhost:5000',
+  'http://127.0.0.1:5000'
+].filter(Boolean);
 app.use(cors({
-  origin: [process.env.STORE_ORIGIN || 'http://localhost:5000', process.env.ADMIN_ORIGIN || 'http://localhost:5000'],
+  origin: function (origin, callback) {
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.includes(origin) || origin.endsWith('.vercel.app')) {
+      return callback(null, true);
+    }
+    return callback(new Error('Not allowed by CORS'));
+  },
   credentials: true
 }));
 
