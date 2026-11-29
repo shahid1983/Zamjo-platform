@@ -669,11 +669,11 @@
       <form id="login-form">
         <div class="form-group">
           <label>Admin Username / Email</label>
-          <input type="text" id="login-user" class="inp" placeholder="admin@zamjo.shop" value="admin@zamjo.shop" required />
+          <input type="text" id="login-user" class="inp" placeholder="mohdzayaan821@gmail.com" value="mohdzayaan821@gmail.com" required />
         </div>
         <div class="form-group">
           <label>Security Password</label>
-          <input type="password" id="login-pass" class="inp" placeholder="Enter admin password" value="zamjo123" required />
+          <input type="password" id="login-pass" class="inp" placeholder="Enter admin password" value="Mohdzayaan0608@" required />
         </div>
         <button type="submit" id="login-btn" class="btn btn-primary btn-full">Unlock Admin Panel</button>
       </form>
@@ -1571,8 +1571,16 @@
       }
       if (Array.isArray(d.products) && d.products.length) {
         const pt = document.getElementById("products-tbody");
-        if (pt) pt.innerHTML = d.products.map(p => `<tr><td>${p.image_url ? `<img src="${p.image_url}" class="thumb-img"/>` : "📦"}</td><td><strong>${p.title}</strong></td><td>${p.category_name || "General"}</td><td>₹${p.selling_price || p.base_cost || 0}</td><td><span class="badge badge-green">Live</span></td><td><button type="button" class="btn btn-danger" onclick="deleteLiveProduct(${p.id},this)">Delete</button></td></tr>`).join("");
+        if (pt) pt.innerHTML = d.products.map(p => `<tr><td>${p.image_url ? `<img src="${p.image_url}" class="thumb-img"/>` : "📦"}</td><td><strong>${p.title}</strong><div style="font-size:11px;color:#64748b">${(p.description || "").slice(0,45)}</div></td><td>${p.category_name || "General"}</td><td>₹${p.selling_price || p.base_cost || 0}</td><td><span class="badge badge-green">${p.stock ?? "Live"}</span></td><td><button type="button" class="btn btn-danger" onclick="deleteLiveProduct(${p.id},this)">Delete</button></td></tr>`).join("");
       }
+      try {
+        const rData = await apiCall("/api/admin/returns");
+        const retList = Array.isArray(rData) ? rData : (rData.returns || []);
+        const rt = document.querySelector("#panel-returns tbody");
+        if (rt && retList.length) {
+          rt.innerHTML = retList.map(r => `<tr><td>#${r.id}</td><td>#${r.order_id || "-"}</td><td>${r.reason || "-"}</td><td><span class="badge badge-yellow">${r.status || "Pending"}</span></td><td><button type="button" class="btn btn-success" onclick="updateLiveReturn(${r.id},'Approved')">Approve</button></td></tr>`).join("");
+        }
+      } catch (_) {}
       showToast("Customer & Backend Store Synced Live!");
     } catch (e) {
       showToast("Sync note: " + e.message);
@@ -1595,7 +1603,14 @@
     } catch (e) { showToast(e.message); }
   };
 
-  const origAddProd = window.addNewProduct;
+  window.updateLiveReturn = async function(id, status) {
+    try {
+      await apiCall("/api/admin/returns/" + id, { method: "PUT", body: JSON.stringify({ status }) });
+      showToast("Return #" + id + " " + status);
+      window.syncLiveData();
+    } catch (e) { showToast(e.message); }
+  };
+const origAddProd = window.addNewProduct;
   window.addNewProduct = async function() {
     const title = (document.getElementById("prod-title")?.value || "").trim();
     const price = parseFloat(document.getElementById("prod-price")?.value || "0");
@@ -1608,9 +1623,12 @@
         body: JSON.stringify({
           title,
           sku: "ZAM-" + Date.now().toString().slice(-6),
+          description: (document.getElementById("prod-desc")?.value || "").trim(),
           base_cost: price,
           mrp: mrp || price,
-          stock: 50,
+          stock: parseInt(document.getElementById("prod-stock")?.value || "50", 10) || 0,
+          return_allowed: (document.getElementById("prod-ret-allowed")?.value || "true") === "true",
+          return_days: parseInt(document.getElementById("prod-ret-days")?.value || "7", 10) || 7,
           image_url: imgData || null,
           gallery_images: imgData ? [imgData] : []
         })
