@@ -883,23 +883,28 @@ const API_BASE = "https://zamjo-platform.onrender.com";
   async function adminLogin() {
     const email = document.getElementById("admin-email").value.trim();
     const password = document.getElementById("admin-pass").value;
-    const res = await try { const res = await fetch(`${API_BASE}/api/admin/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password })
-    });
-    const data = await res.json();
-      if (!res.ok) return showToast(data.error || "Invalid credentials");
+    if (!email || !password) return showToast("Email aur password daalo");
+    showToast("Logging in...");
+    try {
+      const res = await fetch(API_BASE + "/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+      });
+      const text = await res.text();
+      let data = {};
+      try { data = JSON.parse(text); } catch (e) {}
+      if (!res.ok) return showToast(data.error || ("Login failed (" + res.status + ")"));
       document.getElementById("login-screen").style.display = "none";
       document.getElementById("admin-app").classList.add("active");
       refreshAll();
     } catch (err) {
-      showToast("Server connection error: " + err.message);
+      showToast("Network/CORS error: " + err.message);
     }
   }
 
   async function adminLogout() {
-    await fetch(`${API_BASE}/api/admin/logout`, { method: "POST" });
+    try { await fetch(API_BASE + "/api/admin/logout", { method: "POST" }); } catch (e) {}
     location.reload();
   }
 
