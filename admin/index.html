@@ -915,25 +915,7 @@ const API_BASE = "https://zamjo-platform.onrender.com";
       if (ov) { ov.classList.toggle("open", state); ov.classList.toggle("active", state); }
     }
 
-  function openPanel(name, btn) {
-      const target = document.getElementById("panel-" + name);
-      if (!target) {
-        if (typeof showToast === "function") showToast("Panel not found: " + name);
-        toggleSidebar(false);
-        return;
-      }
-      document.querySelectorAll(".panel-sec").forEach((sec) => {
-        sec.classList.remove("active");
-        sec.style.display = "none";
-      });
-      target.classList.add("active");
-      target.style.setProperty("display", "block", "important");
-      if (btn) {
-        document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
-        btn.classList.add("active");
-      }
-      toggleSidebar(false);
-    }
+  function openPanel(name,btn){const t=document.getElementById("panel-"+name);if(!t){if(typeof showToast==="function")showToast("Panel not found: "+name);toggleSidebar(false);return;}document.querySelectorAll(".panel-sec").forEach(s=>{s.classList.remove("active");s.style.display="none";});t.classList.add("active");t.style.setProperty("display","block","important");if(btn){document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active"));btn.classList.add("active");}toggleSidebar(false);}
 
   // Render Trading-Style Line Chart (SVG)
   function renderSalesLineChart(series) {
