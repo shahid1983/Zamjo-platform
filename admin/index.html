@@ -901,6 +901,22 @@
   </div>
 </section>
 <script>
+    window.__zamjoDbgHook = true;
+    window.__setDbg = function(txt) {
+      const b = document.getElementById("zamjo-dbg");
+      if (b) b.textContent = "DBG: " + txt;
+    };
+    window.addEventListener("error", function(ev) {
+      const msg = (ev && ev.message) ? ev.message : "script error";
+      if (typeof window.__setDbg === "function") window.__setDbg("ERR: " + msg);
+      if (typeof showToast === "function") showToast("ERR: " + msg);
+    });
+    window.addEventListener("unhandledrejection", function(ev) {
+      const r = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : "promise error";
+      if (typeof window.__setDbg === "function") window.__setDbg("REJ: " + r);
+      if (typeof showToast === "function") showToast("ERR: " + r);
+    });
+
     window.__zamjoSafeErr = true;
     window.addEventListener("error", function(ev) {
       if (typeof showToast === "function") showToast("ERR: " + (ev.message || "runtime error"));
@@ -994,6 +1010,7 @@ const API_BASE = "https://zamjo-platform.onrender.com";
         target.style.setProperty("display", "block", "important");
         target.style.setProperty("opacity", "1", "important");
         target.style.setProperty("visibility", "visible", "important");
+        if (typeof window.__setDbg === "function") window.__setDbg("open:" + name + " el=" + (target ? "OK" : "NO"));
         if (btn) {
           document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
           btn.classList.add("active");
@@ -2280,5 +2297,7 @@ const API_BASE = "https://zamjo-platform.onrender.com";
   }
 
 </script>
+
+  <div id="zamjo-dbg" style="position:fixed;bottom:4px;left:4px;right:4px;z-index:9999;background:rgba(15,23,42,0.88);color:#fde047;font-size:11px;padding:4px 8px;border-radius:6px;pointer-events:none;font-family:monospace;">DBG: ready</div>
 </body>
 </html>
