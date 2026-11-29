@@ -1222,10 +1222,10 @@ app.post('/api/admin/coupons', requireAdmin, async (req, res) => {
 });
 
 app.post('/api/admin/banners', requireAdmin, async (req, res) => {
-  const { title, subtitle, banner_type } = req.body;
+  const { title, subtitle, image_url, banner_type } = req.body;
   const result = await pool.query(
     'INSERT INTO banners (title, subtitle, image_url, banner_type) VALUES ($1,$2,$3,$4) RETURNING *',
-    [title, subtitle || '', '', banner_type || 'ticker']
+    [title, subtitle || '', image_url || '', banner_type || 'hero']
   );
   res.json({ banner: result.rows[0] });
 });

@@ -1509,5 +1509,162 @@
       }
     });
   </script>
+
+<script>
+(function(){
+  const API_BASE = (window.location.hostname.includes("localhost") || window.location.hostname === "127.0.0.1")
+    ? ""
+    : (localStorage.getItem("zamjo_api_base") || "https://zamjo-platform.onrender.com");
+
+  async function apiCall(path, opts) {
+    const o = Object.assign({ credentials: "include", headers: { "Content-Type": "application/json" } }, opts || {});
+    const res = await fetch(API_BASE + path, o);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+    return data;
+  }
+
+  const origLogin = window.adminLogin;
+  window.adminLogin = async function() {
+    const email = (document.getElementById("login-user")?.value || "").trim();
+    const password = (document.getElementById("login-pass")?.value || "").trim();
+    try {
+      await apiCall("/api/admin/login", { method: "POST", body: JSON.stringify({ email, username: email, password }) });
+    } catch (e) { console.warn("Backend login fallback:", e.message); }
+    if (typeof origLogin === "function") await origLogin();
+  };
+
+  window.syncLiveData = async function() {
+    try {
+      const d = await apiCall("/api/admin/dashboard");
+      const k = d.kpis || d;
+      if (k.activeOrders !== undefined) document.getElementById("kpi-active-orders").textContent = k.activeOrders;
+      if (k.cancelledOrders !== undefined) document.getElementById("kpi-cancelled-orders").textContent = k.cancelledOrders;
+      if (k.customers !== undefined) document.getElementById("kpi-customers").textContent = k.customers;
+      if (k.products !== undefined) document.getElementById("kpi-products").textContent = k.products;
+      if (k.netIncome !== undefined) document.getElementById("kpi-net-income").textContent = "₹" + k.netIncome;
+      if (k.cancelledValue !== undefined) document.getElementById("kpi-cancelled-val").textContent = "₹" + k.cancelledValue;
+
+      if (Array.isArray(d.orders) && d.orders.length) {
+        const ot = document.getElementById("orders-tbody");
+        if (ot) ot.innerHTML = d.orders.map(o => `<tr><td>#${o.id}</td><td>${o.customer_name || o.phone || "Customer"}</td><td>₹${o.total_payable || 0}</td><td>${o.payment_method || "Prepaid"}</td><td><span class="badge badge-blue">${o.order_status || "Pending"}</span></td><td><button type="button" class="btn btn-success" onclick="updateLiveOrderStatus(${o.id},'Delivered')">Deliver</button></td></tr>`).join("");
+      }
+      if (Array.isArray(d.products) && d.products.length) {
+        const pt = document.getElementById("products-tbody");
+        if (pt) pt.innerHTML = d.products.map(p => `<tr><td>${p.image_url ? `<img src="${p.image_url}" class="thumb-img"/>` : "📦"}</td><td><strong>${p.title}</strong></td><td>${p.category_name || "General"}</td><td>₹${p.selling_price || p.base_cost || 0}</td><td><span class="badge badge-green">Live</span></td><td><button type="button" class="btn btn-danger" onclick="deleteLiveProduct(${p.id},this)">Delete</button></td></tr>`).join("");
+      }
+      showToast("Customer & Backend Store Synced Live!");
+    } catch (e) {
+      showToast("Sync note: " + e.message);
+    }
+  };
+
+  window.updateLiveOrderStatus = async function(id, status) {
+    try {
+      await apiCall("/api/admin/orders/" + id + "/status", { method: "PUT", body: JSON.stringify({ order_status: status }) });
+      showToast("Order #" + id + " marked " + status);
+      window.syncLiveData();
+    } catch (e) { showToast(e.message); }
+  };
+
+  window.deleteLiveProduct = async function(id, btn) {
+    try {
+      await apiCall("/api/admin/products/" + id, { method: "DELETE" });
+      if (btn) btn.closest("tr").remove();
+      showToast("Product removed from live store!");
+    } catch (e) { showToast(e.message); }
+  };
+
+  const origAddProd = window.addNewProduct;
+  window.addNewProduct = async function() {
+    const title = (document.getElementById("prod-title")?.value || "").trim();
+    const price = parseFloat(document.getElementById("prod-price")?.value || "0");
+    const mrp = parseFloat(document.getElementById("prod-mrp")?.value || String(price));
+    const imgData = (document.getElementById("prod-img")?.value || "").trim();
+    if (!title || !price) return showToast("Enter product title & price");
+    try {
+      await apiCall("/api/admin/products", {
+        method: "POST",
+        body: JSON.stringify({
+          title,
+          sku: "ZAM-" + Date.now().toString().slice(-6),
+          base_cost: price,
+          mrp: mrp || price,
+          stock: 50,
+          image_url: imgData || null,
+          gallery_images: imgData ? [imgData] : []
+        })
+      });
+      showToast("Product LIVE on Customer Storefront!");
+    } catch (e) { showToast("Backend error: " + e.message); }
+    if (typeof origAddProd === "function") origAddProd();
+  };
+
+  const origAddBan = window.addBanner;
+  window.addBanner = async function() {
+    const imgData = (document.getElementById("ban-url")?.value || "").trim();
+    const title = (document.getElementById("ban-title")?.value || "").trim() || "ZAMJO Mega Offer";
+    try {
+      await apiCall("/api/admin/banners", {
+        method: "POST",
+        body: JSON.stringify({ title, subtitle: "Shop Now on ZAMJO", image_url: imgData, banner_type: "hero" })
+      });
+      showToast("Banner LIVE on Customer Storefront!");
+    } catch (e) { showToast("Banner error: " + e.message); }
+    if (typeof origAddBan === "function") origAddBan();
+  };
+
+  const origAddCoup = window.addCoupon;
+  window.addCoupon = async function() {
+    const code = (document.getElementById("coup-code")?.value || "").trim().toUpperCase();
+    const val = parseFloat(document.getElementById("coup-val")?.value || "0");
+    if (!code || !val) return showToast("Enter code & discount");
+    try {
+      await apiCall("/api/admin/coupons", {
+        method: "POST",
+        body: JSON.stringify({ code, discount_type: "flat", discount_value: val, min_order: 199, max_discount: val, valid_till: "2027-12-31" })
+      });
+      showToast("Coupon LIVE on Customer Storefront!");
+    } catch (e) { showToast("Coupon error: " + e.message); }
+    if (typeof origAddCoup === "function") origAddCoup();
+  };
+
+  const origAddCat = window.addCategory;
+  window.addCategory = async function() {
+    const name = (document.getElementById("cat-name")?.value || "").trim();
+    const icon = (document.getElementById("cat-icon")?.value || "").trim() || "🛍️";
+    if (!name) return showToast("Enter category name");
+    try {
+      await apiCall("/api/admin/categories", { method: "POST", body: JSON.stringify({ name, icon }) });
+      showToast("Category LIVE on Storefront!");
+    } catch (e) { showToast("Category error: " + e.message); }
+    if (typeof origAddCat === "function") origAddCat();
+  };
+
+  const origCreateSale = window.createSaleCampaign;
+  window.createSaleCampaign = async function() {
+    const name = (document.getElementById("sale-name")?.value || "").trim();
+    const pct = parseFloat(document.getElementById("sale-pct")?.value || "0");
+    if (!name || !pct) return showToast("Enter sale name & discount");
+    try {
+      await apiCall("/api/admin/sales", { method: "POST", body: JSON.stringify({ title: name, discount_percent: pct, is_active: true }) });
+      showToast("Sale LIVE on Customer Storefront!");
+    } catch (e) { showToast("Sale error: " + e.message); }
+    if (typeof origCreateSale === "function") origCreateSale();
+  };
+
+  const origSaveTheme = window.saveThemeSplashSettings;
+  window.saveThemeSplashSettings = async function() {
+    const tag = (document.getElementById("theme-tag")?.value || "").trim();
+    const title = (document.getElementById("theme-title")?.value || "").trim();
+    try {
+      await apiCall("/api/admin/theme-settings", { method: "PUT", body: JSON.stringify({ splash_tag: tag, headline: title }) });
+      showToast("Theme & Splash LIVE on Storefront!");
+    } catch (e) { showToast("Theme error: " + e.message); }
+    if (typeof origSaveTheme === "function") origSaveTheme();
+  };
+})();
+</script>
+
 </body>
 </html>
