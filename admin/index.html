@@ -969,10 +969,10 @@ const API_BASE = "https://zamjo-platform.onrender.com";
       }
       document.querySelectorAll(".panel-sec").forEach((sec) => {
         sec.classList.remove("active");
-        sec.style.removeProperty("display");
+        sec.style.display = "none";
       });
       target.classList.add("active");
-      target.style.removeProperty("display");
+      target.style.setProperty("display", "block", "important");
       if (btn) {
         document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
         btn.classList.add("active");
