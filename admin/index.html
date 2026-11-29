@@ -185,9 +185,9 @@
   </div>
 
   <main class="main-body">
+<!-- 1. DASHBOARD OVERVIEW WITH TRADING-STYLE LINE CHART & DONUT RING -->
 
-    <!-- 1. DASHBOARD OVERVIEW WITH TRADING-STYLE LINE CHART & DONUT RING -->
-    <section id="panel-dashboard" class="panel-sec active">
+<section id="panel-dashboard" class="panel-sec active">
       <div class="stats-grid">
         <div class="stat-card"><div class="stat-label">ACTIVE ORDERS</div><div class="stat-val" id="st-orders">0</div></div>
         <div class="stat-card"><div class="stat-label">CANCELLED ORDERS</div><div class="stat-val" style="color:#DC2626;" id="st-cancelled">0</div></div>
@@ -824,7 +824,7 @@
         </table>
       </div>
     </section>
-  </main>
+</main>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -915,7 +915,27 @@ const API_BASE = "https://zamjo-platform.onrender.com";
       if (ov) { ov.classList.toggle("open", state); ov.classList.toggle("active", state); }
     }
 
-  function openPanel(name,btn){const t=document.getElementById("panel-"+name);if(!t){if(typeof showToast==="function")showToast("Panel not found: "+name);toggleSidebar(false);return;}document.querySelectorAll(".panel-sec").forEach(s=>{s.classList.remove("active");s.style.setProperty("display","none","important");});t.classList.add("active");t.style.setProperty("display","block","important");t.style.setProperty("opacity","1","important");t.style.setProperty("visibility","visible","important");t.querySelectorAll(".card,[style*=\"display: none\"],[style*=\"display:none\"]").forEach(el=>{if(el.style.display==="none")el.style.display="";});if(btn){document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active"));btn.classList.add("active");}toggleSidebar(false);}
+  function openPanel(name, btn) {
+      const t = document.getElementById("panel-" + name);
+      if (!t) {
+        if (typeof showToast === "function") showToast("Panel not found: " + name);
+        toggleSidebar(false);
+        return;
+      }
+      document.querySelectorAll(".panel-sec").forEach((s) => {
+        s.classList.remove("active");
+        s.style.setProperty("display", "none", "important");
+      });
+      t.classList.add("active");
+      t.style.setProperty("display", "block", "important");
+      t.style.setProperty("opacity", "1", "important");
+      t.style.setProperty("visibility", "visible", "important");
+      if (btn) {
+        document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
+        btn.classList.add("active");
+      }
+      toggleSidebar(false);
+    }
 
   // Render Trading-Style Line Chart (SVG)
   function renderSalesLineChart(series) {
