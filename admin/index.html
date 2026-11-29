@@ -901,6 +901,15 @@
   </div>
 </section>
 <script>
+    window.__zamjoErrHook = true;
+    window.addEventListener("error", function(ev) {
+      if (typeof showToast === "function") showToast("ERR: " + (ev.message || "script error"));
+    });
+    window.addEventListener("unhandledrejection", function(ev) {
+      const r = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : "promise error";
+      if (typeof showToast === "function") showToast("ERR: " + r);
+    });
+
 window.addEventListener("error",function(e){if(typeof showToast==="function")showToast("JS Error: "+(e.message||"unknown"));});window.addEventListener("unhandledrejection",function(e){if(typeof showToast==="function")showToast("Async Error: "+(e.reason&&e.reason.message?e.reason.message:String(e.reason||"unknown")));});
 
 const API_BASE = "https://zamjo-platform.onrender.com";
