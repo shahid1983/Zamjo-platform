@@ -919,6 +919,7 @@ const API_BASE = "https://zamjo-platform.onrender.com";
     showToast("Logging in...");
     try {
       const res = await fetch(API_BASE + "/api/admin/login", {
+        credentials: "include",
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password })
@@ -1485,7 +1486,7 @@ const API_BASE = "https://zamjo-platform.onrender.com";
 
   async function refreshAll() {
     try {
-      const dashRes = await fetch(`${API_BASE}/api/admin/dashboard`);
+      const dashRes = await fetch(`${API_BASE}/api/admin/dashboard`, { credentials: "include" });
       if (!dashRes.ok) return;
       const dash = await dashRes.json();
 
