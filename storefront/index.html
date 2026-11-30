@@ -3705,5 +3705,78 @@ document.addEventListener("click", function(e) {
   box.style.display = "flex";
 }, true);
 </script>
+<script>
+/* ZAMJO_SHOPSY_AND_REG */
+(function(){
+  function openReg() {
+    let m = document.getElementById("z-reg-m");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "z-reg-m";
+      m.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.7);z-index:100000;display:flex;align-items:flex-end;justify-content:center;";
+      m.innerHTML = "<div style='background:#fff;width:100%;max-width:440px;border-radius:20px 20px 0 0;padding:20px;'><div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:12px'><b style='font-size:17px'>Create Free ZAMJO Account</b><button id='zr_cls' style='border:none;background:#f1f5f9;width:30px;height:30px;border-radius:99px;font-weight:800'>✕</button></div><input id='zr_n' placeholder='Full Name' style='width:100%;padding:10px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:10px'><input id='zr_p' type='tel' maxlength='10' placeholder='10-digit Mobile Number' style='width:100%;padding:10px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:10px'><input id='zr_pw' type='password' placeholder='Create Password' style='width:100%;padding:10px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:10px'><div style='font-size:12px;background:#f8fafc;padding:9px;border-radius:10px;margin-bottom:10px'><label style='display:block;margin-bottom:5px'><input id='zr_c1' type='checkbox' checked> I am not a robot</label><label style='display:block;margin-bottom:5px'><input id='zr_c2' type='checkbox' checked> I am 18+ years old</label><label style='display:block'><input id='zr_c3' type='checkbox' checked> Accept Terms & Conditions</label></div><div id='zr_msg' style='font-size:12px;color:#dc2626;margin-bottom:8px'></div><button id='zr_sub' style='width:100%;padding:12px;background:#facc15;border:none;border-radius:10px;font-weight:800;font-size:15px'>Create Account & Login →</button></div>";
+      document.body.appendChild(m);
+      m.querySelector("#zr_cls").onclick = () => m.style.display = "none";
+      m.querySelector("#zr_sub").onclick = async () => {
+        const name = m.querySelector("#zr_n").value.trim();
+        const phone = m.querySelector("#zr_p").value.replace(/\D/g, "");
+        const password = m.querySelector("#zr_pw").value.trim();
+        const human_verified = m.querySelector("#zr_c1").checked;
+        const age_18_plus = m.querySelector("#zr_c2").checked;
+        const terms_accepted = m.querySelector("#zr_c3").checked;
+        const msg = m.querySelector("#zr_msg");
+        if (!name || phone.length !== 10 || !password) { msg.textContent = "Name, 10-digit mobile & password daalo"; return; }
+        msg.style.color = "#0369a1"; msg.textContent = "Creating account...";
+        const r = await fetch("/api/auth/register", { method:"POST", headers:{"Content-Type":"application/json"}, credentials:"include", body:JSON.stringify({ name, phone, password, human_verified, age_18_plus, terms_accepted }) });
+        const d = await r.json().catch(()=>({}));
+        if (!r.ok) { msg.style.color = "#dc2626"; msg.textContent = d.error || "Registration failed"; return; }
+        msg.style.color = "#15803d"; msg.textContent = "Account Created! Reloading...";
+        setTimeout(() => location.reload(), 500);
+      };
+    }
+    m.style.display = "flex";
+  }
+
+  document.addEventListener("click", function(e) {
+    const el = e.target.closest("a, button, span");
+    if (!el) return;
+    if ((el.textContent || "").trim().toLowerCase().includes("create free account")) {
+      e.preventDefault(); e.stopPropagation(); openReg();
+    }
+  }, true);
+
+  async function applyShopsySaleAndTheme() {
+    try {
+      const r = await fetch("/api/store/home?t=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) return;
+      const d = await r.json();
+      const activeSale = (d.sales || []).find(s => s.is_active !== false);
+      const theme = d.theme || d.settings || {};
+      if (activeSale || theme.headline || theme.splash_tag) {
+        const sName = activeSale ? activeSale.title : (theme.splash_tag || "ZAMJO LOOT SALE");
+        const sPct = activeSale ? (activeSale.discount_percent + "% EXTRA OFF") : (theme.headline || "Lowest Shopsy-Style Deals");
+        document.querySelectorAll("*").forEach(el => {
+          if (el.children.length === 0 && /FLASH SALE LIVE/i.test(el.textContent || "")) {
+            el.textContent = "⚡ " + sName.toUpperCase() + " LIVE • " + sPct;
+          }
+        });
+        let bar = document.getElementById("z-shopsy-sale-bar");
+        if (!bar) {
+          bar = document.createElement("div");
+          bar.id = "z-shopsy-sale-bar";
+          bar.style.cssText = "background:linear-gradient(90deg,#be123c,#e11d48,#f59e0b);color:#fff;padding:10px 14px;margin:8px 10px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 6px 18px rgba(225,29,72,.28);";
+          const main = document.querySelector("main") || document.body;
+          main.insertBefore(bar, main.firstChild);
+        }
+        bar.innerHTML = "<div><div style='font-size:10px;font-weight:800;letter-spacing:.6px;opacity:.9'>🛍️ SHOPSY LOOT ENGINE • LIVE</div><div style='font-size:15px;font-weight:900'>" + sName + " (" + sPct + ")</div></div><span style='background:#fff;color:#be123c;font-weight:900;font-size:11px;padding:6px 10px;border-radius:99px'>GRAB NOW</span>";
+      }
+    } catch (_) {}
+  }
+  window.addEventListener("DOMContentLoaded", () => {
+    applyShopsySaleAndTheme();
+    setInterval(applyShopsySaleAndTheme, 12000);
+  });
+})();
+</script>
 </body>
 </html>

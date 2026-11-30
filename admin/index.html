@@ -1675,5 +1675,37 @@ window.addEventListener("DOMContentLoaded", () => {
   } catch (_) {}
 });
 </script>
+<script>
+/* ZAMJO_ADMIN_LIVE_WIRE */
+(function(){
+  const BASE = (location.hostname.includes("localhost") || location.hostname === "127.0.0.1") ? "" : "https://zamjo-platform.onrender.com";
+  async function callA(path, method, body) {
+    const tok = sessionStorage.getItem("zamjo_admin_jwt") || localStorage.getItem("zamjo_admin_jwt") || "";
+    const r = await fetch(BASE + path, {
+      method,
+      credentials: "include",
+      headers: Object.assign({ "Content-Type": "application/json" }, tok ? { Authorization: "Bearer " + tok } : {}),
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || ("HTTP " + r.status));
+    return d;
+  }
+  window.saveThemeSplashSettings = async function() {
+    const inp = document.querySelectorAll("#panel-theme input");
+    const splash_tag = (inp[0]?.value || "").trim();
+    const headline = (inp[1]?.value || "").trim();
+    await callA("/api/admin/theme-settings", "PUT", { splash_tag, headline });
+    if (window.showToast) showToast("Theme & Splash Live on Storefront!");
+  };
+  window.createSaleCampaign = async function() {
+    const inp = document.querySelectorAll("#panel-sales input");
+    const title = (inp[0]?.value || "ZAMJO Loot Sale").trim();
+    const discount_percent = parseFloat(inp[1]?.value || "20") || 20;
+    await callA("/api/admin/sales", "POST", { title, discount_percent, is_active: true });
+    if (window.showToast) showToast("Sale " + title + " Live on Storefront!");
+  };
+})();
+</script>
 </body>
 </html>
