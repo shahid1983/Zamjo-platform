@@ -46,7 +46,7 @@ module.exports = function mountZamjoBusinessEngine(app, pool) {
       ];
       for (const q of alters) await pool.query(q).catch(() => {});
       await pool.query("DELETE FROM products WHERE LOWER(title) LIKE '%demo%' OR LOWER(title) LIKE '%sample%' OR LOWER(title) LIKE '%test product%'").catch(() => {});
-      await pool.query("INSERT INTO zamjo_store_config (key, value) VALUES ('upi_webhook', '{\"webhook_url\":\"https://zamjo-platform.onrender.com/api/payments/upi-webhook\",\"secret\":\"ZAMJO_SEC_9841_UPI\",\"upi_id\":\"zamjo@upi\",\"merchant_name\":\"ZAMJO STORE\",\"auto_verify\":true}'::jsonb) ON CONFLICT (key) DO NOTHING").catch(() => {});
+      await pool.query("INSERT INTO zamjo_store_config (key, value) VALUES ('upi_webhook', '{\"webhook_url\":\"https://zamjo-platform.onrender.com/api/payments/upi-webhook\",\"secret\":\"ZAMJO_SEC_9841_UPI\",\"upi_id\":\"9873958438@mbk\",\"merchant_name\":\"ZAMJO STORE\",\"auto_verify\":true}'::jsonb) ON CONFLICT (key) DO NOTHING").catch(() => {});
     } catch (e) { console.error("ZAMJO init:", e.message); }
   })();
 
@@ -745,7 +745,7 @@ const adminHtml = `<!DOCTYPE html>
       <input id="wh-url" value="https://zamjo-platform.onrender.com/api/payments/upi-webhook" />
       <div class="grid-2">
         <div><label class="fl">Secret Header (x-webhook-secret)</label><input id="wh-secret" value="ZAMJO_SEC_9841_UPI" /></div>
-        <div><label class="fl">Receiving UPI ID</label><input id="wh-upi" value="zamjo@upi" /></div>
+        <div><label class="fl">Receiving UPI ID</label><input id="wh-upi" value="9873958438@mbk" /></div>
       </div>
       <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
         <button class="btn btn-blue" onclick="saveWebhookConfig()">💾 Save UPI Webhook API</button>

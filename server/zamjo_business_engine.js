@@ -31,7 +31,7 @@ module.exports = function mountZamjoBusinessEngine(app, pool) {
       ];
       for (const q of alters) await pool.query(q).catch(() => {});
       await pool.query("DELETE FROM products WHERE LOWER(title) LIKE '%demo%' OR LOWER(title) LIKE '%sample%' OR LOWER(title) LIKE '%test product%'").catch(() => {});
-      await pool.query("INSERT INTO zamjo_store_config (key, value) VALUES ($1, $2::jsonb) ON CONFLICT (key) DO NOTHING", ["upi_webhook", JSON.stringify({ webhook_url: "https://zamjo-platform.onrender.com/api/payments/upi-webhook", secret: "ZAMJO_SEC_9841_UPI", upi_id: "zamjo@upi", merchant_name: "ZAMJO STORE", auto_verify: true })]).catch(() => {});
+      await pool.query("INSERT INTO zamjo_store_config (key, value) VALUES ($1, $2::jsonb) ON CONFLICT (key) DO NOTHING", ["upi_webhook", JSON.stringify({ webhook_url: "https://zamjo-platform.onrender.com/api/payments/upi-webhook", secret: "ZAMJO_SEC_9841_UPI", upi_id: "9873958438@mbk", merchant_name: "ZAMJO STORE", auto_verify: true })]).catch(() => {});
     } catch (e) { console.error("ZAMJO init:", e.message); }
   })();
 

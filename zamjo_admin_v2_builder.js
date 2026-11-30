@@ -135,7 +135,7 @@ module.exports = function mountZamjoBusinessEngine(app, pool) {
       // Seed default UPI Webhook config if absent
       await pool.query(\`
         INSERT INTO zamjo_store_config (key, value)
-        VALUES ('upi_webhook', '{"webhook_url":"https://zamjo-platform.onrender.com/api/payments/upi-webhook","secret":"ZAMJO_SEC_9841_UPI","upi_id":"zamjo@upi","merchant_name":"ZAMJO STORE","auto_verify":true,"apps":["Paytm","MobiKwik","PhonePe","GPay","BHIM"]}'::jsonb)
+        VALUES ('upi_webhook', '{"webhook_url":"https://zamjo-platform.onrender.com/api/payments/upi-webhook","secret":"ZAMJO_SEC_9841_UPI","upi_id":"9873958438@mbk","merchant_name":"ZAMJO STORE","auto_verify":true,"apps":["Paytm","MobiKwik","PhonePe","GPay","BHIM"]}'::jsonb)
         ON CONFLICT (key) DO NOTHING
       \`).catch(() => {});
     } catch (err) {
@@ -832,7 +832,7 @@ const adminHtml = `<!DOCTYPE html>
         </div>
         <div>
           <label class="fl">Store Receiving UPI ID</label>
-          <input id="wh-upi" value="zamjo@upi" />
+          <input id="wh-upi" value="9873958438@mbk" />
         </div>
       </div>
 

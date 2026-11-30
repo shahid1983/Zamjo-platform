@@ -368,7 +368,7 @@
       <input id="wh-url" value="https://zamjo-platform.onrender.com/api/payments/upi-webhook" />
       <div class="grid-2">
         <div><label class="fl">Secret Header (x-webhook-secret)</label><input id="wh-secret" value="ZAMJO_SEC_9841_UPI" /></div>
-        <div><label class="fl">Receiving UPI ID</label><input id="wh-upi" value="zamjo@upi" /></div>
+        <div><label class="fl">Receiving UPI ID</label><input id="wh-upi" value="9873958438@mbk" /></div>
       </div>
       <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
         <button class="btn btn-blue" onclick="saveWebhookConfig()">💾 Save UPI Webhook API</button>
@@ -778,6 +778,20 @@ window.syncCategoryDropdownAndTable = function(categoriesList) {
     }).join("");
   }
 };
+</script>
+
+
+<script>
+window.addEventListener("DOMContentLoaded", function() {
+  const applyDefaultUpi = () => {
+    const el = document.getElementById("wh-upi");
+    if (el && (!el.value || el.value.trim() === "" || el.value.trim() === "zamjo@upi")) {
+      el.value = "9873958438@mbk";
+    }
+  };
+  applyDefaultUpi();
+  setInterval(applyDefaultUpi, 800);
+});
 </script>
 
 </body>
