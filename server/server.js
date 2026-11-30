@@ -580,6 +580,7 @@ async function ensureRecurringScheduleSale() {
 app.get("/api/store/home", async (req, res) => {
   res.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
   res.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+  res.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
   try {
     await ensureRecurringScheduleSale();
     const [categories, products, banners, coupons, activeSale, tieredDeals, delivRes, themeRes] = await Promise.all([
@@ -2770,131 +2771,17 @@ app.use('/', express.static(path.join(__dirname, '../storefront')));
 initDatabase()
   .then(() => {
     
-/* ZAMJO_MASTER_ROUTES_START */
-(async function initZamjoMasterTables() {
-  try {
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS zamjo_store_config (
-        key TEXT PRIMARY KEY,
-        value JSONB NOT NULL,
-        updated_at TIMESTAMPTZ DEFAULT NOW()
-      );
-      CREATE TABLE IF NOT EXISTS zamjo_sales (
-        id SERIAL PRIMARY KEY,
-        title TEXT NOT NULL,
-        discount_percent NUMERIC DEFAULT 10,
-        is_active BOOLEAN DEFAULT TRUE,
-        created_at TIMESTAMPTZ DEFAULT NOW()
-      );
-    `);
-    // Clean out seeded demo/placeholder products automatically on boot
-    await pool.query(`
-      DELETE FROM products
-      WHERE LOWER(title) LIKE '%demo%'
-         OR LOWER(title) LIKE '%sample%'
-         OR LOWER(title) LIKE '%test product%'
-         OR LOWER(sku) LIKE 'demo%'
-    `).catch(() => {});
-  } catch (e) {
-    console.error("ZAMJO master table init note:", e.message);
-  }
-})();
 
-// Admin Live Overview Endpoint (Products, Orders, Customers, Sales, Theme)
-app.get("/api/admin/live-sync", async (req, res) => {
-  res.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
-  try {
-    const [prods, orders, users, sales, cfg] = await Promise.all([
-      pool.query("SELECT * FROM products ORDER BY id DESC").catch(() => ({ rows: [] })),
-      pool.query("SELECT * FROM orders ORDER BY id DESC LIMIT 100").catch(() => ({ rows: [] })),
-      pool.query("SELECT id, name, phone, email, created_at FROM users ORDER BY id DESC LIMIT 100").catch(() => ({ rows: [] })),
-      pool.query("SELECT * FROM zamjo_sales ORDER BY id DESC").catch(() => ({ rows: [] })),
-      pool.query("SELECT key, value FROM zamjo_store_config").catch(() => ({ rows: [] }))
-    ]);
-    const configMap = {};
-    for (const r of cfg.rows) configMap[r.key] = r.value;
-    res.json({
-      ok: true,
-      products: prods.rows,
-      orders: orders.rows,
-      customers: users.rows,
-      sales: sales.rows,
-      config: configMap
-    });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
 
-// Purge all demo/test products on demand
-app.post("/api/admin/purge-demo-products", async (req, res) => {
-  try {
-    const r = await pool.query(`
-      DELETE FROM products
-      WHERE LOWER(title) LIKE '%demo%'
-         OR LOWER(title) LIKE '%sample%'
-         OR LOWER(title) LIKE '%test%'
-         OR LOWER(sku) LIKE 'demo%'
-    `);
-    res.json({ ok: true, deleted: r.rowCount || 0 });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
 
-// Theme & Splash Settings (Save & Read)
-app.put("/api/admin/theme-settings", async (req, res) => {
-  try {
-    const payload = req.body || {};
-    await pool.query(
-      "INSERT INTO zamjo_store_config (key, value, updated_at) VALUES ('theme', $1::jsonb, NOW()) ON CONFLICT (key) DO UPDATE SET value = $1::jsonb, updated_at = NOW()",
-      [JSON.stringify(payload)]
-    );
-    res.json({ ok: true, theme: payload });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// Sales Campaign Launch & List
-app.post("/api/admin/sales", async (req, res) => {
-  try {
-    const { title, discount_percent, is_active } = req.body || {};
-    if (is_active !== false) {
-      await pool.query("UPDATE zamjo_sales SET is_active = FALSE");
-    }
-    const r = await pool.query(
-      "INSERT INTO zamjo_sales (title, discount_percent, is_active) VALUES ($1, $2, $3) RETURNING *",
-      [title || "ZAMJO Mega Loot Sale", Number(discount_percent) || 15, is_active !== false]
-    );
-    res.json({ ok: true, sale: r.rows[0] });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// Public Storefront Live Config + Active Sale Endpoint
-app.get("/api/store/live-extras", async (req, res) => {
-  res.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
-  try {
-    const [sales, cfg, prods] = await Promise.all([
-      pool.query("SELECT * FROM zamjo_sales WHERE is_active = TRUE ORDER BY id DESC LIMIT 1").catch(() => ({ rows: [] })),
-      pool.query("SELECT key, value FROM zamjo_store_config").catch(() => ({ rows: [] })),
-      pool.query("SELECT * FROM products ORDER BY id DESC").catch(() => ({ rows: [] }))
-    ]);
-    const configMap = {};
-    for (const r of cfg.rows) configMap[r.key] = r.value;
-    res.json({
-      ok: true,
-      activeSale: sales.rows[0] || null,
-      theme: configMap.theme || null,
-      products: prods.rows
-    });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-/* ZAMJO_MASTER_ROUTES_END */
+/* ZAMJO_ENGINE_MOUNT */
+try {
+  const mountZamjoBusinessEngine = require("./zamjo_business_engine");
+  mountZamjoBusinessEngine(app, pool);
+} catch (e) {
+  console.error("Failed to mount ZAMJO Business Engine:", e.message);
+}
+/* ZAMJO_ENGINE_MOUNT_END */
 
 app.listen(PORT, () => console.log(`✅ ZAMJO Server running on http://localhost:${PORT}`));
   })
