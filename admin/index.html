@@ -672,7 +672,7 @@ async function syncAll(manual = false) {
     document.getElementById("adj-prod").innerHTML = opts;
     document.getElementById("sch-prod").innerHTML = opts;
 
-    document.getElementById("cat-tbody").innerHTML = (d.categories || []).map(c => '<tr><td>' + esc(c.icon) + '</td><td><b>' + esc(c.name) + '</b></td><td>' + esc(c.description) + '</td></tr>').join("");
+    try { const tb = document.getElementById("cat-tbody"); if (tb) { tb.innerHTML = (d.categories || []).map(c => { const raw = String(c.image_url || c.icon || "📁"); const safeIcon = raw.startsWith("data:") && raw.length > 15000 ? "📁" : raw; const iconHtml = (/^(https?:\/\/|\/|data:image\/)/.test(safeIcon)) ? "<img src=\"" + esc(safeIcon) + "\" style=\"width:32px;height:32px;object-fit:cover;border-radius:6px\" loading=\"lazy\">" : esc(safeIcon); return "<tr><td>" + iconHtml + "</td><td><b>" + esc(c.name || "") + "</b></td><td>" + esc(c.description || "") + "</td></tr>"; }).join(""); } } catch (err) { console.warn("cat-tbody render err:", err); }
     document.getElementById("ban-tbody").innerHTML = (d.banners || []).map(b => '<tr><td><b>' + esc(b.title) + '</b></td><td><span class="pill pill-ok">LIVE</span></td></tr>').join("");
     document.getElementById("cp-tbody").innerHTML = (d.coupons || []).map(c => '<tr><td><b>' + esc(c.code) + '</b></td><td>₹' + c.discount_value + '</td><td>₹' + c.min_order + '</td></tr>').join("");
     document.getElementById("sale-tbody").innerHTML = (d.sales || []).map(s => '<tr><td><b>' + esc(s.title) + '</b></td><td>' + s.discount_percent + '% OFF</td><td>' + (s.is_active ? 'LIVE' : 'ENDED') + '</td></tr>').join("");
