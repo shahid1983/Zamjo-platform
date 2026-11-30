@@ -794,5 +794,100 @@ window.addEventListener("DOMContentLoaded", function() {
 });
 </script>
 
+
+<script>
+// ZAMJO_ALL_CAT_AND_SECTION_DROPDOWN
+window.deleteAllZamjoCategories = async function() {
+  if (!confirm("Sari categories delete karni hain?")) return;
+  try {
+    const r = await fetch("/api/categories", { method: "DELETE" });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.ok !== false) {
+      if (typeof toast === "function") toast("All Categories Deleted!");
+      if (typeof syncAll === "function") await syncAll();
+      else location.reload();
+    } else {
+      alert(d.error || "Failed to delete all categories");
+    }
+  } catch (e) {
+    alert("Error: " + e.message);
+  }
+};
+
+window.seedDefaultZamjoCategories = async function() {
+  try {
+    await fetch("/api/categories/seed-defaults", { method: "POST" });
+    if (typeof syncAll === "function") await syncAll();
+  } catch (e) {}
+};
+
+window.upgradeCategoryAndProductSectionUI = function(cats) {
+  const fallbackCats = [
+    { name: "Home & Kitchen", description: "Daily home organizers, kitchen tools & smart utility" },
+    { name: "Electronics & Gadgets", description: "Trending chargers, cables, audio & mini gadgets" },
+    { name: "Fashion & Accessories", description: "Everyday wear, watches, belts & style essentials" },
+    { name: "Beauty & Personal Care", description: "Grooming, skincare & daily self-care picks" },
+    { name: "Sports & Fitness", description: "Workout gear, bottles, straps & outdoor essentials" }
+  ];
+  const list = (Array.isArray(cats) && cats.length) ? cats : fallbackCats;
+
+  // Add "Delete All Categories" button above/near cat-tbody if not present
+  const tb = document.getElementById("cat-tbody");
+  if (tb && !document.getElementById("btn-delete-all-cats")) {
+    const tableEl = tb.closest("table");
+    if (tableEl && tableEl.parentElement) {
+      const bar = document.createElement("div");
+      bar.style.cssText = "display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px;";
+      bar.innerHTML = "<button id='btn-delete-all-cats' type='button' onclick='deleteAllZamjoCategories()' style='background:#b91c1c;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:600;cursor:pointer;font-size:12px;'>Delete All Categories</button>";
+      tableEl.parentElement.insertBefore(bar, tableEl);
+    }
+  }
+
+  // Convert category text input into a clean Section dropdown (<select>)
+  document.querySelectorAll("input").forEach(inp => {
+    const idn = ((inp.id || "") + " " + (inp.name || "") + " " + (inp.placeholder || "")).toLowerCase();
+    if ((idn.includes("category") || idn.includes("cat_name") || idn.includes("cat-name")) && !idn.includes("c-name") && inp.type !== "hidden") {
+      if (inp.dataset.convertedToSelect === "1") return;
+      const sel = document.createElement("select");
+      sel.id = inp.id || "prod-category-select";
+      sel.name = inp.name || "category_name";
+      sel.className = inp.className || "";
+      sel.style.cssText = inp.style.cssText || "width:100%;padding:10px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;";
+      sel.innerHTML = "<option value=''>-- Select Section / Category --</option>" + list.map(c => {
+        const nm = String(c.name || "").trim();
+        const escA = nm.replace(/"/g, "&quot;");
+        const escT = nm.replace(/</g, "&lt;");
+        return "<option value='" + escA + "'>" + escT + "</option>";
+      }).join("");
+      if (inp.value) sel.value = inp.value;
+      inp.replaceWith(sel);
+    }
+  });
+
+  // Also sync any existing category <select>
+  document.querySelectorAll("select").forEach(sel => {
+    const idn = ((sel.id || "") + " " + (sel.name || "")).toLowerCase();
+    if (idn.includes("cat") || idn.includes("section")) {
+      const cur = sel.value;
+      sel.innerHTML = "<option value=''>-- Select Section / Category --</option>" + list.map(c => {
+        const nm = String(c.name || "").trim();
+        const escA = nm.replace(/"/g, "&quot;");
+        const escT = nm.replace(/</g, "&lt;");
+        return "<option value='" + escA + "'>" + escT + "</option>";
+      }).join("");
+      if (cur) sel.value = cur;
+    }
+  });
+};
+
+window.addEventListener("DOMContentLoaded", function() {
+  setTimeout(() => {
+    if (typeof upgradeCategoryAndProductSectionUI === "function") {
+      upgradeCategoryAndProductSectionUI();
+    }
+  }, 600);
+});
+</script>
+
 </body>
 </html>

@@ -4113,5 +4113,16 @@ document.addEventListener("click", function(e) {
 })();
 </script>
 
+
+<script>
+// ZAMJO_CLEAR_DEMO_STOREFRONT_PRODUCTS
+window.addEventListener("DOMContentLoaded", function() {
+  try {
+    if (Array.isArray(window.DEMO_PRODUCTS)) window.DEMO_PRODUCTS = [];
+    if (Array.isArray(window.demoProducts)) window.demoProducts = [];
+  } catch (e) {}
+});
+</script>
+
 </body>
 </html>

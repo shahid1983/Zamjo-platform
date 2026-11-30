@@ -2849,6 +2849,45 @@ const handleConfigPut = async (req, res) => {
 app.put("/config/:key", handleConfigPut);
 app.put("/api/config/:key", handleConfigPut);
 
+
+if (typeof pool !== "undefined" && pool) { pool.query("ALTER TABLE products ADD COLUMN IF NOT EXISTS category_name TEXT DEFAULT ''").catch(() => {}); }
+
+// DELETE_ALL_CATEGORIES_ROUTE
+app.delete("/api/categories", async (req, res) => {
+  try {
+    if (typeof pool !== "undefined" && pool) {
+      await pool.query("DELETE FROM zamjo_categories").catch(() => {});
+      await pool.query("DELETE FROM categories").catch(() => {});
+    }
+    return res.json({ ok: true, cleared: true });
+  } catch (e) {
+    return res.status(500).json({ ok: false, error: e.message });
+  }
+});
+
+app.post("/api/categories/seed-defaults", async (req, res) => {
+  try {
+    const defaults = [
+      { name: "Home & Kitchen", description: "Daily home organizers, kitchen tools & smart utility" },
+      { name: "Electronics & Gadgets", description: "Trending chargers, cables, audio & mini gadgets" },
+      { name: "Fashion & Accessories", description: "Everyday wear, watches, belts & style essentials" },
+      { name: "Beauty & Personal Care", description: "Grooming, skincare & daily self-care picks" },
+      { name: "Sports & Fitness", description: "Workout gear, bottles, straps & outdoor essentials" }
+    ];
+    if (typeof pool !== "undefined" && pool) {
+      for (const item of defaults) {
+        await pool.query(
+          "INSERT INTO zamjo_categories (name, icon, description, is_active) SELECT $1, $2, $3, true WHERE NOT EXISTS (SELECT 1 FROM zamjo_categories WHERE LOWER(name) = LOWER($1))",
+          [item.name, "", item.description]
+        ).catch(() => {});
+      }
+    }
+    return res.json({ ok: true, count: defaults.length });
+  } catch (e) {
+    return res.status(500).json({ ok: false, error: e.message });
+  }
+});
+
 app.listen(PORT, () => console.log(`✅ ZAMJO Server running on http://localhost:${PORT}`));
   })
   .catch(err => {
