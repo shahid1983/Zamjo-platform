@@ -728,5 +728,57 @@ window.deleteZamjoCategory = async function(catId, catName) {
 };
 </script>
 
+
+<script>
+window.deleteCategoryItem = async function(idOrName, label) {
+  if (!confirm("Delete category: " + (label || idOrName) + "?")) return;
+  try {
+    const r = await fetch("/api/categories/" + encodeURIComponent(idOrName), { method: "DELETE" });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.ok !== false) {
+      if (typeof toast === "function") toast("Category Deleted!");
+      if (typeof syncAll === "function") syncAll();
+      else location.reload();
+    } else {
+      alert(j.error || "Delete failed");
+    }
+  } catch (err) {
+    alert("Error: " + err.message);
+  }
+};
+
+window.syncCategoryDropdownAndTable = function(categoriesList) {
+  const cats = Array.isArray(categoriesList) ? categoriesList : [];
+  // Populate dropdown for product category selection
+  const selects = Array.from(document.querySelectorAll("select")).filter(s => {
+    const idn = (s.id + " " + s.name + " " + (s.getAttribute("data-field") || "")).toLowerCase();
+    return idn.includes("cat");
+  });
+  selects.forEach(sel => {
+    const cur = sel.value;
+    sel.innerHTML = "<option value=''>-- Select Category --</option>" + cats.map(c => {
+      const nm = String(c.name || "").trim();
+      if (!nm) return "";
+      const escNm = nm.replace(/"/g, "&quot;");
+      return "<option value='" + escNm + "'>" + nm.replace(/</g, "&lt;") + "</option>";
+    }).join("");
+    if (cur) sel.value = cur;
+  });
+
+  // Ensure every row in cat-tbody has an image (never plain 📁 emoji) and a Delete button
+  const tb = document.getElementById("cat-tbody");
+  if (tb && cats.length) {
+    tb.innerHTML = cats.map(c => {
+      const nm = String(c.name || "Category");
+      const desc = String(c.description || "");
+      const imgSrc = String(c.image_url || c.image || (typeof c.icon === "string" && (c.icon.startsWith("data:image") || c.icon.startsWith("http")) ? c.icon : "") || "").trim();
+      const safeImg = imgSrc ? "<img src='" + imgSrc.replace(/"/g, "&quot;") + "' alt='" + nm.replace(/"/g, "&quot;") + "' style='width:36px;height:36px;object-fit:cover;border-radius:6px;display:block;'>" : "<span style='display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:6px;background:#eef2ff;color:#1e40af;font-weight:700;font-size:12px;'>IMG</span>";
+      const delKey = String(c.id || c._id || nm);
+      return "<tr><td>" + safeImg + "</td><td><b>" + nm.replace(/</g, "&lt;") + "</b></td><td>" + desc.replace(/</g, "&lt;") + "</td><td><button type='button' onclick='deleteCategoryItem("" + delKey.replace(/"/g, "&quot;") + "", "" + nm.replace(/"/g, "&quot;") + "")' style='background:#dc2626;color:#fff;border:none;padding:5px 10px;border-radius:6px;cursor:pointer;font-size:12px;'>Delete</button></td></tr>";
+    }).join("");
+  }
+};
+</script>
+
 </body>
 </html>
