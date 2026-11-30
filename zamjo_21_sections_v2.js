@@ -520,7 +520,7 @@ const adminHtml = `<!DOCTYPE html>
       <h2>3. Category Management</h2>
       <div class="grid-2">
         <div><label class="fl">Category Name</label><input id="c-name" placeholder="e.g. Men Fashion" /></div>
-        <div><label class="fl">Icon / Emoji</label><input id="c-icon" value="👕" /></div>
+        <div><label class="fl">Category Image (Gallery / URL)</label><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input type="file" id="c-img-file" accept="image/*" style="max-width:220px"><input id="c-icon" placeholder="https://... or image" value="" style="flex:1;min-width:160px"><img id="c-img-prev" src="" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:8px;display:none;border:1px solid #cbd5e1"></div><script>(function(){const f=document.getElementById("c-img-file"),t=document.getElementById("c-icon"),p=document.getElementById("c-img-prev");if(f&&t&&p){f.addEventListener("change",()=>{const file=f.files&&f.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{t.value=r.result;p.src=r.result;p.style.display="inline-block";};r.readAsDataURL(file);});t.addEventListener("input",()=>{if(t.value){p.src=t.value;p.style.display="inline-block";}else{p.style.display="none";}});}})();</script></div>
       </div>
       <label class="fl">SEO / Category Description</label>
       <input id="c-desc" placeholder="Category description" />
