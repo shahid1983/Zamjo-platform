@@ -12,9 +12,7 @@ const path = require('path');
 
 const app = express();
 
-/* ZAMJO_ENGINE_MOUNT */
-try { if (typeof app !== "undefined" && typeof pool !== "undefined") require("./zamjo_business_engine")(app, pool); } catch (err) { console.error("ZAMJO engine mount warning:", err.message); }
-/* ZAMJO_ENGINE_MOUNT_END */
+
 
 app.disable('x-powered-by');
 app.use((req, res, next) => {
@@ -2798,6 +2796,18 @@ initDatabase()
 
 
 
+
+
+/* ZAMJO_ENGINE_MOUNT */
+try {
+  if (typeof app !== "undefined" && typeof pool !== "undefined") {
+    require("./zamjo_business_engine")(app, pool);
+    console.log("✅ ZAMJO v2 Business Engine mounted");
+  }
+} catch (err) {
+  console.error("❌ ZAMJO v2 mount error:", err.message);
+}
+/* ZAMJO_ENGINE_MOUNT_END */
 
 app.listen(PORT, () => console.log(`✅ ZAMJO Server running on http://localhost:${PORT}`));
   })
