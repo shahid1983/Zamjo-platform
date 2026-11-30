@@ -689,22 +689,24 @@ app.post("/api/auth/register", registerLimiter, async (req, res) => {
   const cleanEmail = email ? String(email).trim().toLowerCase() : null;
   try {
     const hash = await bcrypt.hash(password, 10);
-    const ruleRes = await pool.query('SELECT * FROM coin_reward_rules WHERE id = 1');
-    const rule = ruleRes.rows[0] || { signup_bonus_enabled: true, first_n_users: 100, coins_per_user: 50 };
-    const cntRes = await pool.query('SELECT COUNT(*)::int AS total FROM customers');
-    const currentUsers = cntRes.rows[0].total;
-    const bonusCoins = (rule.signup_bonus_enabled && currentUsers < parseInt(rule.first_n_users || 0))
-      ? parseInt(rule.coins_per_user || 0)
-      : 0;
+    let bonusCoins = 0;
+      try {
+        const ruleRes = await pool.query("SELECT * FROM coin_reward_rules WHERE id = 1");
+        const rule = ruleRes.rows[0] || { signup_bonus_enabled: true, first_n_users: 100, coins_per_user: 50 };
+        const cntRes = await pool.query("SELECT COUNT(*)::int AS total FROM customers");
+        const currentUsers = cntRes.rows[0].total;
+        bonusCoins = (rule.signup_bonus_enabled && currentUsers < parseInt(rule.first_n_users || 0))
+          ? parseInt(rule.coins_per_user || 0) : 0;
+      } catch (_) { bonusCoins = 0; }
 
-    const result = await pool.query(
-      'INSERT INTO customers (full_name, phone, email, password_hash, super_coins) VALUES ($1,$2,$3,$4,$5) RETURNING id, full_name, phone, email, super_coins',
-      [full_name.trim(), cleanPhone, cleanEmail, hash, bonusCoins]
-    );
-    const user = result.rows[0];
-    const token = jwt.sign({ id: user.id, phone: user.phone, role: 'customer' }, JWT_SECRET, { expiresIn: '15d' });
-    res.cookie('zamjo_user', token, { httpOnly: true, sameSite: 'lax', maxAge: 15 * 86400000 });
-    res.json({ user });
+      const result = await pool.query(
+        "INSERT INTO customers (full_name, phone, email, password_hash, super_coins) VALUES ($1,$2,$3,$4,$5) RETURNING id, full_name, phone, email, super_coins",
+        [full_name.trim(), cleanPhone, cleanEmail, hash, bonusCoins]
+      );
+      const user = result.rows[0];
+      const token = jwt.sign({ id: user.id, phone: user.phone, role: "customer" }, JWT_SECRET, { expiresIn: "15d" });
+      res.cookie("zamjo_user", token, { httpOnly: true, sameSite: "none", secure: true, maxAge: 15 * 86400000 });
+      res.json({ user, token });
   } catch (err) {
     if (err.code === '23505') return res.status(400).json({ error: 'Phone number already registered' });
     res.status(500).json({ error: 'Registration failed' });

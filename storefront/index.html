@@ -3696,8 +3696,13 @@ document.addEventListener("click", function(e) {
       const password = box.querySelector("#zr_pass").value.trim();
       const errEl = box.querySelector("#zr_err");
       if (!name || phone.length !== 10 || !password) { errEl.textContent = "Name, 10-digit phone & password daalo"; return; }
-      const r = await fetch("/api/auth/register", { method:"POST", headers:{"Content-Type":"application/json"}, credentials:"include", body:JSON.stringify({ name, phone, password, human_verified:true, age_18_plus:true, terms_accepted:true }) });
-      const d = await r.json().catch(()=>({}));
+      const baseUrl = (window.ZAMJO_API_BASE || window.API_BASE || "https://zamjo-platform.onrender.com").replace(//+$/, "");
+   const r = await fetch(baseUrl + "/api/auth/register", {
+     method: "POST",
+     headers: { "Content-Type": "application/json" },
+     credentials: "include",
+     body: JSON.stringify({ name, phone, password, human_verified: true, age_18_plus: true, terms_accepted: true })
+   });
       if (!r.ok) { errEl.textContent = d.error || "Failed"; return; }
       location.reload();
     };
@@ -4039,6 +4044,72 @@ document.addEventListener("click", function(e) {
     } catch (_) {}
   }
   window.addEventListener("DOMContentLoaded", () => { pullStoreExtras(); setInterval(pullStoreExtras, 10000); });
+})();
+</script>
+
+
+<script>
+(function(){
+  function openZamjoReg(){
+    var existing = document.getElementById("zamjo-unified-reg");
+    if (existing) { existing.style.display = "flex"; return; }
+    var wrap = document.createElement("div");
+    wrap.id = "zamjo-unified-reg";
+    wrap.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:2147483647;display:flex;align-items:flex-end;justify-content:center;";
+    wrap.innerHTML = "<div style="background:#fff;width:100%;max-width:440px;border-radius:20px 20px 0 0;padding:20px;box-sizing:border-box;">" +
+      "<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><b style="font-size:17px;color:#0f172a;">Create Free ZAMJO Account</b><button type="button" id="zur_x" style="border:none;background:#f1f5f9;width:30px;height:30px;border-radius:99px;font-weight:800;cursor:pointer;">X</button></div>" +
+      "<input id="zur_name" placeholder="Full Name" style="width:100%;padding:10px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:10px;box-sizing:border-box;">" +
+      "<input id="zur_phone" type="tel" maxlength="10" placeholder="10-digit Mobile Number" style="width:100%;padding:10px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:10px;box-sizing:border-box;">" +
+      "<input id="zur_pass" type="password" placeholder="Create Password" style="width:100%;padding:10px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:10px;box-sizing:border-box;">" +
+      "<div id="zur_msg" style="font-size:12px;color:#dc2626;margin-bottom:8px;"></div>" +
+      "<button type="button" id="zur_go" style="width:100%;padding:12px;background:#facc15;color:#0f172a;border:none;border-radius:10px;font-weight:800;font-size:15px;cursor:pointer;">Create Account & Login</button>" +
+      "</div>";
+    document.body.appendChild(wrap);
+    wrap.querySelector("#zur_x").onclick = function(){ wrap.style.display = "none"; };
+    wrap.querySelector("#zur_go").onclick = async function(){
+      var msg = wrap.querySelector("#zur_msg");
+      var name = wrap.querySelector("#zur_name").value.trim();
+      var phone = wrap.querySelector("#zur_phone").value.replace(/\D/g,"");
+      var password = wrap.querySelector("#zur_pass").value.trim();
+      if (!name || phone.length < 10 || password.length < 4) {
+        msg.textContent = "Name, 10-digit mobile aur password (min 4 chars) bharo.";
+        return;
+      }
+      msg.style.color = "#0f172a";
+      msg.textContent = "Creating account...";
+      try {
+        var r = await fetch("/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ name: name, phone: phone, password: password, human_verified: true, age_18_plus: true, terms_accepted: true })
+        });
+        var d = await r.json().catch(function(){ return {}; });
+        if (!r.ok) {
+          msg.style.color = "#dc2626";
+          msg.textContent = d.error || d.message || "Register failed";
+          return;
+        }
+        msg.style.color = "#15803d";
+        msg.textContent = "Account created! Reloading...";
+        setTimeout(function(){ wrap.style.display = "none"; location.reload(); }, 600);
+      } catch (e) {
+        msg.style.color = "#dc2626";
+        msg.textContent = "Network error";
+      }
+    };
+  }
+  window.openZamjoRegisterModal = openZamjoReg;
+  document.addEventListener("click", function(ev){
+    var el = ev.target && ev.target.closest ? ev.target.closest("button,a,[role=button]") : null;
+    if (!el) return;
+    var txt = (el.innerText || el.textContent || "").toLowerCase();
+    if (txt.includes("create account") || txt.includes("create free account") || txt.includes("sign up") || txt.includes("register")) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      openZamjoReg();
+    }
+  }, true);
 })();
 </script>
 
