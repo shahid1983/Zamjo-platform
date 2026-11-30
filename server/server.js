@@ -2827,6 +2827,28 @@ app.delete("/api/categories/:id", async (req, res) => {
   }
 });
 
+
+const handleConfigPut = async (req, res) => {
+  try {
+    const key = String(req.params.key || "").trim();
+    if (!key) return res.status(400).json({ ok: false, error: "Missing config key" });
+    const valObj = (req.body && typeof req.body === "object") ? req.body : {};
+    if (typeof pool !== "undefined" && pool) {
+      await pool.query(
+        `INSERT INTO zamjo_store_config (key, value) VALUES ($1, $2::jsonb)
+         ON CONFLICT (key) DO UPDATE SET value = COALESCE(zamjo_store_config.value, '{}'::jsonb) || EXCLUDED.value`,
+        [key, JSON.stringify(valObj)]
+      );
+    }
+    return res.json({ ok: true, key, value: valObj });
+  } catch (e) {
+    console.error("[CONFIG_PUT_ERR]", e.message);
+    return res.status(500).json({ ok: false, error: e.message });
+  }
+};
+app.put("/config/:key", handleConfigPut);
+app.put("/api/config/:key", handleConfigPut);
+
 app.listen(PORT, () => console.log(`✅ ZAMJO Server running on http://localhost:${PORT}`));
   })
   .catch(err => {
