@@ -3624,5 +3624,54 @@
   };
 
 </script>
+
+<script>
+(function(){
+  /* ZAMJO_LIVE_STORE_SYNC */
+  const STORE_API = (window.location.hostname.includes("localhost") || window.location.hostname === "127.0.0.1")
+    ? ""
+    : (localStorage.getItem("zamjo_api_base") || "https://zamjo-platform.onrender.com");
+
+  let lastSig = "";
+
+  async function pullLiveStore() {
+    try {
+      const res = await fetch(STORE_API + "/api/store/home?t=" + Date.now(), {
+        cache: "no-store",
+        credentials: "include"
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      const sig = JSON.stringify({
+        p: (data.products || []).map(x => [x.id, x.title, x.selling_price || x.base_cost, x.stock, x.image_url]),
+        b: (data.banners || []).map(x => [x.id, x.title, x.image_url]),
+        c: (data.categories || []).map(x => [x.id, x.name, x.icon, x.image_url]),
+        s: (data.sales || []).map(x => [x.id, x.title, x.discount_percent, x.is_active])
+      });
+      if (sig === lastSig) return;
+      lastSig = sig;
+      window.__ZAMJO_LIVE_HOME__ = data;
+      if (typeof window.renderStoreHome === "function") {
+        window.renderStoreHome(data);
+      } else if (typeof window.initStorefront === "function") {
+        window.initStorefront(data);
+      } else if (typeof window.loadStoreData === "function") {
+        window.loadStoreData(data);
+      }
+      window.dispatchEvent(new CustomEvent("zamjo:store-synced", { detail: data }));
+    } catch (_) {}
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    pullLiveStore();
+    setInterval(pullLiveStore, 15000);
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) pullLiveStore();
+  });
+  window.addEventListener("focus", pullLiveStore);
+})();
+</script>
+
 </body>
 </html>

@@ -577,7 +577,8 @@ async function ensureRecurringScheduleSale() {
   } catch {}
 }
 
-app.get('/api/store/home', async (req, res) => {
+app.get("/api/store/home", async (req, res) => {
+  res.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
   try {
     await ensureRecurringScheduleSale();
     const [categories, products, banners, coupons, activeSale, tieredDeals, delivRes, themeRes] = await Promise.all([
