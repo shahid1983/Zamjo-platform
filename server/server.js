@@ -679,6 +679,7 @@ const registerLimiter = rateLimit({
   message: { error: "Too many registration attempts from this IP/network. Please try again later." }
 });
 app.post("/api/auth/register", registerLimiter, async (req, res) => {
+    if (req.body && !req.body.full_name && req.body.name) req.body.full_name = req.body.name;
   const { full_name, phone, email, password, human_verified, age_18_plus, terms_accepted } = req.body;
   if (!human_verified) return res.status(400).json({ error: 'Please complete the Not a Robot verification' });
   if (!age_18_plus) return res.status(400).json({ error: 'Please confirm Age 18+ eligibility' });
