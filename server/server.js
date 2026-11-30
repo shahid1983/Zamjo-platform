@@ -2812,6 +2812,21 @@ try {
 }
 /* ZAMJO_ENGINE_MOUNT_END */
 
+
+app.delete("/api/categories/:id", async (req, res) => {
+  try {
+    const id = String(req.params.id || "").trim();
+    if (!id) return res.status(400).json({ ok: false, error: "Invalid category id" });
+    if (typeof pool !== "undefined" && pool) {
+      await pool.query("DELETE FROM zamjo_categories WHERE id::text = $1", [id]).catch(() => {});
+      await pool.query("DELETE FROM categories WHERE id::text = $1", [id]).catch(() => {});
+    }
+    return res.json({ ok: true, deletedId: id });
+  } catch (e) {
+    return res.status(500).json({ ok: false, error: e.message });
+  }
+});
+
 app.listen(PORT, () => console.log(`✅ ZAMJO Server running on http://localhost:${PORT}`));
   })
   .catch(err => {

@@ -708,5 +708,25 @@ recalcProfit();
 syncAll();
 setInterval(() => syncAll(false), 12000);
 </script>
+
+<script>
+window.deleteZamjoCategory = async function(catId, catName) {
+  if (!confirm("Delete category: " + (catName || catId) + "?")) return;
+  try {
+    const res = await fetch("/api/categories/" + encodeURIComponent(catId), { method: "DELETE" });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && (data.ok !== false)) {
+      if (typeof toast === "function") toast("Category Deleted!");
+      if (typeof syncAll === "function") syncAll();
+      else location.reload();
+    } else {
+      alert(data.error || "Could not delete category");
+    }
+  } catch (err) {
+    alert("Delete failed: " + err.message);
+  }
+};
+</script>
+
 </body>
 </html>
