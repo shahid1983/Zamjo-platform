@@ -3,131 +3,104 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-<title>ZAMJO — Complete Business Admin Control System</title>
+<title>ZAMJO — 21-Section Business Control Centre</title>
 <style>
-  :root {
-    --bg: #f1f5f9;
-    --card: #ffffff;
-    --navy: #0f172a;
-    --blue: #1d4ed8;
-    --gold: #facc15;
-    --green: #15803d;
-    --red: #dc2626;
-    --amber: #d97706;
-    --border: #e2e8f0;
-    --muted: #64748b;
+  :root { --bg:#f1f5f9; --card:#fff; --navy:#0f172a; --blue:#1d4ed8; --gold:#facc15; --green:#15803d; --red:#dc2626; --amber:#d97706; --border:#e2e8f0; --muted:#64748b; }
+  * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  body { margin:0; background:var(--bg); color:#0f172a; padding-bottom:60px; }
+  header { position:sticky; top:0; z-index:200; background:var(--navy); color:#fff; padding:11px 14px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+  .h-left { display:flex; align-items:center; gap:10px; }
+  .menu-btn { background:#1e293b; color:var(--gold); border:1px solid #334155; border-radius:10px; padding:7px 11px; font-size:16px; font-weight:900; cursor:pointer; }
+  .brand { font-weight:900; font-size:15px; color:var(--gold); }
+  .badge { background:var(--blue); color:#fff; font-size:10px; padding:2px 6px; border-radius:6px; margin-left:4px; }
+  .btn { border:none; border-radius:10px; padding:9px 13px; font-weight:800; font-size:12px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; }
+  .btn-blue { background:var(--blue); color:#fff; }
+  .btn-gold { background:var(--gold); color:#0f172a; }
+  .btn-green { background:var(--green); color:#fff; }
+  .btn-red { background:#fee2e2; color:var(--red); border:1px solid #fecaca; }
+  .btn-dark { background:#1e293b; color:#fff; }
+
+  .drawer-backdrop { position:fixed; inset:0; background:rgba(15,23,42,.6); z-index:900; display:none; }
+  .drawer-backdrop.open { display:block; }
+  .drawer {
+    position:fixed; top:0; left:0; bottom:0; width:285px; max-width:84vw; background:var(--navy); color:#fff;
+    z-index:1000; transform:translateX(-105%); transition:transform .24s ease; display:flex; flex-direction:column;
+    box-shadow:8px 0 30px rgba(0,0,0,.45);
   }
-  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { margin: 0; background: var(--bg); color: #0f172a; padding-bottom: 70px; }
-  header {
-    position: sticky; top: 0; z-index: 100; background: var(--navy); color: #fff;
-    padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    box-shadow: 0 4px 14px rgba(0,0,0,.2);
+  .drawer.open { transform:translateX(0); }
+  .drawer-head { padding:16px; border-bottom:1px solid #1e293b; display:flex; justify-content:space-between; align-items:center; }
+  .drawer-list { overflow-y:auto; padding:10px; flex:1; }
+  .nav-item {
+    display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; font-size:13px;
+    font-weight:700; color:#cbd5e1; cursor:pointer; margin-bottom:4px;
   }
-  .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 16px; color: var(--gold); }
-  .badge { background: var(--blue); color: #fff; font-size: 10px; padding: 3px 7px; border-radius: 6px; font-weight: 800; }
-  .h-btns { display: flex; gap: 6px; }
-  .btn {
-    border: none; border-radius: 10px; padding: 9px 13px; font-weight: 800; font-size: 12px;
-    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  }
-  .btn-blue { background: var(--blue); color: #fff; }
-  .btn-gold { background: var(--gold); color: #0f172a; }
-  .btn-green { background: var(--green); color: #fff; }
-  .btn-red { background: #fee2e2; color: var(--red); border: 1px solid #fecaca; }
-  .btn-dark { background: #1e293b; color: #fff; }
-  .nav-bar {
-    display: flex; overflow-x: auto; gap: 6px; padding: 10px 12px; background: #fff;
-    border-bottom: 1px solid var(--border); position: sticky; top: 54px; z-index: 90;
-  }
-  .nav-bar::-webkit-scrollbar { display: none; }
-  .tab {
-    white-space: nowrap; padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
-    background: #f1f5f9; color: #334155; border: 1px solid transparent; cursor: pointer;
-  }
-  .tab.active { background: var(--navy); color: var(--gold); border-color: var(--navy); }
-  .wrap { max-width: 960px; margin: 0 auto; padding: 12px; }
-  .panel { display: none; }
-  .panel.active { display: block; }
-  .card {
-    background: var(--card); border-radius: 16px; padding: 15px; margin-bottom: 14px;
-    border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(15,23,42,.04);
-  }
-  .card h2 { margin: 0 0 4px; font-size: 16px; display: flex; align-items: center; gap: 6px; }
-  .sub { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
-  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  @media (max-width: 540px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
-  .kpi {
-    background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 11px;
-  }
-  .kpi .lbl { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
-  .kpi .val { font-size: 18px; font-weight: 900; margin-top: 3px; color: var(--navy); }
-  label.fl { display: block; font-size: 11px; font-weight: 800; color: #475569; margin: 9px 0 4px; text-transform: uppercase; }
-  input, select, textarea {
-    width: 100%; padding: 10px 11px; border: 1px solid #cbd5e1; border-radius: 10px;
-    font-size: 13px; background: #fff; color: #0f172a;
-  }
-  .calc-box {
-    background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 11px; margin-top: 10px; font-size: 12px;
-  }
-  .calc-box.loss { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
-  .drop-zone {
-    border: 2px dashed #2563eb; background: #eff6ff; border-radius: 14px; padding: 16px;
-    text-align: center; cursor: pointer; margin-top: 6px;
-  }
-  .thumbs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
-  .thumb-item { position: relative; }
-  .thumb-item img { width: 58px; height: 58px; object-fit: cover; border-radius: 9px; border: 2px solid var(--blue); }
-  .thumb-item button {
-    position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: 99px;
-    border: none; background: var(--red); color: #fff; font-size: 10px; font-weight: 900; cursor: pointer;
-  }
-  table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  th { text-align: left; font-size: 10px; color: var(--muted); padding: 8px 6px; border-bottom: 1px solid var(--border); }
-  td { padding: 9px 6px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
-  .pill { padding: 3px 8px; border-radius: 99px; font-size: 10px; font-weight: 800; }
-  .pill-ok { background: #dcfce7; color: #166534; }
-  .pill-warn { background: #fef3c7; color: #92400e; }
-  .pill-high { background: #fee2e2; color: #991b1b; }
-  .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-  #toast {
-    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #0f172a;
-    color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 12px; font-weight: 800;
-    z-index: 99999; opacity: 0; pointer-events: none; transition: opacity .2s; box-shadow: 0 10px 25px rgba(0,0,0,.3);
-  }
+  .nav-item:hover { background:#1e293b; }
+  .nav-item.active { background:var(--blue); color:#fff; }
+  .nav-num { background:rgba(255,255,255,.12); font-size:10px; padding:2px 6px; border-radius:6px; min-width:22px; text-align:center; }
+
+  .quick-bar { display:flex; overflow-x:auto; gap:6px; padding:9px 12px; background:#fff; border-bottom:1px solid var(--border); position:sticky; top:52px; z-index:150; }
+  .quick-bar::-webkit-scrollbar { display:none; }
+  .qchip { white-space:nowrap; padding:6px 11px; border-radius:99px; font-size:11px; font-weight:800; background:#f1f5f9; color:#334155; cursor:pointer; }
+  .qchip.active { background:var(--navy); color:var(--gold); }
+
+  .wrap { max-width:960px; margin:0 auto; padding:12px; }
+  .sec { display:none; }
+  .sec.active { display:block; }
+  .card { background:var(--card); border-radius:16px; padding:15px; margin-bottom:14px; border:1px solid var(--border); box-shadow:0 2px 8px rgba(15,23,42,.04); }
+  .card h2 { margin:0 0 4px; font-size:16px; }
+  .sub { font-size:12px; color:var(--muted); margin-bottom:12px; }
+  .grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+  .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  @media(max-width:540px){ .grid-3{ grid-template-columns:repeat(2,1fr); } }
+  .kpi { background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:11px; }
+  .kpi .lbl { font-size:10px; font-weight:800; color:var(--muted); text-transform:uppercase; }
+  .kpi .val { font-size:18px; font-weight:900; margin-top:3px; color:var(--navy); }
+  label.fl { display:block; font-size:11px; font-weight:800; color:#475569; margin:9px 0 4px; text-transform:uppercase; }
+  input, select, textarea { width:100%; padding:10px 11px; border:1px solid #cbd5e1; border-radius:10px; font-size:13px; background:#fff; color:#0f172a; }
+  .calc-box { background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:11px; margin-top:10px; font-size:12px; }
+  .calc-box.loss { background:#fef2f2; border-color:#fecaca; color:#991b1b; }
+  .drop-zone { border:2px dashed #2563eb; background:#eff6ff; border-radius:14px; padding:14px; text-align:center; cursor:pointer; margin-top:6px; }
+  .thumbs { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:10px; }
+  .thumb-item { position:relative; }
+  .thumb-item img { width:56px; height:56px; object-fit:cover; border-radius:9px; border:2px solid var(--blue); }
+  .thumb-item button { position:absolute; top:-6px; right:-6px; width:18px; height:18px; border-radius:99px; border:none; background:var(--red); color:#fff; font-size:10px; font-weight:900; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th { text-align:left; font-size:10px; color:var(--muted); padding:8px 6px; border-bottom:1px solid var(--border); }
+  td { padding:9px 6px; border-bottom:1px solid #f1f5f9; }
+  .pill { padding:3px 8px; border-radius:99px; font-size:10px; font-weight:800; }
+  .pill-ok { background:#dcfce7; color:#166534; }
+  #toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:10px 18px; border-radius:999px; font-size:12px; font-weight:800; z-index:99999; opacity:0; pointer-events:none; transition:opacity .2s; box-shadow:0 10px 25px rgba(0,0,0,.3); }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="brand">ZAMJO <span class="badge">CONTROL CENTRE</span></div>
-  <div class="h-btns">
-    <button class="btn btn-blue" onclick="syncAll(true)">↻ Sync Live</button>
+  <div class="h-left">
+    <button class="menu-btn" onclick="toggleDrawer(true)">☰</button>
+    <div class="brand">ZAMJO <span class="badge">21 SECTIONS</span></div>
+  </div>
+  <div style="display:flex;gap:6px">
+    <button class="btn btn-blue" onclick="syncAll(true)">↻ Sync</button>
     <a class="btn btn-gold" href="https://zamjo-platform.onrender.com/" target="_blank" style="text-decoration:none">Store ↗</a>
   </div>
 </header>
 
-<div class="nav-bar" id="navTabs">
-  <div class="tab active" data-tab="dash">📊 Dashboard</div>
-  <div class="tab" data-tab="products">📦 Products + Media</div>
-  <div class="tab" data-tab="webhook">📲 Papa UPI Webhook</div>
-  <div class="tab" data-tab="sales">⚡ Shopsy Sales</div>
-  <div class="tab" data-tab="theme">🎨 Theme & Splash</div>
-  <div class="tab" data-tab="stock">🏭 Stock & Schedule</div>
-  <div class="tab" data-tab="orders">🚚 Orders & Customers</div>
-  <div class="tab" data-tab="finance">💰 P&L + Expenses</div>
-  <div class="tab" data-tab="risk">🛡️ Loss Prevention</div>
-  <div class="tab" data-tab="settings">⚙️ System & Audit</div>
-</div>
+<div class="drawer-backdrop" id="drawerBg" onclick="toggleDrawer(false)"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <b style="color:var(--gold);font-size:15px">ZAMJO 21-SECTION MENU</b>
+    <button class="menu-btn" onclick="toggleDrawer(false)">✕</button>
+  </div>
+  <div class="drawer-list" id="drawerList"></div>
+</aside>
+
+<div class="quick-bar" id="quickBar"></div>
 
 <div class="wrap">
-
-  <!-- 1. MAIN DASHBOARD -->
-  <div class="panel active" id="tab-dash">
+  <div class="sec active" id="sec-1">
     <div class="card">
-      <h2>📊 Live Business Control (Real DB Data)</h2>
-      <div class="sub">Zero fake statistics — connected directly to ZAMJO PostgreSQL database.</div>
+      <h2>1. Main Dashboard — Complete Business Control</h2>
+      <div class="sub">Actual PostgreSQL business metrics (zero fake demo numbers).</div>
       <div class="grid-3">
         <div class="kpi"><div class="lbl">Total Orders</div><div class="val" id="k-orders">0</div></div>
         <div class="kpi"><div class="lbl">Gross Sales</div><div class="val" id="k-sales">₹0</div></div>
@@ -137,394 +110,297 @@
         <div class="kpi"><div class="lbl">Total Customers</div><div class="val" id="k-cust">0</div></div>
       </div>
       <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-red" onclick="purgeDemo()">🗑️ Remove All Demo Products</button>
-        <button class="btn btn-dark" onclick="switchTab('webhook')">📲 Check Papa UPI Webhook</button>
+        <button class="btn btn-red" onclick="purgeDemo()">🗑️ Purge Demo Products</button>
+        <button class="btn btn-dark" onclick="openSec(19)">📲 Papa UPI Webhook</button>
       </div>
     </div>
-
-    <div class="card">
-      <h2>🚨 Active Business & Risk Alerts</h2>
-      <div id="dash-alerts"><div class="sub">Scanning margins, stock & settlements...</div></div>
-    </div>
+    <div class="card"><h2>Live Risk & Business Alerts</h2><div id="dash-alerts"></div></div>
   </div>
 
-  <!-- 2. PRODUCT MANAGEMENT (MEESHO/SHOPSY STYLE + UNLIMITED GALLERY + PROFIT CALCULATOR) -->
-  <div class="panel" id="tab-products">
+  <div class="sec" id="sec-2">
     <div class="card">
-      <h2>📦 Add Live Product (Meesho / Shopsy Control)</h2>
-      <div class="sub">Complete cost breakdown, automatic margin protection, full description & unlimited gallery photos.</div>
-
+      <h2>2. Product Management (Meesho / Shopsy Style)</h2>
+      <div class="sub">Profit calculator, loss warning protection, full description & unlimited gallery images.</div>
       <label class="fl">Product Name *</label>
       <input id="p-title" placeholder="e.g. Premium Cotton Oversized T-Shirt" />
-
       <div class="grid-2">
-        <div>
-          <label class="fl">Category</label>
-          <input id="p-cat" placeholder="Fashion / Electronics / Home" value="Fashion" />
-        </div>
-        <div>
-          <label class="fl">Supplier Name</label>
-          <input id="p-sup" placeholder="e.g. Surat Wholesale Hub" />
-        </div>
+        <div><label class="fl">Category</label><input id="p-cat" value="Fashion" /></div>
+        <div><label class="fl">Supplier Name</label><input id="p-sup" placeholder="Supplier name" /></div>
       </div>
-
       <div class="grid-2">
-        <div>
-          <label class="fl">MRP (₹) *</label>
-          <input id="p-mrp" type="number" value="999" oninput="recalcProfit()" />
-        </div>
-        <div>
-          <label class="fl">Customer Selling Price (₹) *</label>
-          <input id="p-sp" type="number" value="399" oninput="recalcProfit()" />
-        </div>
+        <div><label class="fl">MRP (₹)</label><input id="p-mrp" type="number" value="999" oninput="recalcProfit()" /></div>
+        <div><label class="fl">Selling Price (₹) *</label><input id="p-sp" type="number" value="399" oninput="recalcProfit()" /></div>
       </div>
-
       <div class="grid-2">
-        <div>
-          <label class="fl">Supplier Purchase Cost (₹)</label>
-          <input id="p-buy" type="number" value="150" oninput="recalcProfit()" />
-        </div>
-        <div>
-          <label class="fl">Packing Cost (₹)</label>
-          <input id="p-pack" type="number" value="20" oninput="recalcProfit()" />
-        </div>
+        <div><label class="fl">Purchase Cost (₹)</label><input id="p-buy" type="number" value="150" oninput="recalcProfit()" /></div>
+        <div><label class="fl">Packing Cost (₹)</label><input id="p-pack" type="number" value="20" oninput="recalcProfit()" /></div>
       </div>
-
       <div class="grid-2">
-        <div>
-          <label class="fl">Shipping Expense (₹)</label>
-          <input id="p-ship" type="number" value="85" oninput="recalcProfit()" />
-        </div>
-        <div>
-          <label class="fl">Other / Gateway Fee (₹)</label>
-          <input id="p-other" type="number" value="10" oninput="recalcProfit()" />
-        </div>
+        <div><label class="fl">Shipping Cost (₹)</label><input id="p-ship" type="number" value="85" oninput="recalcProfit()" /></div>
+        <div><label class="fl">Other / Gateway Fee (₹)</label><input id="p-other" type="number" value="10" oninput="recalcProfit()" /></div>
       </div>
-
-      <div class="calc-box" id="profit-preview">
-        Total Cost: <b>₹265</b> • Discount: <b>60% OFF</b> • Expected Net Profit: <b>₹134 (33.6%)</b>
+      <div class="calc-box" id="profit-preview">Total Cost: <b>₹265</b> • Expected Profit: <b>₹134</b></div>
+      <div id="override-wrap" style="display:none">
+        <label class="fl" style="color:var(--red)">Loss Override Reason</label>
+        <input id="p-override" placeholder="Reason to sell below cost" />
       </div>
-
-      <div id="override-wrap" style="display:none;margin-top:8px">
-        <label class="fl" style="color:var(--red)">Authorized Loss Override Reason (Required if selling below cost)</label>
-        <input id="p-override" placeholder="e.g. Clearance stock liquidation" />
-      </div>
-
       <div class="grid-3">
-        <div>
-          <label class="fl">Initial Stock</label>
-          <input id="p-stock" type="number" value="50" />
-        </div>
-        <div>
-          <label class="fl">Low Stock Alert</label>
-          <input id="p-min" type="number" value="5" />
-        </div>
-        <div>
-          <label class="fl">Return Days</label>
-          <input id="p-ret" type="number" value="7" />
-        </div>
+        <div><label class="fl">Stock</label><input id="p-stock" type="number" value="50" /></div>
+        <div><label class="fl">Min Alert</label><input id="p-min" type="number" value="5" /></div>
+        <div><label class="fl">Return Days</label><input id="p-ret" type="number" value="7" /></div>
       </div>
-
       <label class="fl">Full Product Description & Highlights</label>
-      <textarea id="p-desc" rows="3" placeholder="Fabric/Material, size chart, box contents, warranty & key highlights..."></textarea>
-
-      <label class="fl">Unlimited Gallery Photos (Select as many as you want)</label>
+      <textarea id="p-desc" rows="3" placeholder="Fabric, size, warranty, highlights..."></textarea>
+      <label class="fl">Unlimited Gallery Photos</label>
       <input id="p-files" type="file" accept="image/*" multiple style="display:none" onchange="handleGalleryFiles(this)" />
       <div class="drop-zone" onclick="document.getElementById('p-files').click()">
-        <div style="font-size:24px">📸</div>
-        <b style="color:var(--blue);font-size:13px">TAP TO SELECT MULTIPLE PHOTOS FROM PHONE GALLERY</b>
-        <div style="font-size:11px;color:var(--muted)">Auto-compressed • Reorder or delete anytime before publishing</div>
+        <b style="color:var(--blue)">📸 TAP TO CHOOSE MULTIPLE GALLERY PHOTOS</b>
         <div class="thumbs" id="p-thumbs"></div>
       </div>
-
-      <button class="btn btn-blue" style="width:100%;margin-top:12px;padding:13px;font-size:14px" onclick="publishProduct()">+ Publish Live Product to Customer Storefront</button>
+      <button class="btn btn-blue" style="width:100%;margin-top:12px;padding:12px" onclick="publishProduct()">+ Publish Live Product</button>
     </div>
-
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <h2 style="margin:0">Live Catalog (<span id="cat-count">0</span>)</h2>
-        <button class="btn btn-red" onclick="purgeDemo()">Clean Demo Items</button>
-      </div>
-      <div style="overflow-x:auto">
-        <table>
-          <thead><tr><th>Photo</th><th>Product & Desc</th><th>Cost / Sell</th><th>Stock</th><th>Action</th></tr></thead>
-          <tbody id="prod-tbody"></tbody>
-        </table>
-      </div>
+      <h2>Live Products (<span id="cat-count">0</span>)</h2>
+      <table><thead><tr><th>Photo</th><th>Product</th><th>Cost/Sell</th><th>Stock</th><th>Del</th></tr></thead><tbody id="prod-tbody"></tbody></table>
     </div>
   </div>
 
-  <!-- 3. PAPA'S PHONE UPI WEBHOOK & API CONTROL -->
-  <div class="panel" id="tab-webhook">
+  <div class="sec" id="sec-3">
     <div class="card">
-      <h2>📲 Papa's Phone UPI / MacroDroid Webhook Control</h2>
-      <div class="sub">Configure & verify automatic Indian ₹ UPI payment confirmation from Papa's phone (Paytm, MobiKwik, PhonePe, GPay, BHIM).</div>
-
-      <label class="fl">Live Webhook Endpoint URL (Paste in MacroDroid HTTP POST)</label>
-      <input id="wh-url" value="https://zamjo-platform.onrender.com/api/payments/upi-webhook" />
-
+      <h2>3. Category Management</h2>
       <div class="grid-2">
-        <div>
-          <label class="fl">Webhook Secret Header (x-webhook-secret)</label>
-          <input id="wh-secret" value="ZAMJO_SEC_9841_UPI" />
-        </div>
-        <div>
-          <label class="fl">Store Receiving UPI ID</label>
-          <input id="wh-upi" value="zamjo@upi" />
-        </div>
+        <div><label class="fl">Category Name</label><input id="c-name" placeholder="e.g. Men Fashion" /></div>
+        <div><label class="fl">Icon / Emoji</label><input id="c-icon" value="👕" /></div>
       </div>
-
-      <div class="grid-2">
-        <div>
-          <label class="fl">Merchant Display Name</label>
-          <input id="wh-merch" value="ZAMJO STORE" />
-        </div>
-        <div>
-          <label class="fl">Auto-Verify Matching ₹ Orders</label>
-          <select id="wh-auto">
-            <option value="true">Enabled (Instant Auto-Confirm)</option>
-            <option value="false">Manual Admin Approval</option>
-          </select>
-        </div>
-      </div>
-
-      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-        <button class="btn btn-blue" onclick="saveWebhookConfig()">💾 Save Webhook & UPI Settings</button>
-        <button class="btn btn-green" onclick="testWebhookSignal()">⚡ Simulate ₹399 Papa Phone Payment</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>🧾 Live UPI Webhook Logs</h2>
-      <table>
-        <thead><tr><th>Source</th><th>Amount</th><th>UTR / Ref</th><th>Status</th></tr></thead>
-        <tbody id="wh-tbody"></tbody>
-      </table>
+      <label class="fl">SEO / Category Description</label>
+      <input id="c-desc" placeholder="Category description" />
+      <button class="btn btn-blue" style="margin-top:10px" onclick="addCategory()">+ Add Category</button>
+      <table style="margin-top:12px"><thead><tr><th>Icon</th><th>Category</th><th>Description</th></tr></thead><tbody id="cat-tbody"></tbody></table>
     </div>
   </div>
 
-  <!-- 4. SHOPSY-STYLE SALE SCHEDULER -->
-  <div class="panel" id="tab-sales">
+  <div class="sec" id="sec-4">
     <div class="card">
-      <h2>⚡ Shopsy / Meesho Style Sale Campaign</h2>
-      <div class="sub">Launch live flash sales or loot deals — reflects immediately on the Customer Storefront banner.</div>
+      <h2>4. Inventory & Stock Control (Immutable Ledger)</h2>
+      <div class="grid-2">
+        <div><label class="fl">Product</label><select id="adj-prod"></select></div>
+        <div><label class="fl">Quantity (+/-)</label><input id="adj-qty" type="number" placeholder="+20 or -2" /></div>
+      </div>
+      <label class="fl">Mandatory Reason</label>
+      <input id="adj-reason" placeholder="New stock received / Damaged piece" />
+      <button class="btn btn-blue" style="margin-top:10px" onclick="submitStockAdjust()">Record Adjustment</button>
+      <table style="margin-top:12px"><thead><tr><th>Product</th><th>Type</th><th>Delta</th><th>Reason</th></tr></thead><tbody id="led-tbody"></tbody></table>
+    </div>
+  </div>
 
-      <label class="fl">Campaign Title</label>
+  <div class="sec" id="sec-5">
+    <div class="card">
+      <h2>5. Order Management Workflow</h2>
+      <div class="sub">Pending → Confirmed → Processing → Packed → Shipped → Delivered</div>
+      <table><thead><tr><th>ID</th><th>Customer</th><th>Amount</th><th>Status</th><th>Move</th></tr></thead><tbody id="ord-tbody"></tbody></table>
+    </div>
+  </div>
+
+  <div class="sec" id="sec-6">
+    <div class="card">
+      <h2>6. Delivery & Future Scheduled Stock</h2>
+      <div class="grid-2">
+        <div><label class="fl">Free Delivery Threshold (₹)</label><input id="del-free" type="number" value="199" /></div>
+        <div><label class="fl">Standard Shipping Charge (₹)</label><input id="del-fee" type="number" value="49" /></div>
+      </div>
+      <button class="btn btn-blue" style="margin-top:10px" onclick="saveConfig('delivery', {free_above:Number(document.getElementById('del-free').value), fee:Number(document.getElementById('del-fee').value)})">Save Delivery Settings</button>
+    </div>
+    <div class="card">
+      <h2>Future Scheduled Stock (Hidden Until Verified)</h2>
+      <div class="grid-2">
+        <div><label class="fl">Product</label><select id="sch-prod"></select></div>
+        <div><label class="fl">Incoming Qty</label><input id="sch-qty" type="number" value="25" /></div>
+      </div>
+      <button class="btn btn-gold" style="margin-top:10px" onclick="addScheduledStock()">+ Schedule Future Stock</button>
+      <table style="margin-top:12px"><thead><tr><th>Product</th><th>Qty</th><th>Status</th><th>Action</th></tr></thead><tbody id="sch-tbody"></tbody></table>
+    </div>
+  </div>
+
+  <div class="sec" id="sec-7">
+    <div class="card">
+      <h2>7. Flash Sale & Shopsy Loot Scheduler</h2>
+      <label class="fl">Campaign Name</label>
       <input id="s-title" placeholder="e.g. ZAMJO GRAND LOOT SALE" />
+      <div class="grid-2">
+        <div><label class="fl">Extra Discount (%)</label><input id="s-pct" type="number" value="20" /></div>
+        <div><label class="fl">Sale Stock Limit</label><input id="s-limit" type="number" value="100" /></div>
+      </div>
+      <button class="btn btn-blue" style="width:100%;margin-top:10px" onclick="launchSale()">🚀 Launch Live Sale</button>
+      <table style="margin-top:12px"><thead><tr><th>Campaign</th><th>Discount</th><th>Status</th></tr></thead><tbody id="sale-tbody"></tbody></table>
+    </div>
+  </div>
 
+  <div class="sec" id="sec-8">
+    <div class="card">
+      <h2>8. Coupon & Discount Management</h2>
       <div class="grid-3">
-        <div>
-          <label class="fl">Campaign Type</label>
-          <select id="s-type">
-            <option value="flash">Flash Sale</option>
-            <option value="festival">Festival Mega Sale</option>
-            <option value="loot">Shopsy Loot Deal</option>
-            <option value="first_buyer">First Buyer Offer</option>
-          </select>
-        </div>
-        <div>
-          <label class="fl">Extra Discount (%)</label>
-          <input id="s-pct" type="number" value="20" min="1" max="90" />
-        </div>
-        <div>
-          <label class="fl">Sale Stock Limit</label>
-          <input id="s-limit" type="number" value="100" />
-        </div>
+        <div><label class="fl">Coupon Code</label><input id="cp-code" placeholder="ZAMJO50" /></div>
+        <div><label class="fl">Discount (₹)</label><input id="cp-val" type="number" value="50" /></div>
+        <div><label class="fl">Min Order (₹)</label><input id="cp-min" type="number" value="199" /></div>
       </div>
-
-      <button class="btn btn-blue" style="width:100%;margin-top:12px" onclick="launchSale()">🚀 Launch Live Sale on Customer Storefront</button>
-    </div>
-
-    <div class="card">
-      <h2>Active & Past Campaigns</h2>
-      <table>
-        <thead><tr><th>Campaign</th><th>Discount</th><th>Status</th></tr></thead>
-        <tbody id="sale-tbody"></tbody>
-      </table>
+      <button class="btn btn-blue" style="margin-top:10px" onclick="addCoupon()">+ Create Active Coupon</button>
+      <table style="margin-top:12px"><thead><tr><th>Code</th><th>Discount</th><th>Min Order</th></tr></thead><tbody id="cp-tbody"></tbody></table>
     </div>
   </div>
 
-  <!-- 5. THEME & FESTIVAL SPLASH -->
-  <div class="panel" id="tab-theme">
+  <div class="sec" id="sec-9">
     <div class="card">
-      <h2>🎨 Theme & Festival Splash Presets</h2>
-      <div class="sub">One-tap festival presets — saves directly to PostgreSQL and updates the customer homepage live.</div>
-      <div class="preset-grid">
-        <button class="btn btn-dark" onclick="applyPreset('EID-UL-FITR SPECIAL','ZAMJO EID MEGA FESTIVAL')">✨ Eid-ul-Fitr</button>
-        <button class="btn btn-dark" onclick="applyPreset('DIWALI DHAMAKA','ZAMJO DIWALI LOOT SALE')">🪔 Diwali Sale</button>
-        <button class="btn btn-dark" onclick="applyPreset('15 AUG FREEDOM','ZAMJO FREEDOM SALE')">🇮🇳 15 Aug Sale</button>
-        <button class="btn btn-dark" onclick="applyPreset('WINTER MEGA FEST','ZAMJO WINTER CLEARANCE')">❄️ Winter Sale</button>
-      </div>
-      <label class="fl">Active Splash Tag</label>
-      <input id="t-tag" placeholder="e.g. GRAND FAMILY SALE LIVE" />
-      <label class="fl">Homepage Headline Banner</label>
-      <input id="t-head" placeholder="e.g. Family Budget Deals Starting ₹119!" />
-      <button class="btn btn-blue" style="width:100%;margin-top:12px" onclick="saveTheme()">💾 Save Theme & Splash Live</button>
-    </div>
-  </div>
-
-  <!-- 6. STOCK CONTROL & FUTURE SCHEDULED STOCK -->
-  <div class="panel" id="tab-stock">
-    <div class="card">
-      <h2>🏭 Manual Stock Adjustment (Audit Ledger)</h2>
-      <div class="grid-2">
-        <div>
-          <label class="fl">Select Product</label>
-          <select id="adj-prod"></select>
-        </div>
-        <div>
-          <label class="fl">Quantity (+/-)</label>
-          <input id="adj-qty" type="number" placeholder="e.g. 25 or -3" />
-        </div>
-      </div>
-      <label class="fl">Mandatory Adjustment Reason</label>
-      <input id="adj-reason" placeholder="e.g. New carton received / Damaged in transit" />
-      <button class="btn btn-blue" style="margin-top:10px" onclick="submitStockAdjust()">Record Stock Adjustment</button>
-    </div>
-
-    <div class="card">
-      <h2>📅 Future Scheduled Stock (Un-sellable Until Verified)</h2>
-      <div class="grid-2">
-        <div>
-          <label class="fl">Product</label>
-          <select id="sch-prod"></select>
-        </div>
-        <div>
-          <label class="fl">Incoming Quantity</label>
-          <input id="sch-qty" type="number" value="20" />
-        </div>
-      </div>
-      <div class="grid-2">
-        <div>
-          <label class="fl">Supplier Name</label>
-          <input id="sch-sup" placeholder="Supplier name" />
-        </div>
-        <div>
-          <label class="fl">Expected Restock Date</label>
-          <input id="sch-date" type="date" />
-        </div>
-      </div>
-      <button class="btn btn-gold" style="margin-top:10px" onclick="addScheduledStock()">+ Schedule Incoming Batch</button>
-
-      <table style="margin-top:12px">
-        <thead><tr><th>Product</th><th>Incoming</th><th>Status</th><th>Verify</th></tr></thead>
-        <tbody id="sch-tbody"></tbody>
-      </table>
-    </div>
-
-    <div class="card">
-      <h2>📜 Immutable Stock Movement Ledger</h2>
-      <table>
-        <thead><tr><th>Product</th><th>Type</th><th>Delta</th><th>Reason</th></tr></thead>
-        <tbody id="led-tbody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- 7. ORDERS & CUSTOMERS -->
-  <div class="panel" id="tab-orders">
-    <div class="card">
-      <h2>🚚 Live Customer Orders</h2>
-      <div style="overflow-x:auto">
-        <table>
-          <thead><tr><th>Order</th><th>Customer</th><th>Amount</th><th>Status</th><th>Update</th></tr></thead>
-          <tbody id="ord-tbody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>👥 Registered Customers</h2>
-      <table>
-        <thead><tr><th>Name</th><th>Mobile</th><th>Joined</th></tr></thead>
-        <tbody id="cust-tbody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- 8. FINANCIAL P&L + EXPENSES + SUPPLIERS -->
-  <div class="panel" id="tab-finance">
-    <div class="card">
-      <h2>💰 Record Business Expense</h2>
+      <h2>9. ZAMJO Super Coins Control</h2>
       <div class="grid-3">
-        <div>
-          <label class="fl">Category</label>
-          <select id="ex-cat">
-            <option>Product Purchase</option>
-            <option>Packaging</option>
-            <option>Shipping</option>
-            <option>Marketing / Ads</option>
-            <option>Refund Loss</option>
-            <option>Operations</option>
-          </select>
-        </div>
-        <div>
-          <label class="fl">Amount (₹)</label>
-          <input id="ex-amt" type="number" placeholder="250" />
-        </div>
-        <div>
-          <label class="fl">Payment Mode</label>
-          <select id="ex-mode"><option>UPI</option><option>Cash</option><option>Bank</option></select>
-        </div>
+        <div><label class="fl">Cashback Max (%)</label><input id="coin-pct" type="number" value="2" /></div>
+        <div><label class="fl">Expiry (Days)</label><input id="coin-exp" type="number" value="7" /></div>
+        <div><label class="fl">Max Redeem / Order (₹)</label><input id="coin-max" type="number" value="100" /></div>
       </div>
-      <label class="fl">Description / Order Ref</label>
-      <input id="ex-desc" placeholder="e.g. 100 courier flyers bundle" />
-      <button class="btn btn-blue" style="margin-top:10px" onclick="addExpense()">+ Add Expense Record</button>
-
-      <table style="margin-top:12px">
-        <thead><tr><th>Category</th><th>Amount</th><th>Description</th></tr></thead>
-        <tbody id="ex-tbody"></tbody>
-      </table>
+      <button class="btn btn-blue" style="margin-top:10px" onclick="saveConfig('rules', {max_cashback_pct:Number(document.getElementById('coin-pct').value), coin_expiry_days:Number(document.getElementById('coin-exp').value), max_redeem:Number(document.getElementById('coin-max').value)})">Save Super Coin Rules</button>
     </div>
+  </div>
 
+  <div class="sec" id="sec-10">
     <div class="card">
-      <h2>🤝 Supplier Directory & Rate Tracker</h2>
-      <div class="grid-2">
-        <div><label class="fl">Supplier Name</label><input id="sup-name" placeholder="Supplier name" /></div>
-        <div><label class="fl">Platform / Market</label><input id="sup-plat" placeholder="Meesho / Sadar / Indiamart" /></div>
+      <h2>10. Banners & Homepage Control</h2>
+      <label class="fl">Banner Headline</label>
+      <input id="b-title" placeholder="e.g. Mega Budget Deals Starting ₹99" />
+      <label class="fl">Banner Image URL</label>
+      <input id="b-url" placeholder="https://..." />
+      <button class="btn btn-blue" style="margin-top:10px" onclick="addBanner()">+ Publish Homepage Banner</button>
+      <table style="margin-top:12px"><thead><tr><th>Headline</th><th>Status</th></tr></thead><tbody id="ban-tbody"></tbody></table>
+    </div>
+  </div>
+
+  <div class="sec" id="sec-11">
+    <div class="card">
+      <h2>11. Customer Management (Live Registered Users)</h2>
+      <table><thead><tr><th>Name</th><th>Mobile</th><th>Joined</th></tr></thead><tbody id="cust-tbody"></tbody></table>
+    </div>
+  </div>
+
+  <div class="sec" id="sec-12">
+    <div class="card">
+      <h2>12. Returns, Exchanges & Refunds</h2>
+      <div class="grid-3">
+        <div><label class="fl">Order ID</label><input id="rt-ord" placeholder="#101" /></div>
+        <div><label class="fl">Customer</label><input id="rt-cust" placeholder="Customer name" /></div>
+        <div><label class="fl">Refund (₹)</label><input id="rt-amt" type="number" value="399" /></div>
       </div>
+      <label class="fl">Inspection Notes / Reason</label>
+      <input id="rt-rsn" placeholder="Size issue / Sealed item verified" />
+      <button class="btn btn-blue" style="margin-top:10px" onclick="addReturn()">Log Return & Refund</button>
+      <table style="margin-top:12px"><thead><tr><th>Order</th><th>Customer</th><th>Refund</th><th>Status</th></tr></thead><tbody id="rt-tbody"></tbody></table>
+    </div>
+  </div>
+
+  <div class="sec" id="sec-13">
+    <div class="card">
+      <h2>13. Financial Control & Profit & Loss</h2>
+      <div class="grid-3">
+        <div class="kpi"><div class="lbl">Gross Revenue</div><div class="val" id="fn-rev">₹0</div></div>
+        <div class="kpi"><div class="lbl">Total Expenses</div><div class="val" id="fn-exp" style="color:var(--red)">₹0</div></div>
+        <div class="kpi"><div class="lbl">Realized Net Profit</div><div class="val" id="fn-net" style="color:var(--green)">₹0</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec" id="sec-14">
+    <div class="card">
+      <h2>14. Expense Management</h2>
       <div class="grid-2">
-        <div><label class="fl">Contact / Phone</label><input id="sup-con" placeholder="Mobile or link" /></div>
-        <div><label class="fl">Unit Rate (₹)</label><input id="sup-rate" type="number" placeholder="150" /></div>
+        <div><label class="fl">Category</label><select id="ex-cat"><option>Product Purchase</option><option>Packaging</option><option>Shipping</option><option>Marketing</option><option>Operations</option></select></div>
+        <div><label class="fl">Amount (₹)</label><input id="ex-amt" type="number" placeholder="250" /></div>
+      </div>
+      <label class="fl">Description</label>
+      <input id="ex-desc" placeholder="Expense details" />
+      <button class="btn btn-blue" style="margin-top:10px" onclick="addExpense()">+ Record Expense</button>
+      <table style="margin-top:12px"><thead><tr><th>Category</th><th>Amount</th><th>Note</th></tr></thead><tbody id="ex-tbody"></tbody></table>
+    </div>
+  </div>
+
+  <div class="sec" id="sec-15">
+    <div class="card">
+      <h2>15. Supplier Management</h2>
+      <div class="grid-3">
+        <div><label class="fl">Supplier</label><input id="sup-name" placeholder="Name" /></div>
+        <div><label class="fl">Platform</label><input id="sup-plat" placeholder="Meesho / Market" /></div>
+        <div><label class="fl">Rate (₹)</label><input id="sup-rate" type="number" placeholder="150" /></div>
       </div>
       <button class="btn btn-dark" style="margin-top:10px" onclick="addSupplier()">+ Save Supplier</button>
-      <table style="margin-top:12px">
-        <thead><tr><th>Supplier</th><th>Platform</th><th>Rate</th></tr></thead>
-        <tbody id="sup-tbody"></tbody>
-      </table>
+      <table style="margin-top:12px"><thead><tr><th>Supplier</th><th>Platform</th><th>Rate</th></tr></thead><tbody id="sup-tbody"></tbody></table>
     </div>
   </div>
 
-  <!-- 9. LOSS PREVENTION CENTRE -->
-  <div class="panel" id="tab-risk">
+  <div class="sec" id="sec-16">
     <div class="card">
-      <h2>🛡️ Business Risk & Loss Prevention Centre</h2>
-      <div class="sub">Real-time detection of negative margins, below-cost pricing, supplier price hikes & low stock.</div>
-      <div id="risk-list"></div>
+      <h2>16. Customer Reviews & Moderation</h2>
+      <table><thead><tr><th>Product</th><th>Customer</th><th>Rating</th><th>Comment</th></tr></thead><tbody id="rev-tbody"></tbody></table>
     </div>
   </div>
 
-  <!-- 10. SYSTEM SETTINGS & AUDIT LOGS -->
-  <div class="panel" id="tab-settings">
+  <div class="sec" id="sec-17">
     <div class="card">
-      <h2>🪙 ZAMJO Super Coins & Delivery Rules</h2>
-      <div class="grid-3">
-        <div><label class="fl">Cashback Max (%)</label><input id="cfg-coin" type="number" value="2" /></div>
-        <div><label class="fl">Coin Expiry (Days)</label><input id="cfg-exp" type="number" value="7" /></div>
-        <div><label class="fl">Free Delivery Above (₹)</label><input id="cfg-free" type="number" value="499" /></div>
+      <h2>17. Support Tickets & Resolution Log</h2>
+      <div class="grid-2">
+        <div><label class="fl">Customer</label><input id="tk-cust" placeholder="Customer name" /></div>
+        <div><label class="fl">Issue Type</label><input id="tk-type" value="Delivery Tracking" /></div>
       </div>
-      <button class="btn btn-blue" style="margin-top:10px" onclick="saveStoreRules()">💾 Save Rules</button>
-    </div>
-
-    <div class="card">
-      <h2>🔒 Immutable Admin Audit Log</h2>
-      <table>
-        <thead><tr><th>Actor</th><th>Action</th><th>Target</th><th>Time</th></tr></thead>
-        <tbody id="aud-tbody"></tbody>
-      </table>
+      <label class="fl">Admin Reply</label>
+      <input id="tk-rep" placeholder="Resolution message" />
+      <button class="btn btn-blue" style="margin-top:10px" onclick="addTicket()">Log Resolution</button>
+      <table style="margin-top:12px"><thead><tr><th>Customer</th><th>Issue</th><th>Status</th></tr></thead><tbody id="tk-tbody"></tbody></table>
     </div>
   </div>
 
+  <div class="sec" id="sec-18">
+    <div class="card">
+      <h2>18. Owner Hub & CSV Export</h2>
+      <div class="sub">Export complete live business ledger for accounting & tax backup.</div>
+      <button class="btn btn-gold" onclick="exportCsv()">⬇️ Download Products & Stock CSV Report</button>
+    </div>
+  </div>
+
+  <div class="sec" id="sec-19">
+    <div class="card">
+      <h2>19. Papa's Phone UPI Webhook & Notifications</h2>
+      <label class="fl">MacroDroid HTTP POST Webhook URL</label>
+      <input id="wh-url" value="https://zamjo-platform.onrender.com/api/payments/upi-webhook" />
+      <div class="grid-2">
+        <div><label class="fl">Secret Header (x-webhook-secret)</label><input id="wh-secret" value="ZAMJO_SEC_9841_UPI" /></div>
+        <div><label class="fl">Receiving UPI ID</label><input id="wh-upi" value="zamjo@upi" /></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn btn-blue" onclick="saveWebhookConfig()">💾 Save UPI Webhook API</button>
+        <button class="btn btn-green" onclick="testWebhookSignal()">⚡ Test ₹399 Papa Phone Payment</button>
+      </div>
+      <table style="margin-top:12px"><thead><tr><th>Source</th><th>Amount</th><th>UTR</th><th>Status</th></tr></thead><tbody id="wh-tbody"></tbody></table>
+    </div>
+  </div>
+
+  <div class="sec" id="sec-20">
+    <div class="card">
+      <h2>20. Theme, Festival Splash & Loss Prevention</h2>
+      <div class="grid-2" style="margin-bottom:8px">
+        <button class="btn btn-dark" onclick="applyPreset('EID-UL-FITR SPECIAL','ZAMJO EID FESTIVAL')">✨ Eid-ul-Fitr</button>
+        <button class="btn btn-dark" onclick="applyPreset('DIWALI DHAMAKA','ZAMJO DIWALI LOOT')">🪔 Diwali Sale</button>
+      </div>
+      <label class="fl">Active Splash Tag</label>
+      <input id="t-tag" placeholder="GRAND FAMILY SALE LIVE" />
+      <label class="fl">Homepage Headline</label>
+      <input id="t-head" placeholder="Family Budget Deals Starting ₹119!" />
+      <button class="btn btn-blue" style="margin-top:10px" onclick="saveTheme()">💾 Save Theme Live</button>
+    </div>
+    <div class="card"><h2>🛡️ Risk & Loss Prevention Warnings</h2><div id="risk-list"></div></div>
+  </div>
+
+  <div class="sec" id="sec-21">
+    <div class="card">
+      <h2>21. System Settings, Health & Immutable Audit Log</h2>
+      <div class="sub">Timezone: Asia/Kolkata • Backend: Render PostgreSQL • Admin: Vercel</div>
+      <table><thead><tr><th>Actor</th><th>Action</th><th>Target</th><th>Time</th></tr></thead><tbody id="aud-tbody"></tbody></table>
+    </div>
+  </div>
 </div>
 
 <div id="toast"></div>
@@ -534,8 +410,52 @@ const API_BASE = (location.hostname.includes("localhost") || location.hostname =
   ? ""
   : (localStorage.getItem("zamjo_api_base") || "https://zamjo-platform.onrender.com");
 
+const SECTIONS = [
+  [1, "📊 1. Main Dashboard"],
+  [2, "📦 2. Products + Media"],
+  [3, "🗂️ 3. Categories"],
+  [4, "🏭 4. Inventory Ledger"],
+  [5, "🚚 5. Orders Workflow"],
+  [6, "📅 6. Delivery & Restock"],
+  [7, "⚡ 7. Shopsy Flash Sales"],
+  [8, "🎟️ 8. Coupons"],
+  [9, "🪙 9. Super Coins"],
+  [10, "🖼️ 10. Banners"],
+  [11, "👥 11. Customers"],
+  [12, "↩️ 12. Returns & Refunds"],
+  [13, "💹 13. Financial P&L"],
+  [14, "🧾 14. Expenses"],
+  [15, "🤝 15. Suppliers"],
+  [16, "⭐ 16. Reviews"],
+  [17, "🎧 17. Support Tickets"],
+  [18, "👑 18. Owner Hub & CSV"],
+  [19, "📲 19. Papa UPI Webhook"],
+  [20, "🛡️ 20. Theme & Risk"],
+  [21, "⚙️ 21. Audit & Settings"]
+];
+
 let GALLERY = [];
-let LIVE = { products: [], orders: [], customers: [], sales: [], scheduledStock: [], stockLedger: [], expenses: [], suppliers: [], webhookLogs: [], auditLogs: [], riskAlerts: [], config: {} };
+let LIVE_DATA = {};
+
+function renderMenus() {
+  document.getElementById("drawerList").innerHTML = SECTIONS.map(([n, label]) =>
+    '<div class="nav-item' + (n === 1 ? ' active' : '') + '" data-sec="' + n + '" onclick="openSec(' + n + ')"><span class="nav-num">' + n + '</span>' + label.replace(/^[^ ]+ d+. /, '') + '</div>'
+  ).join("");
+  document.getElementById("quickBar").innerHTML = SECTIONS.map(([n, label]) =>
+    '<div class="qchip' + (n === 1 ? ' active' : '') + '" data-sec="' + n + '" onclick="openSec(' + n + ')">' + label + '</div>'
+  ).join("");
+}
+
+function toggleDrawer(open) {
+  document.getElementById("drawer").classList.toggle("open", open);
+  document.getElementById("drawerBg").classList.toggle("open", open);
+}
+
+function openSec(n) {
+  document.querySelectorAll(".sec").forEach(el => el.classList.toggle("active", el.id === "sec-" + n));
+  document.querySelectorAll(".nav-item, .qchip").forEach(el => el.classList.toggle("active", Number(el.dataset.sec) === n));
+  toggleDrawer(false);
+}
 
 function toast(msg) {
   const t = document.getElementById("toast");
@@ -549,53 +469,38 @@ function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
-function switchTab(id) {
-  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === id));
-  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + id));
-}
-document.getElementById("navTabs").addEventListener("click", e => {
-  const t = e.target.closest(".tab");
-  if (t) switchTab(t.dataset.tab);
-});
-
-async function api(path, method = "GET", body = null) {
-  const res = await fetch(API_BASE + path, {
+async function api(subPath, method = "GET", body = null) {
+  const opts = {
     method,
     headers: { "Content-Type": "application/json" },
     body: body ? JSON.stringify(body) : undefined
-  });
+  };
+  let res = await fetch(API_BASE + "/api/admin/v2" + subPath, opts);
+  if (res.status === 404) {
+    res = await fetch(API_BASE + "/api/v2" + subPath, opts);
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
   return data;
 }
 
-// Profit Calculator
 function recalcProfit() {
-  const mrp = Number(document.getElementById("p-mrp").value || 0);
   const sp = Number(document.getElementById("p-sp").value || 0);
-  const buy = Number(document.getElementById("p-buy").value || 0);
-  const pack = Number(document.getElementById("p-pack").value || 0);
-  const ship = Number(document.getElementById("p-ship").value || 0);
-  const other = Number(document.getElementById("p-other").value || 0);
-  const totalCost = buy + pack + ship + other;
-  const profit = sp - totalCost;
-  const pct = sp > 0 ? ((profit / sp) * 100).toFixed(1) : "0.0";
-  const disc = mrp > sp && mrp > 0 ? Math.round(((mrp - sp) / mrp) * 100) : 0;
-
+  const tc = Number(document.getElementById("p-buy").value || 0) + Number(document.getElementById("p-pack").value || 0) + Number(document.getElementById("p-ship").value || 0) + Number(document.getElementById("p-other").value || 0);
+  const prof = sp - tc;
   const box = document.getElementById("profit-preview");
   const ov = document.getElementById("override-wrap");
-  if (profit < 0) {
+  if (prof < 0) {
     box.className = "calc-box loss";
-    box.innerHTML = "⚠️ LOSS ALERT: Total Cost <b>₹" + totalCost + "</b> > Selling <b>₹" + sp + "</b> • Loss: <b>₹" + Math.abs(profit) + "/unit</b>";
+    box.innerHTML = "⚠️ LOSS WARNING: Total Cost <b>₹" + tc + "</b> > Selling <b>₹" + sp + "</b>";
     ov.style.display = "block";
   } else {
     box.className = "calc-box";
-    box.innerHTML = "Total Cost: <b>₹" + totalCost + "</b> • Customer Discount: <b>" + disc + "% OFF</b> • Expected Profit: <b>₹" + profit + " (" + pct + "%)</b>";
+    box.innerHTML = "Total Cost: <b>₹" + tc + "</b> • Expected Profit: <b>₹" + prof + "</b>";
     ov.style.display = "none";
   }
 }
 
-// Unlimited Gallery Image Compression + Reorder/Delete
 function compressFile(file) {
   return new Promise(resolve => {
     const r = new FileReader();
@@ -603,8 +508,7 @@ function compressFile(file) {
       const img = new Image();
       img.onload = () => {
         const c = document.createElement("canvas");
-        const maxW = 720;
-        const sc = img.width > maxW ? maxW / img.width : 1;
+        const sc = img.width > 720 ? 720 / img.width : 1;
         c.width = Math.round(img.width * sc);
         c.height = Math.round(img.height * sc);
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
@@ -619,31 +523,22 @@ function compressFile(file) {
 
 async function handleGalleryFiles(inp) {
   const files = Array.from(inp.files || []);
-  if (!files.length) return;
-  toast("Compressing " + files.length + " photos...");
-  for (const f of files) {
-    GALLERY.push(await compressFile(f));
-  }
+  for (const f of files) GALLERY.push(await compressFile(f));
   renderThumbs();
-  toast(GALLERY.length + " gallery photos ready!");
-}
-
-function removeGalleryPhoto(idx) {
-  GALLERY.splice(idx, 1);
-  renderThumbs();
+  toast(GALLERY.length + " photos selected");
 }
 
 function renderThumbs() {
   document.getElementById("p-thumbs").innerHTML = GALLERY.map((src, i) =>
-    '<div class="thumb-item"><img src="' + src + '"><button type="button" onclick="event.stopPropagation();removeGalleryPhoto(' + i + ')">✕</button></div>'
+    '<div class="thumb-item"><img src="' + src + '"><button type="button" onclick="event.stopPropagation();GALLERY.splice(' + i + ',1);renderThumbs()">✕</button></div>'
   ).join("");
 }
 
 async function publishProduct() {
   try {
-    const payload = {
+    await api("/products", "POST", {
       title: document.getElementById("p-title").value.trim(),
-      category_name: document.getElementById("p-cat").value.trim() || "General",
+      category_name: document.getElementById("p-cat").value.trim(),
       supplier_name: document.getElementById("p-sup").value.trim(),
       mrp: Number(document.getElementById("p-mrp").value || 0),
       selling_price: Number(document.getElementById("p-sp").value || 0),
@@ -652,281 +547,163 @@ async function publishProduct() {
       shipping_cost: Number(document.getElementById("p-ship").value || 0),
       other_cost: Number(document.getElementById("p-other").value || 0),
       override_loss: document.getElementById("p-override").value.trim(),
-      stock: Number(document.getElementById("p-stock").value || 0),
+      stock: Number(document.getElementById("p-stock").value || 50),
       min_stock: Number(document.getElementById("p-min").value || 5),
       return_days: Number(document.getElementById("p-ret").value || 7),
       description: document.getElementById("p-desc").value.trim(),
       image_url: GALLERY[0] || null,
       gallery_images: GALLERY
-    };
-    await api("/api/admin/v2/products", "POST", payload);
-    GALLERY = [];
-    renderThumbs();
+    });
+    GALLERY = []; renderThumbs();
     document.getElementById("p-title").value = "";
     document.getElementById("p-desc").value = "";
-    toast("Published Live (" + payload.gallery_images.length + " photos)!");
+    toast("Product Published Live!");
     syncAll();
-  } catch (e) {
-    toast(e.message);
-  }
+  } catch (e) { toast(e.message); }
 }
 
 async function deleteProduct(id) {
-  if (!confirm("Delete this product permanently?")) return;
-  try {
-    await api("/api/admin/v2/products/" + id, "DELETE");
-    toast("Product deleted");
-    syncAll();
-  } catch (e) { toast(e.message); }
+  try { await api("/products/" + id, "DELETE"); toast("Deleted"); syncAll(); } catch (e) { toast(e.message); }
 }
 
 async function purgeDemo() {
-  try {
-    const r = await api("/api/admin/v2/purge-demo", "POST", {});
-    toast("Removed " + (r.deleted || 0) + " demo products!");
-    syncAll();
-  } catch (e) { toast(e.message); }
+  try { const r = await api("/purge-demo", "POST", {}); toast("Removed " + (r.deleted || 0) + " demo items"); syncAll(); } catch (e) { toast(e.message); }
 }
 
-async function saveWebhookConfig() {
-  try {
-    const payload = {
-      webhook_url: document.getElementById("wh-url").value.trim(),
-      secret: document.getElementById("wh-secret").value.trim(),
-      upi_id: document.getElementById("wh-upi").value.trim(),
-      merchant_name: document.getElementById("wh-merch").value.trim(),
-      auto_verify: document.getElementById("wh-auto").value === "true"
-    };
-    await api("/api/admin/v2/config/upi_webhook", "PUT", payload);
-    toast("Papa Phone UPI Webhook Settings Saved!");
-    syncAll();
-  } catch (e) { toast(e.message); }
+async function addCategory() {
+  try { await api("/categories", "POST", { name: document.getElementById("c-name").value.trim(), icon: document.getElementById("c-icon").value.trim(), description: document.getElementById("c-desc").value.trim() }); toast("Category Added!"); syncAll(); } catch (e) { toast(e.message); }
 }
 
-async function testWebhookSignal() {
-  try {
-    await api("/api/admin/v2/webhook/test", "POST", {
-      source: "Papa Phone MacroDroid",
-      amount: 399,
-      utr: "UTR" + Date.now().toString().slice(-8),
-      raw_text: "Received Rs.399.00 via UPI on Papa Phone"
-    });
-    toast("₹399 UPI Webhook Verified & Logged!");
-    syncAll();
-  } catch (e) { toast(e.message); }
+async function addBanner() {
+  try { await api("/banners", "POST", { title: document.getElementById("b-title").value.trim(), image_url: document.getElementById("b-url").value.trim() }); toast("Banner Published!"); syncAll(); } catch (e) { toast(e.message); }
+}
+
+async function addCoupon() {
+  try { await api("/coupons", "POST", { code: document.getElementById("cp-code").value.trim(), discount_value: Number(document.getElementById("cp-val").value), min_order: Number(document.getElementById("cp-min").value) }); toast("Coupon Live!"); syncAll(); } catch (e) { toast(e.message); }
 }
 
 async function launchSale() {
-  try {
-    const title = document.getElementById("s-title").value.trim() || "ZAMJO GRAND LOOT SALE";
-    const campaign_type = document.getElementById("s-type").value;
-    const discount_percent = Number(document.getElementById("s-pct").value || 20);
-    const sale_stock_limit = Number(document.getElementById("s-limit").value || 100);
-    await api("/api/admin/v2/sales", "POST", { title, campaign_type, discount_percent, sale_stock_limit });
-    toast("Sale '" + title + "' Live on Customer Website!");
-    syncAll();
-  } catch (e) { toast(e.message); }
+  try { await api("/sales", "POST", { title: document.getElementById("s-title").value.trim() || "ZAMJO LOOT SALE", discount_percent: Number(document.getElementById("s-pct").value || 20), sale_stock_limit: Number(document.getElementById("s-limit").value || 100) }); toast("Sale Live on Storefront!"); syncAll(); } catch (e) { toast(e.message); }
 }
 
-function applyPreset(tag, head) {
-  document.getElementById("t-tag").value = tag;
-  document.getElementById("t-head").value = head;
+async function saveConfig(key, obj) {
+  try { await api("/config/" + key, "PUT", obj); toast("Saved Successfully!"); syncAll(); } catch (e) { toast(e.message); }
 }
 
-async function saveTheme() {
-  try {
-    const splash_tag = document.getElementById("t-tag").value.trim();
-    const headline = document.getElementById("t-head").value.trim();
-    await api("/api/admin/v2/config/theme", "PUT", { splash_tag, headline });
-    toast("Theme & Splash Live on Storefront!");
-    syncAll();
-  } catch (e) { toast(e.message); }
+async function saveWebhookConfig() {
+  await saveConfig("upi_webhook", {
+    webhook_url: document.getElementById("wh-url").value.trim(),
+    secret: document.getElementById("wh-secret").value.trim(),
+    upi_id: document.getElementById("wh-upi").value.trim()
+  });
 }
+
+async function testWebhookSignal() {
+  try { await api("/webhook/test", "POST", { source: "Papa Phone MacroDroid", amount: 399 }); toast("₹399 UPI Verified!"); syncAll(); } catch (e) { toast(e.message); }
+}
+
+function applyPreset(tag, head) { document.getElementById("t-tag").value = tag; document.getElementById("t-head").value = head; }
+async function saveTheme() { await saveConfig("theme", { splash_tag: document.getElementById("t-tag").value.trim(), headline: document.getElementById("t-head").value.trim() }); }
 
 async function submitStockAdjust() {
-  try {
-    const product_id = document.getElementById("adj-prod").value;
-    const qty_delta = Number(document.getElementById("adj-qty").value || 0);
-    const reason = document.getElementById("adj-reason").value.trim();
-    await api("/api/admin/v2/stock/adjust", "POST", { product_id, qty_delta, reason });
-    document.getElementById("adj-qty").value = "";
-    document.getElementById("adj-reason").value = "";
-    toast("Stock Ledger Updated!");
-    syncAll();
-  } catch (e) { toast(e.message); }
+  try { await api("/stock/adjust", "POST", { product_id: document.getElementById("adj-prod").value, qty_delta: Number(document.getElementById("adj-qty").value), reason: document.getElementById("adj-reason").value.trim() }); toast("Stock Updated!"); syncAll(); } catch (e) { toast(e.message); }
 }
 
 async function addScheduledStock() {
   try {
     const sel = document.getElementById("sch-prod");
-    const product_id = sel.value;
-    const product_title = sel.options[sel.selectedIndex]?.text || "Product";
-    const incoming_qty = Number(document.getElementById("sch-qty").value || 0);
-    const supplier_name = document.getElementById("sch-sup").value.trim();
-    const expected_at = document.getElementById("sch-date").value || new Date().toISOString();
-    await api("/api/admin/v2/scheduled-stock", "POST", { product_id, product_title, incoming_qty, supplier_name, expected_at });
-    toast("Future stock scheduled (stays hidden until verified)");
-    syncAll();
+    await api("/scheduled-stock", "POST", { product_id: sel.value, product_title: sel.options[sel.selectedIndex]?.text || "Product", incoming_qty: Number(document.getElementById("sch-qty").value) });
+    toast("Scheduled!"); syncAll();
   } catch (e) { toast(e.message); }
 }
 
 async function verifyScheduled(id) {
-  try {
-    await api("/api/admin/v2/scheduled-stock/" + id + "/verify", "POST", {});
-    toast("Stock Verified & Added to Available Inventory!");
-    syncAll();
-  } catch (e) { toast(e.message); }
+  try { await api("/scheduled-stock/" + id + "/verify", "POST", {}); toast("Verified & Added to Stock!"); syncAll(); } catch (e) { toast(e.message); }
 }
 
 async function updateOrder(id, status) {
-  try {
-    await api("/api/admin/v2/orders/" + id + "/status", "PUT", { status });
-    toast("Order #" + id + " -> " + status);
-    syncAll();
-  } catch (e) { toast(e.message); }
+  try { await api("/orders/" + id + "/status", "PUT", { status }); toast("Order updated"); syncAll(); } catch (e) { toast(e.message); }
+}
+
+async function addReturn() {
+  try { await api("/returns", "POST", { order_id: document.getElementById("rt-ord").value, customer_name: document.getElementById("rt-cust").value, refund_amount: Number(document.getElementById("rt-amt").value), reason: document.getElementById("rt-rsn").value }); toast("Return logged"); syncAll(); } catch (e) { toast(e.message); }
 }
 
 async function addExpense() {
-  try {
-    await api("/api/admin/v2/expenses", "POST", {
-      category: document.getElementById("ex-cat").value,
-      amount: Number(document.getElementById("ex-amt").value || 0),
-      payment_method: document.getElementById("ex-mode").value,
-      description: document.getElementById("ex-desc").value.trim()
-    });
-    document.getElementById("ex-amt").value = "";
-    document.getElementById("ex-desc").value = "";
-    toast("Expense Recorded!");
-    syncAll();
-  } catch (e) { toast(e.message); }
+  try { await api("/expenses", "POST", { category: document.getElementById("ex-cat").value, amount: Number(document.getElementById("ex-amt").value), description: document.getElementById("ex-desc").value }); toast("Expense added"); syncAll(); } catch (e) { toast(e.message); }
 }
 
 async function addSupplier() {
-  try {
-    await api("/api/admin/v2/suppliers", "POST", {
-      name: document.getElementById("sup-name").value.trim(),
-      platform: document.getElementById("sup-plat").value.trim(),
-      contact: document.getElementById("sup-con").value.trim(),
-      last_price: Number(document.getElementById("sup-rate").value || 0)
-    });
-    toast("Supplier Saved!");
-    syncAll();
-  } catch (e) { toast(e.message); }
+  try { await api("/suppliers", "POST", { name: document.getElementById("sup-name").value, platform: document.getElementById("sup-plat").value, last_price: Number(document.getElementById("sup-rate").value) }); toast("Supplier saved"); syncAll(); } catch (e) { toast(e.message); }
 }
 
-async function saveStoreRules() {
-  try {
-    await api("/api/admin/v2/config/rules", "PUT", {
-      max_cashback_pct: Number(document.getElementById("cfg-coin").value || 2),
-      coin_expiry_days: Number(document.getElementById("cfg-exp").value || 7),
-      free_delivery_min: Number(document.getElementById("cfg-free").value || 499)
-    });
-    toast("Business Rules Saved!");
-  } catch (e) { toast(e.message); }
+async function addTicket() {
+  try { await api("/tickets", "POST", { customer_name: document.getElementById("tk-cust").value, issue_type: document.getElementById("tk-type").value, reply: document.getElementById("tk-rep").value }); toast("Ticket saved"); syncAll(); } catch (e) { toast(e.message); }
+}
+
+function exportCsv() {
+  const nl = String.fromCharCode(10);
+  const rows = [["ID", "Title", "Category", "SellingPrice", "Stock"]].concat((LIVE_DATA.products || []).map(p => [p.id, '"' + (p.title || "").replace(/"/g, '""') + '"', p.category_name, p.selling_price || p.base_cost || 0, p.stock || 0]));
+  const blob = new Blob([rows.map(r => r.join(",")).join(nl)], { type: "text/csv" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "zamjo-report.csv"; a.click();
 }
 
 async function syncAll(manual = false) {
   try {
-    const data = await api("/api/admin/v2/overview?t=" + Date.now());
-    LIVE = data;
+    const d = await api("/overview?t=" + Date.now());
+    LIVE_DATA = d;
+    document.getElementById("k-orders").textContent = d.kpis.totalOrders;
+    document.getElementById("k-sales").textContent = "₹" + Math.round(d.kpis.grossSales);
+    document.getElementById("k-profit").textContent = "₹" + Math.round(d.kpis.netProfit);
+    document.getElementById("k-prods").textContent = d.kpis.totalProducts;
+    document.getElementById("k-low").textContent = d.kpis.lowStockCount + " / " + d.kpis.outOfStockCount;
+    document.getElementById("k-cust").textContent = d.kpis.totalCustomers;
+    document.getElementById("fn-rev").textContent = "₹" + Math.round(d.kpis.grossSales);
+    document.getElementById("fn-exp").textContent = "₹" + Math.round(d.kpis.totalExpenses);
+    document.getElementById("fn-net").textContent = "₹" + Math.round(d.kpis.netProfit);
+    document.getElementById("cat-count").textContent = d.products.length;
 
-    // KPIs
-    document.getElementById("k-orders").textContent = data.kpis.totalOrders;
-    document.getElementById("k-sales").textContent = "₹" + Math.round(data.kpis.grossSales);
-    document.getElementById("k-profit").textContent = "₹" + Math.round(data.kpis.netProfit);
-    document.getElementById("k-prods").textContent = data.kpis.totalProducts;
-    document.getElementById("k-low").textContent = data.kpis.lowStockCount + " / " + data.kpis.outOfStockCount;
-    document.getElementById("k-cust").textContent = data.kpis.totalCustomers;
-    document.getElementById("cat-count").textContent = data.products.length;
+    const alerts = (d.riskAlerts || []).map(a => '<div style="padding:9px;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;margin-bottom:6px;font-size:12px"><b>[' + esc(a.level) + '] ' + esc(a.problem) + '</b>: ' + esc(a.target) + ' (' + esc(a.impact) + ')</div>').join("") || '<span class="pill pill-ok">✓ Zero Risk Alerts</span>';
+    document.getElementById("dash-alerts").innerHTML = alerts;
+    document.getElementById("risk-list").innerHTML = alerts;
 
-    // Alerts
-    const alertHtml = (data.riskAlerts || []).length
-      ? data.riskAlerts.map(a => '<div style="padding:10px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;margin-bottom:8px;font-size:12px"><b>[' + esc(a.level) + '] ' + esc(a.problem) + '</b> — ' + esc(a.target) + '<br><span style="color:#9a3412">Impact: ' + esc(a.impact) + ' • Fix: ' + esc(a.fix) + '</span></div>').join("")
-      : '<div class="pill pill-ok">✓ Zero Risk Alerts — All margins & stock healthy</div>';
-    document.getElementById("dash-alerts").innerHTML = alertHtml;
-    document.getElementById("risk-list").innerHTML = alertHtml;
-
-    // Products Table & Dropdowns
-    document.getElementById("prod-tbody").innerHTML = data.products.length
-      ? data.products.map(p => {
-          const sp = p.selling_price || p.base_cost || 0;
-          const cost = Number(p.purchase_price || 0) + Number(p.packing_cost || 0) + Number(p.shipping_cost || 0) + Number(p.other_cost || 0);
-          return '<tr><td><img src="' + esc(p.image_url || "") + '" style="width:40px;height:40px;object-fit:cover;border-radius:8px;background:#f1f5f9"></td>'
-            + '<td><b>' + esc(p.title) + '</b><div style="font-size:11px;color:#64748b">' + esc((p.description || "").slice(0, 50)) + '</div></td>'
-            + '<td>₹' + cost + ' / <b>₹' + sp + '</b></td>'
-            + '<td>' + (p.stock ?? 0) + '</td>'
-            + '<td><button class="btn btn-red" onclick="deleteProduct(' + p.id + ')">Del</button></td></tr>';
-        }).join("")
-      : '<tr><td colspan="5" style="text-align:center;color:#64748b">No products yet. Add your first live product above!</td></tr>';
-
-    const opts = data.products.map(p => '<option value="' + p.id + '">' + esc(p.title) + ' (Stock: ' + (p.stock ?? 0) + ')</option>').join("");
+    document.getElementById("prod-tbody").innerHTML = (d.products || []).map(p => '<tr><td><img src="' + esc(p.image_url || "") + '" style="width:36px;height:36px;object-fit:cover;border-radius:6px;background:#f1f5f9"></td><td><b>' + esc(p.title) + '</b></td><td>₹' + (p.selling_price || p.base_cost || 0) + '</td><td>' + (p.stock ?? 0) + '</td><td><button class="btn btn-red" onclick="deleteProduct(' + p.id + ')">Del</button></td></tr>').join("") || '<tr><td colspan="5">No products yet</td></tr>';
+    const opts = (d.products || []).map(p => '<option value="' + p.id + '">' + esc(p.title) + '</option>').join("");
     document.getElementById("adj-prod").innerHTML = opts;
     document.getElementById("sch-prod").innerHTML = opts;
 
-    // Webhook Config & Logs
-    if (data.config.upi_webhook) {
-      const w = data.config.upi_webhook;
-      if (w.webhook_url) document.getElementById("wh-url").value = w.webhook_url;
-      if (w.secret) document.getElementById("wh-secret").value = w.secret;
-      if (w.upi_id) document.getElementById("wh-upi").value = w.upi_id;
-      if (w.merchant_name) document.getElementById("wh-merch").value = w.merchant_name;
+    document.getElementById("cat-tbody").innerHTML = (d.categories || []).map(c => '<tr><td>' + esc(c.icon) + '</td><td><b>' + esc(c.name) + '</b></td><td>' + esc(c.description) + '</td></tr>').join("");
+    document.getElementById("ban-tbody").innerHTML = (d.banners || []).map(b => '<tr><td><b>' + esc(b.title) + '</b></td><td><span class="pill pill-ok">LIVE</span></td></tr>').join("");
+    document.getElementById("cp-tbody").innerHTML = (d.coupons || []).map(c => '<tr><td><b>' + esc(c.code) + '</b></td><td>₹' + c.discount_value + '</td><td>₹' + c.min_order + '</td></tr>').join("");
+    document.getElementById("sale-tbody").innerHTML = (d.sales || []).map(s => '<tr><td><b>' + esc(s.title) + '</b></td><td>' + s.discount_percent + '% OFF</td><td>' + (s.is_active ? 'LIVE' : 'ENDED') + '</td></tr>').join("");
+    document.getElementById("sch-tbody").innerHTML = (d.scheduledStock || []).map(s => '<tr><td>' + esc(s.product_title) + '</td><td>+' + s.incoming_qty + '</td><td>' + esc(s.status) + '</td><td>' + (s.status === 'scheduled' ? '<button class="btn btn-green" onclick="verifyScheduled(' + s.id + ')">Verify</button>' : '✓') + '</td></tr>').join("");
+    document.getElementById("led-tbody").innerHTML = (d.stockLedger || []).map(l => '<tr><td>' + esc(l.product_title) + '</td><td>' + esc(l.change_type) + '</td><td>' + l.qty_delta + '</td><td>' + esc(l.reason) + '</td></tr>').join("");
+    document.getElementById("ord-tbody").innerHTML = (d.orders || []).map(o => '<tr><td>#' + o.id + '</td><td>' + esc(o.customer_name || o.phone || 'Customer') + '</td><td>₹' + (o.total_amount || o.amount || 0) + '</td><td>' + esc(o.status || 'Pending') + '</td><td><select onchange="updateOrder(' + o.id + ',this.value)"><option value="">Move</option><option>Confirmed</option><option>Packed</option><option>Shipped</option><option>Delivered</option></select></td></tr>').join("");
+    document.getElementById("cust-tbody").innerHTML = (d.customers || []).map(c => '<tr><td><b>' + esc(c.name) + '</b></td><td>' + esc(c.phone) + '</td><td>' + new Date(c.created_at || Date.now()).toLocaleDateString() + '</td></tr>').join("");
+    document.getElementById("rt-tbody").innerHTML = (d.returns || []).map(r => '<tr><td>' + esc(r.order_id) + '</td><td>' + esc(r.customer_name) + '</td><td>₹' + r.refund_amount + '</td><td>' + esc(r.status) + '</td></tr>').join("");
+    document.getElementById("ex-tbody").innerHTML = (d.expenses || []).map(e => '<tr><td>' + esc(e.category) + '</td><td>₹' + e.amount + '</td><td>' + esc(e.description) + '</td></tr>').join("");
+    document.getElementById("sup-tbody").innerHTML = (d.suppliers || []).map(s => '<tr><td><b>' + esc(s.name) + '</b></td><td>' + esc(s.platform) + '</td><td>₹' + s.last_price + '</td></tr>').join("");
+    document.getElementById("rev-tbody").innerHTML = (d.reviews || []).map(r => '<tr><td>' + esc(r.product_title) + '</td><td>' + esc(r.customer_name) + '</td><td>' + r.rating + '★</td><td>' + esc(r.comment) + '</td></tr>').join("");
+    document.getElementById("tk-tbody").innerHTML = (d.tickets || []).map(t => '<tr><td>' + esc(t.customer_name) + '</td><td>' + esc(t.issue_type) + '</td><td>' + esc(t.status) + '</td></tr>').join("");
+    document.getElementById("wh-tbody").innerHTML = (d.webhookLogs || []).map(l => '<tr><td>' + esc(l.source) + '</td><td>₹' + l.amount + '</td><td>' + esc(l.utr) + '</td><td><span class="pill pill-ok">' + esc(l.status) + '</span></td></tr>').join("");
+    document.getElementById("aud-tbody").innerHTML = (d.auditLogs || []).map(a => '<tr><td>' + esc(a.actor) + '</td><td><b>' + esc(a.action) + '</b></td><td>' + esc(a.target) + '</td><td>' + new Date(a.created_at).toLocaleTimeString() + '</td></tr>').join("");
+
+    if (d.config?.upi_webhook) {
+      document.getElementById("wh-url").value = d.config.upi_webhook.webhook_url || "";
+      document.getElementById("wh-secret").value = d.config.upi_webhook.secret || "";
+      document.getElementById("wh-upi").value = d.config.upi_webhook.upi_id || "";
     }
-    document.getElementById("wh-tbody").innerHTML = (data.webhookLogs || []).map(l =>
-      '<tr><td>' + esc(l.source) + '</td><td><b>₹' + l.amount + '</b></td><td>' + esc(l.utr) + '</td><td><span class="pill pill-ok">' + esc(l.status) + '</span></td></tr>'
-    ).join("") || '<tr><td colspan="4" style="color:#64748b">No webhook pings logged yet</td></tr>';
-
-    // Sales
-    document.getElementById("sale-tbody").innerHTML = (data.sales || []).map(s =>
-      '<tr><td><b>' + esc(s.title) + '</b></td><td>' + s.discount_percent + '% OFF</td><td><span class="pill ' + (s.is_active ? 'pill-ok' : 'pill-warn') + '">' + (s.is_active ? 'LIVE' : 'ENDED') + '</span></td></tr>'
-    ).join("") || '<tr><td colspan="3" style="color:#64748b">No sale campaigns yet</td></tr>';
-
-    // Theme
-    if (data.config.theme) {
-      if (data.config.theme.splash_tag && !document.getElementById("t-tag").value) document.getElementById("t-tag").value = data.config.theme.splash_tag;
-      if (data.config.theme.headline && !document.getElementById("t-head").value) document.getElementById("t-head").value = data.config.theme.headline;
+    if (d.config?.rules) {
+      document.getElementById("coin-pct").value = d.config.rules.max_cashback_pct ?? 2;
+      document.getElementById("coin-exp").value = d.config.rules.coin_expiry_days ?? 7;
     }
-
-    // Scheduled Stock & Ledger
-    document.getElementById("sch-tbody").innerHTML = (data.scheduledStock || []).map(s =>
-      '<tr><td>' + esc(s.product_title) + '</td><td>+' + s.incoming_qty + '</td><td>' + esc(s.status) + '</td><td>'
-      + (s.status === 'scheduled' ? '<button class="btn btn-green" onclick="verifyScheduled(' + s.id + ')">Verify Arrival</button>' : '✓ Verified')
-      + '</td></tr>'
-    ).join("") || '<tr><td colspan="4" style="color:#64748b">No scheduled restocks</td></tr>';
-
-    document.getElementById("led-tbody").innerHTML = (data.stockLedger || []).map(l =>
-      '<tr><td>' + esc(l.product_title) + '</td><td>' + esc(l.change_type) + '</td><td><b>' + (l.qty_delta > 0 ? '+' + l.qty_delta : l.qty_delta) + '</b></td><td>' + esc(l.reason) + '</td></tr>'
-    ).join("") || '<tr><td colspan="4" style="color:#64748b">No ledger entries yet</td></tr>';
-
-    // Orders & Customers
-    document.getElementById("ord-tbody").innerHTML = (data.orders || []).map(o =>
-      '<tr><td>#' + o.id + '</td><td>' + esc(o.customer_name || o.phone || 'Customer') + '</td><td><b>₹' + (o.total_amount || o.amount || 0) + '</b></td><td>' + esc(o.status || 'Pending') + '</td>'
-      + '<td><select onchange="updateOrder(' + o.id + ',this.value)"><option value="">Move...</option><option>Confirmed</option><option>Packed</option><option>Shipped</option><option>Delivered</option><option>Cancelled</option></select></td></tr>'
-    ).join("") || '<tr><td colspan="5" style="color:#64748b">No customer orders yet</td></tr>';
-
-    document.getElementById("cust-tbody").innerHTML = (data.customers || []).map(c =>
-      '<tr><td><b>' + esc(c.name || 'Customer') + '</b></td><td>' + esc(c.phone || '-') + '</td><td>' + new Date(c.created_at || Date.now()).toLocaleDateString() + '</td></tr>'
-    ).join("") || '<tr><td colspan="3" style="color:#64748b">No registered customers yet</td></tr>';
-
-    // Expenses & Suppliers
-    document.getElementById("ex-tbody").innerHTML = (data.expenses || []).map(e =>
-      '<tr><td>' + esc(e.category) + '</td><td><b>₹' + e.amount + '</b></td><td>' + esc(e.description) + '</td></tr>'
-    ).join("") || '<tr><td colspan="3" style="color:#64748b">No expenses recorded</td></tr>';
-
-    document.getElementById("sup-tbody").innerHTML = (data.suppliers || []).map(s =>
-      '<tr><td><b>' + esc(s.name) + '</b></td><td>' + esc(s.platform) + '</td><td>₹' + s.last_price + '</td></tr>'
-    ).join("") || '<tr><td colspan="3" style="color:#64748b">No suppliers added</td></tr>';
-
-    // Audit Logs
-    document.getElementById("aud-tbody").innerHTML = (data.auditLogs || []).map(a =>
-      '<tr><td>' + esc(a.actor) + '</td><td><b>' + esc(a.action) + '</b></td><td>' + esc(a.target) + '</td><td>' + new Date(a.created_at).toLocaleTimeString() + '</td></tr>'
-    ).join("") || '<tr><td colspan="4" style="color:#64748b">No audit entries yet</td></tr>';
-
-    if (manual) toast("Synced Live with ZAMJO Database!");
+    if (manual) toast("All 21 Sections Synced Live!");
   } catch (err) {
     if (manual) toast("Sync Error: " + err.message);
   }
 }
 
+renderMenus();
 recalcProfit();
 syncAll();
 setInterval(() => syncAll(false), 12000);

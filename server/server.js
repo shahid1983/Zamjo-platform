@@ -2774,13 +2774,17 @@ initDatabase()
 
 
 
+
+
+
+
+
+
+
+
+
 /* ZAMJO_ENGINE_MOUNT */
-try {
-  const mountZamjoBusinessEngine = require("./zamjo_business_engine");
-  mountZamjoBusinessEngine(app, pool);
-} catch (e) {
-  console.error("Failed to mount ZAMJO Business Engine:", e.message);
-}
+try { require("./zamjo_business_engine")(app, pool); } catch (e) { console.error("ZAMJO Engine error:", e.message); }
 /* ZAMJO_ENGINE_MOUNT_END */
 
 app.listen(PORT, () => console.log(`✅ ZAMJO Server running on http://localhost:${PORT}`));
