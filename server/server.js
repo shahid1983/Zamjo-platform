@@ -2907,6 +2907,29 @@ app.post("/customer/address", async (req, res) => {
   }
 });
 
+
+// ZAMJO_SLUG_AUTO_FIX_V1
+const makeProductSlug = (title) => {
+  const base = String(title || "product")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60) || "product";
+  return base + "-" + Date.now().toString(36);
+};
+if (typeof pool !== "undefined" && pool) {
+  pool.query("ALTER TABLE products ADD COLUMN IF NOT EXISTS slug TEXT").catch(() => {});
+  pool.query("UPDATE products SET slug = 'prod-' || id::text WHERE slug IS NULL OR btrim(slug) = ''").catch(() => {});
+}
+app.use((req, res, next) => {
+  if (req.method === "POST" && /\/products/i.test(req.path) && req.body && typeof req.body === "object") {
+    if (!req.body.slug || !String(req.body.slug).trim()) {
+      req.body.slug = makeProductSlug(req.body.title || req.body.name || "zamjo-item");
+    }
+  }
+  next();
+});
+
 app.listen(PORT, () => console.log(`✅ ZAMJO Server running on http://localhost:${PORT}`));
   })
   .catch(err => {
