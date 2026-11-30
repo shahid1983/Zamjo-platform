@@ -12,6 +12,10 @@ const path = require('path');
 
 const app = express();
 
+/* ZAMJO_ENGINE_MOUNT */
+try { if (typeof app !== "undefined" && typeof pool !== "undefined") require("./zamjo_business_engine")(app, pool); } catch (err) { console.error("ZAMJO engine mount warning:", err.message); }
+/* ZAMJO_ENGINE_MOUNT_END */
+
 app.disable('x-powered-by');
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -31,6 +35,8 @@ const pool = new Pool({
 
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: '25mb' }));
+
+
 app.use(cookieParser());
 const allowedOrigins = [
   process.env.STORE_ORIGIN,
@@ -41,10 +47,18 @@ const allowedOrigins = [
 app.use(cors({
   origin: function (origin, callback) {
     if (!origin) return callback(null, true);
-    if (allowedOrigins.includes(origin) || origin === "https://zamjo.shop" || origin === "https://www.zamjo.shop" || origin === "https://zamjo-platform.onrender.com" || /^https:\/\/zamjo-platform(-admin)?(-[a-z0-9-]+)?\.vercel\.app$/.test(origin)) || origin.endsWith(".onrender.com") || origin.includes("zamjo.shop")) {
+    if (
+      (typeof allowedOrigins !== "undefined" && allowedOrigins.includes(origin)) ||
+      origin === "https://zamjo.shop" ||
+      origin === "https://www.zamjo.shop" ||
+      origin === "https://zamjo-platform.onrender.com" ||
+      origin === "https://zamjo-platform-admin.vercel.app" ||
+      origin.endsWith(".vercel.app") ||
+      origin.endsWith(".onrender.com")
+    ) {
       return callback(null, true);
     }
-    return callback(new Error('Not allowed by CORS'));
+    return callback(new Error("Not allowed by CORS"));
   },
   credentials: true
 }));
@@ -2783,9 +2797,7 @@ initDatabase()
 
 
 
-/* ZAMJO_ENGINE_MOUNT */
-try { require("./zamjo_business_engine")(app, pool); } catch (e) { console.error("ZAMJO Engine error:", e.message); }
-/* ZAMJO_ENGINE_MOUNT_END */
+
 
 app.listen(PORT, () => console.log(`✅ ZAMJO Server running on http://localhost:${PORT}`));
   })
