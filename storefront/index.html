@@ -3673,5 +3673,37 @@
 })();
 </script>
 
+<script>
+/* ZAMJO_CREATE_ACC_MINI */
+document.addEventListener("click", function(e) {
+  const el = e.target.closest("a, button, span, div");
+  if (!el) return;
+  const txt = (el.textContent || "").trim().toLowerCase();
+  if (!txt.includes("create free account")) return;
+  e.preventDefault();
+  e.stopPropagation();
+  let box = document.getElementById("z-reg-box");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "z-reg-box";
+    box.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;";
+    box.innerHTML = "<div style='background:#fff;padding:20px;border-radius:16px;width:100%;max-width:380px;'><h3 style='margin:0 0 12px'>Create Free Account</h3><input id='zr_name' placeholder='Full Name' style='width:100%;padding:9px;margin-bottom:8px;border:1px solid #ccc;border-radius:8px'><input id='zr_phone' placeholder='10-digit Mobile' maxlength='10' style='width:100%;padding:9px;margin-bottom:8px;border:1px solid #ccc;border-radius:8px'><input id='zr_pass' type='password' placeholder='Password' style='width:100%;padding:9px;margin-bottom:10px;border:1px solid #ccc;border-radius:8px'><div id='zr_err' style='color:#dc2626;font-size:12px;margin-bottom:8px'></div><button id='zr_go' style='width:100%;padding:10px;background:#facc15;border:none;border-radius:8px;font-weight:700;cursor:pointer'>Register Now</button><button id='zr_x' style='width:100%;margin-top:8px;padding:8px;background:#f1f5f9;border:none;border-radius:8px;cursor:pointer'>Close</button></div>";
+    document.body.appendChild(box);
+    box.querySelector("#zr_x").onclick = () => box.style.display = "none";
+    box.querySelector("#zr_go").onclick = async () => {
+      const name = box.querySelector("#zr_name").value.trim();
+      const phone = box.querySelector("#zr_phone").value.replace(/\D/g, "");
+      const password = box.querySelector("#zr_pass").value.trim();
+      const errEl = box.querySelector("#zr_err");
+      if (!name || phone.length !== 10 || !password) { errEl.textContent = "Name, 10-digit phone & password daalo"; return; }
+      const r = await fetch("/api/auth/register", { method:"POST", headers:{"Content-Type":"application/json"}, credentials:"include", body:JSON.stringify({ name, phone, password, human_verified:true, age_18_plus:true, terms_accepted:true }) });
+      const d = await r.json().catch(()=>({}));
+      if (!r.ok) { errEl.textContent = d.error || "Failed"; return; }
+      location.reload();
+    };
+  }
+  box.style.display = "flex";
+}, true);
+</script>
 </body>
 </html>
