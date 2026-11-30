@@ -153,6 +153,22 @@ module.exports = function mountZamjoBusinessEngine(app, pool) {
       } catch (err) { res.status(500).json({ error: err.message }); }
     });
 
+    
+    app.post(pre + "/wipe-all-demo", async (req, res) => {
+      try {
+        await pool.query("DELETE FROM products").catch(() => {});
+        await pool.query("DELETE FROM zamjo_sales").catch(() => {});
+        await pool.query("DELETE FROM zamjo_banners").catch(() => {});
+        await pool.query("DELETE FROM zamjo_coupons").catch(() => {});
+        await pool.query("DELETE FROM zamjo_categories").catch(() => {});
+        await pool.query("DELETE FROM zamjo_stock_ledger").catch(() => {});
+        await pool.query("DELETE FROM deals").catch(() => {});
+        await pool.query("DELETE FROM flash_sales").catch(() => {});
+        await audit("Owner", "WIPE_ALL_STORE_DEMO", "Full Store Reset", {});
+        res.json({ ok: true, message: "All demo products, deals, banners & sales wiped clean!" });
+      } catch (err) { res.status(500).json({ error: err.message }); }
+    });
+
     app.post(pre + "/purge-demo", async (req, res) => {
       try {
         const r = await pool.query("DELETE FROM products WHERE LOWER(title) LIKE '%demo%' OR LOWER(title) LIKE '%sample%' OR LOWER(title) LIKE '%test%'");
