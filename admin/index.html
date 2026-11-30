@@ -1727,5 +1727,220 @@ window.addNewProduct = async function() {
   if (window.showToast) showToast("Product + " + imgs.length + " photos Published Live!");
 };
 </script>
+
+<script>
+/* ZAMJO_ADMIN_MASTER_FIX */
+(function(){
+  const API_BASE = (location.hostname.includes("localhost") || location.hostname === "127.0.0.1")
+    ? ""
+    : (localStorage.getItem("zamjo_api_base") || "https://zamjo-platform.onrender.com");
+
+  window.__ZAMJO_MULTI_IMGS = [];
+
+  window.showToast = function(msg) {
+    let t = document.getElementById("zamjo-toast");
+    if (!t) {
+      t = document.createElement("div");
+      t.id = "zamjo-toast";
+      t.style.cssText = "position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;z-index:2147483647;box-shadow:0 8px 24px rgba(0,0,0,.35);";
+      document.body.appendChild(t);
+    }
+    t.textContent = String(msg || "");
+    t.style.opacity = "1";
+    clearTimeout(window.__zToastT);
+    window.__zToastT = setTimeout(() => { t.style.opacity = "0"; }, 3200);
+  };
+
+  async function apiReq(path, method, body) {
+    const tok = sessionStorage.getItem("zamjo_admin_jwt") || localStorage.getItem("zamjo_admin_jwt") || "";
+    const headers = Object.assign({ "Content-Type": "application/json" }, tok ? { Authorization: "Bearer " + tok } : {});
+    const res = await fetch(API_BASE + path, {
+      method: method || "GET",
+      credentials: "include",
+      headers,
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+    return data;
+  }
+
+  function compressImg(file) {
+    return new Promise((resolve) => {
+      const r = new FileReader();
+      r.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement("canvas");
+          const maxW = 720;
+          const sc = img.width > maxW ? maxW / img.width : 1;
+          c.width = Math.round(img.width * sc);
+          c.height = Math.round(img.height * sc);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL("image/jpeg", 0.78));
+        };
+        img.onerror = () => resolve(e.target.result);
+        img.src = e.target.result;
+      };
+      r.readAsDataURL(file);
+    });
+  }
+
+  window.onMultiImgs = async function(inp) {
+    const files = Array.from(inp.files || []);
+    if (!files.length) return;
+    window.showToast("Processing " + files.length + " photos...");
+    const out = [];
+    for (const f of files) out.push(await compressImg(f));
+    window.__ZAMJO_MULTI_IMGS = out;
+    const hid = document.getElementById("prod-img");
+    if (hid) hid.value = out[0] || "";
+    const prev = document.getElementById("prod-multi-prev");
+    if (prev) {
+      prev.innerHTML = out.map((src, idx) =>
+        "<img src='" + src + "' title='Photo " + (idx + 1) + "' style='width:54px;height:54px;object-fit:cover;border-radius:8px;border:2px solid #2563eb'>"
+      ).join("");
+    }
+    window.showToast(out.length + " photos ready!");
+  };
+
+  window.addNewProduct = async function() {
+    const title = (document.getElementById("prod-title")?.value || "").trim();
+    const price = parseFloat(document.getElementById("prod-price")?.value || "0");
+    const mrp = parseFloat(document.getElementById("prod-mrp")?.value || String(price || 0));
+    const cat = (document.getElementById("prod-cat")?.value || "General").trim();
+    const desc = (document.getElementById("prod-desc")?.value || "").trim();
+    const imgs = window.__ZAMJO_MULTI_IMGS.length
+      ? window.__ZAMJO_MULTI_IMGS
+      : ((document.getElementById("prod-img")?.value || "") ? [document.getElementById("prod-img").value] : []);
+    if (!title || !price) return window.showToast("Product name aur selling price daalo");
+    window.showToast("Publishing live product...");
+    try {
+      await apiReq("/api/admin/products", "POST", {
+        title,
+        sku: "ZAM-" + Date.now().toString().slice(-6),
+        category_name: cat,
+        description: desc,
+        base_cost: price,
+        mrp: mrp || price,
+        stock: 100,
+        image_url: imgs[0] || null,
+        gallery_images: imgs
+      });
+      window.__ZAMJO_MULTI_IMGS = [];
+      const prev = document.getElementById("prod-multi-prev");
+      if (prev) prev.innerHTML = "";
+      window.showToast("Published Live (" + imgs.length + " photos)!");
+      window.syncLiveData();
+    } catch (e) {
+      window.showToast("Error: " + e.message);
+    }
+  };
+
+  window.saveThemeSplashSettings = async function() {
+    const inputs = document.querySelectorAll("#panel-theme input, #panel-theme textarea");
+    const splash_tag = (document.getElementById("theme-tag")?.value || inputs[0]?.value || "").trim();
+    const headline = (document.getElementById("theme-title")?.value || inputs[1]?.value || "").trim();
+    try {
+      await apiReq("/api/admin/theme-settings", "PUT", { splash_tag, headline });
+      localStorage.setItem("zamjo_theme_cfg", JSON.stringify({ splash_tag, headline }));
+      window.showToast("Theme & Splash Live on Customer Panel!");
+    } catch (e) {
+      window.showToast("Theme Error: " + e.message);
+    }
+  };
+
+  window.createSaleCampaign = async function() {
+    const inputs = document.querySelectorAll("#panel-sales input");
+    const title = (document.getElementById("sale-name")?.value || inputs[0]?.value || "ZAMJO Loot Sale").trim();
+    const discount_percent = parseFloat(document.getElementById("sale-pct")?.value || inputs[1]?.value || "20") || 20;
+    try {
+      await apiReq("/api/admin/sales", "POST", { title, discount_percent, is_active: true });
+      window.showToast("Sale '" + title + "' (" + discount_percent + "% OFF) Live!");
+    } catch (e) {
+      window.showToast("Sale Error: " + e.message);
+    }
+  };
+
+  window.purgeDemoProducts = async function() {
+    try {
+      const r = await apiReq("/api/admin/purge-demo-products", "POST", {});
+      window.showToast("Removed " + (r.deleted || 0) + " demo products!");
+      window.syncLiveData();
+    } catch (e) {
+      window.showToast("Cleanup Error: " + e.message);
+    }
+  };
+
+  // Pull live customer orders, users, products & config into Admin Panel
+  window.syncLiveData = async function() {
+    try {
+      const data = await apiReq("/api/admin/live-sync?t=" + Date.now(), "GET");
+      window.__ZAMJO_ADMIN_DATA__ = data;
+
+      // Update live counters if elements exist
+      const setTxt = (sel, val) => { const el = document.querySelector(sel); if (el) el.textContent = String(val); };
+      setTxt("#stat-products, [data-stat='products']", (data.products || []).length);
+      setTxt("#stat-orders, [data-stat='orders']", (data.orders || []).length);
+      setTxt("#stat-customers, [data-stat='customers']", (data.customers || []).length);
+
+      // Populate products table if present
+      const prodTbody = document.querySelector("#panel-products tbody, #products-tbody");
+      if (prodTbody && Array.isArray(data.products)) {
+        prodTbody.innerHTML = data.products.length
+          ? data.products.map(p => `
+              <tr>
+                <td><img src="${p.image_url || ""}" style="width:38px;height:38px;object-fit:cover;border-radius:6px;background:#f1f5f9"></td>
+                <td><b>${p.title || ""}</b><div style="font-size:11px;color:#64748b">${(p.description || "").slice(0, 45)}</div></td>
+                <td>${p.category_name || "General"}</td>
+                <td>₹${p.selling_price || p.base_cost || 0}</td>
+                <td>${p.stock ?? 100}</td>
+              </tr>`).join("")
+          : "<tr><td colspan='5' style='text-align:center;padding:14px;color:#64748b'>No live products yet. Add your first product above!</td></tr>";
+      }
+
+      // Populate orders table if present
+      const ordTbody = document.querySelector("#panel-orders tbody, #orders-tbody");
+      if (ordTbody && Array.isArray(data.orders)) {
+        ordTbody.innerHTML = data.orders.length
+          ? data.orders.map(o => `
+              <tr>
+                <td>#${o.id}</td>
+                <td>${o.customer_name || o.phone || "Customer"}</td>
+                <td>₹${o.total_amount || o.amount || 0}</td>
+                <td>${o.payment_status || o.status || "Pending"}</td>
+              </tr>`).join("")
+          : "<tr><td colspan='4' style='text-align:center;padding:14px;color:#64748b'>No customer orders yet</td></tr>";
+      }
+
+      // Populate customers table if present
+      const custTbody = document.querySelector("#panel-customers tbody, #customers-tbody");
+      if (custTbody && Array.isArray(data.customers)) {
+        custTbody.innerHTML = data.customers.length
+          ? data.customers.map(u => `
+              <tr>
+                <td>${u.name || "User"}</td>
+                <td>${u.phone || "-"}</td>
+                <td>${new Date(u.created_at || Date.now()).toLocaleDateString()}</td>
+              </tr>`).join("")
+          : "<tr><td colspan='3' style='text-align:center;padding:14px;color:#64748b'>No registered customers yet</td></tr>";
+      }
+
+      // Restore theme inputs from live DB config
+      if (data.config && data.config.theme) {
+        const inputs = document.querySelectorAll("#panel-theme input, #panel-theme textarea");
+        if (inputs[0] && data.config.theme.splash_tag) inputs[0].value = data.config.theme.splash_tag;
+        if (inputs[1] && data.config.theme.headline) inputs[1].value = data.config.theme.headline;
+      }
+    } catch (_) {}
+  };
+
+  window.addEventListener("DOMContentLoaded", () => {
+    window.syncLiveData();
+    setInterval(window.syncLiveData, 12000);
+  });
+})();
+</script>
+
 </body>
 </html>

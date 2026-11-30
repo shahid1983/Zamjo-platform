@@ -3819,5 +3819,144 @@ document.addEventListener("click", function(e) {
   bindCreateLinks();
 })();
 </script>
+
+<script>
+/* ZAMJO_STOREFRONT_MASTER */
+(function(){
+  function openRegisterModal() {
+    let m = document.getElementById("zamjo-reg-modal");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "zamjo-reg-modal";
+      m.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:2147483647;display:flex;align-items:flex-end;justify-content:center;";
+      m.innerHTML = `
+        <div style="background:#fff;width:100%;max-width:450px;border-radius:22px 22px 0 0;padding:22px 18px 28px;box-sizing:border-box;box-shadow:0 -12px 32px rgba(0,0,0,.3)">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <strong style="font-size:18px;color:#0f172a">Create Free ZAMJO Account</strong>
+            <button type="button" id="zreg-x" style="border:none;background:#f1f5f9;width:32px;height:32px;border-radius:99px;font-weight:800;font-size:16px">✕</button>
+          </div>
+          <input id="zreg-name" type="text" placeholder="Enter Full Name" style="width:100%;padding:11px;margin-bottom:9px;border:1px solid #cbd5e1;border-radius:10px;box-sizing:border-box;font-size:14px">
+          <input id="zreg-phone" type="tel" maxlength="10" placeholder="Enter 10-digit Mobile Number" style="width:100%;padding:11px;margin-bottom:9px;border:1px solid #cbd5e1;border-radius:10px;box-sizing:border-box;font-size:14px">
+          <input id="zreg-pass" type="password" placeholder="Create Password (min 4 chars)" style="width:100%;padding:11px;margin-bottom:11px;border:1px solid #cbd5e1;border-radius:10px;box-sizing:border-box;font-size:14px">
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:11px;font-size:12px;color:#334155">
+            <label style="display:block;margin-bottom:5px"><input id="zreg-c1" type="checkbox" checked> 🤖 I am not a robot</label>
+            <label style="display:block;margin-bottom:5px"><input id="zreg-c2" type="checkbox" checked> 🔞 I confirm I am 18+ years old</label>
+            <label style="display:block"><input id="zreg-c3" type="checkbox" checked> Accept Terms & Conditions</label>
+          </div>
+          <div id="zreg-msg" style="font-size:12px;font-weight:700;color:#dc2626;margin-bottom:9px;min-height:16px"></div>
+          <button type="button" id="zreg-go" style="width:100%;padding:13px;background:#facc15;color:#0f172a;border:none;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer">Create Account & Login →</button>
+        </div>`;
+      document.body.appendChild(m);
+      m.querySelector("#zreg-x").onclick = () => { m.style.display = "none"; };
+      m.querySelector("#zreg-go").onclick = async () => {
+        const name = m.querySelector("#zreg-name").value.trim();
+        const phone = m.querySelector("#zreg-phone").value.replace(/D/g, "");
+        const password = m.querySelector("#zreg-pass").value.trim();
+        const human_verified = m.querySelector("#zreg-c1").checked;
+        const age_18_plus = m.querySelector("#zreg-c2").checked;
+        const terms_accepted = m.querySelector("#zreg-c3").checked;
+        const msg = m.querySelector("#zreg-msg");
+        if (!name || phone.length !== 10 || password.length < 4) {
+          msg.style.color = "#dc2626";
+          msg.textContent = "Please enter valid Name, 10-digit Mobile & Password";
+          return;
+        }
+        if (!human_verified || !age_18_plus || !terms_accepted) {
+          msg.style.color = "#dc2626";
+          msg.textContent = "Please check all 3 verification boxes";
+          return;
+        }
+        msg.style.color = "#0369a1";
+        msg.textContent = "Creating your ZAMJO account...";
+        try {
+          const r = await fetch("/api/auth/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ name, phone, password, human_verified, age_18_plus, terms_accepted })
+          });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(d.error || "Registration failed");
+          msg.style.color = "#15803d";
+          msg.textContent = "Account Created! Logging in...";
+          setTimeout(() => location.reload(), 550);
+        } catch (err) {
+          msg.style.color = "#dc2626";
+          msg.textContent = err.message;
+        }
+      };
+    }
+    m.style.display = "flex";
+  }
+
+  // Intercept any click on "Create Free Account"
+  document.addEventListener("click", function(ev) {
+    const el = ev.target.closest("a, button, span, div");
+    if (!el) return;
+    const t = (el.textContent || "").trim().toLowerCase();
+    if (t === "create free account" || t.includes("create free account")) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      openRegisterModal();
+    }
+  }, true);
+
+  // Sync Admin Theme, Shopsy-Style Live Sale & Hide Any Demo Cards
+  async function syncStorefrontLive() {
+    try {
+      // Hide any hardcoded demo product cards on screen
+      document.querySelectorAll("[data-product-card], .product-card, .card").forEach(card => {
+        if (/(demo|sample|test product)/i.test(card.textContent || "")) {
+          card.style.display = "none";
+        }
+      });
+
+      const r = await fetch("/api/store/live-extras?t=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) return;
+      const d = await r.json();
+
+      // Update top marquee & hero headline if Admin saved Theme & Splash
+      if (d.theme) {
+        if (d.theme.splash_tag) {
+          document.querySelectorAll("*").forEach(el => {
+            if (el.children.length === 0 && /GRAND FAMILY SALE LIVE|MEGA SHOPPING FEST/i.test(el.textContent || "")) {
+              el.textContent = d.theme.splash_tag.toUpperCase();
+            }
+          });
+        }
+        if (d.theme.headline) {
+          document.querySelectorAll("h1, h2, .hero-title").forEach(el => {
+            if (/Family Budget Deals|ZAMJO GRAND/i.test(el.textContent || "")) {
+              el.textContent = d.theme.headline;
+            }
+          });
+        }
+      }
+
+      // Update Shopsy-Style Flash Sale Strip from Admin's active sale
+      if (d.activeSale) {
+        const sTitle = d.activeSale.title || "ZAMJO LOOT SALE";
+        const sPct = (d.activeSale.discount_percent || 20) + "% Extra Off";
+        document.querySelectorAll("*").forEach(el => {
+          if (el.children.length === 0) {
+            const txt = el.textContent || "";
+            if (txt.includes("FLASH SALE LIVE") || txt.includes("ZAMJO GRAND FAMILY SALE")) {
+              el.textContent = "⚡ FLASH SALE LIVE • " + sTitle.toUpperCase();
+            } else if (txt.includes("5.00% Extra Off")) {
+              el.textContent = txt.replace("5.00% Extra Off", sPct);
+            }
+          }
+        });
+      }
+    } catch (_) {}
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    syncStorefrontLive();
+    setInterval(syncStorefrontLive, 10000);
+  });
+})();
+</script>
+
 </body>
 </html>
