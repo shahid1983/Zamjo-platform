@@ -2976,6 +2976,35 @@ app.post("/api/admin/change-password", async (req, res) => {
   }
 });
 
+
+// ZAMJO_BASE_COST_TRIGGER_V1
+if (typeof pool !== "undefined" && pool) {
+  (async () => {
+    try {
+      await pool.query("ALTER TABLE products ADD COLUMN IF NOT EXISTS base_cost NUMERIC DEFAULT 0");
+      await pool.query("UPDATE products SET base_cost = 0 WHERE base_cost IS NULL");
+      await pool.query("ALTER TABLE products ALTER COLUMN base_cost SET DEFAULT 0");
+      await pool.query(`
+        CREATE OR REPLACE FUNCTION zamjo_ensure_product_defaults() RETURNS trigger AS $
+        BEGIN
+          IF NEW.base_cost IS NULL THEN
+            NEW.base_cost := COALESCE(NEW.cost_price, NEW.purchase_cost, NEW.price, 0);
+          END IF;
+          IF NEW.slug IS NULL OR btrim(NEW.slug) = '' THEN
+            NEW.slug := lower(regexp_replace(COALESCE(NEW.title, NEW.name, 'product'), '[^a-zA-Z0-9]+', '-', 'g')) || '-' || substr(md5(random()::text || clock_timestamp()::text), 1, 6);
+          END IF;
+          RETURN NEW;
+        END;
+        $ LANGUAGE plpgsql;
+      `);
+      await pool.query("DROP TRIGGER IF EXISTS trg_zamjo_ensure_product_defaults ON products");
+      await pool.query("CREATE TRIGGER trg_zamjo_ensure_product_defaults BEFORE INSERT OR UPDATE ON products FOR EACH ROW EXECUTE FUNCTION zamjo_ensure_product_defaults()");
+    } catch (e) {
+      console.error("[BASE_COST_TRIGGER_ERR]", e.message);
+    }
+  })();
+}
+
 app.listen(PORT, () => console.log(`✅ ZAMJO Server running on http://localhost:${PORT}`));
   })
   .catch(err => {
