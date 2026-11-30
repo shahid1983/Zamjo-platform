@@ -937,28 +937,7 @@
             <div class="form-group"><label>Selling Price (&#8377;)</label><input id="prod-price" type="number" class="inp" placeholder="399" /></div>
             <div class="form-group"><label>MRP (&#8377;)</label><input id="prod-mrp" type="number" class="inp" placeholder="999" /></div>
           </div>
-          <div class="form-group">
-            <label>Select Product Photo from Phone Gallery</label>
-            <label for="prod-file" class="gallery-picker-box" style="display:block;">
-              <div style="font-size:22px;margin-bottom:4px;">&#128247;</div>
-              <div style="font-weight:700;color:var(--blue);font-size:13px;" id="prod-file-label">Tap to Choose Image from Gallery</div>
-              <div style="font-size:11px;color:var(--muted);margin-top:2px;">JPG, PNG, WEBP supported</div>
-              <img id="prod-preview" class="gallery-preview-img" alt="Product Preview" />
-            </label>
-            <input type="file" id="prod-file" accept="image/*" style="display:none;" />
-            <input type="hidden" id="prod-img" />
-          </div>
-          <button type="button" class="btn btn-primary" onclick="addNewProduct()">+ Publish Live Product</button>
-
-          <div class="tbl-wrap">
-            <table>
-              <thead><tr><th>Photo</th><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead>
-              <tbody id="products-tbody">
-                <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px;">Add your first product above or click Sync Live.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
+          <div style="margin:10px 0"><label style="font-size:11px;font-weight:800">PRODUCT DESCRIPTION</label><textarea id="prod-desc" rows="3" placeholder="Full product description, size, material, details..." style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px"></textarea></div><div style="margin:10px 0"><label style="font-size:11px;font-weight:800">UNLIMITED PRODUCT PHOTOS (SELECT AS MANY AS YOU WANT)</label><input id="prod-img" type="hidden"><input id="prod-multi-img" type="file" accept="image/*" multiple style="display:none" onchange="onMultiImgs(this)"><div onclick="document.getElementById('prod-multi-img').click()" style="border:2px dashed #2563eb;padding:14px;border-radius:12px;text-align:center;background:#eff6ff"><b>TAP TO ADD ANY NUMBER OF PHOTOS</b><div id="prod-multi-prev" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px"></div></div></div>
       </section>
 
       <!-- 10. CATEGORIES -->
