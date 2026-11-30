@@ -3778,5 +3778,46 @@ document.addEventListener("click", function(e) {
   });
 })();
 </script>
+<script>
+/* ZAMJO_CREATE_REG_DIRECT */
+(function(){
+  function showRegModal() {
+    let m = document.getElementById("z-reg-popup");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "z-reg-popup";
+      m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:2147483647;display:flex;align-items:flex-end;justify-content:center;";
+      m.innerHTML = "<div style='background:#fff;width:100%;max-width:440px;border-radius:20px 20px 0 0;padding:20px;box-sizing:border-box'><div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:12px'><b style='font-size:17px'>Create Free ZAMJO Account</b><button type='button' id='zr_close' style='border:none;background:#f1f5f9;width:30px;height:30px;border-radius:99px;font-weight:800'>✕</button></div><input id='zr_name' placeholder='Full Name' style='width:100%;padding:10px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:10px;box-sizing:border-box'><input id='zr_phone' type='tel' maxlength='10' placeholder='10-digit Mobile Number' style='width:100%;padding:10px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:10px;box-sizing:border-box'><input id='zr_pass' type='password' placeholder='Create Password' style='width:100%;padding:10px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:10px;box-sizing:border-box'><div style='font-size:12px;background:#f8fafc;padding:9px;border-radius:10px;margin-bottom:10px'><label style='display:block;margin-bottom:4px'><input id='zr_c1' type='checkbox' checked> I am not a robot</label><label style='display:block;margin-bottom:4px'><input id='zr_c2' type='checkbox' checked> I am 18+ years old</label><label style='display:block'><input id='zr_c3' type='checkbox' checked> Accept Terms & Conditions</label></div><div id='zr_err' style='font-size:12px;color:#dc2626;margin-bottom:8px'></div><button type='button' id='zr_btn' style='width:100%;padding:12px;background:#facc15;border:none;border-radius:10px;font-weight:800;font-size:15px'>Create Account & Login →</button></div>";
+      document.body.appendChild(m);
+      m.querySelector("#zr_close").onclick = () => m.style.display = "none";
+      m.querySelector("#zr_btn").onclick = async () => {
+        const name = m.querySelector("#zr_name").value.trim();
+        const phone = m.querySelector("#zr_phone").value.replace(/\D/g, "");
+        const password = m.querySelector("#zr_pass").value.trim();
+        const err = m.querySelector("#zr_err");
+        if (!name || phone.length !== 10 || !password) { err.textContent = "Name, 10-digit mobile & password daalo"; return; }
+        err.style.color = "#0369a1"; err.textContent = "Creating account...";
+        const r = await fetch("/api/auth/register", { method:"POST", headers:{"Content-Type":"application/json"}, credentials:"include", body:JSON.stringify({ name, phone, password, human_verified:m.querySelector("#zr_c1").checked, age_18_plus:m.querySelector("#zr_c2").checked, terms_accepted:m.querySelector("#zr_c3").checked }) });
+        const d = await r.json().catch(()=>({}));
+        if (!r.ok) { err.style.color = "#dc2626"; err.textContent = d.error || "Failed"; return; }
+        err.style.color = "#15803d"; err.textContent = "Account Created! Logging in...";
+        setTimeout(() => location.reload(), 500);
+      };
+    }
+    m.style.display = "flex";
+  }
+  function bindCreateLinks() {
+    document.querySelectorAll("a,button,span").forEach(el => {
+      if ((el.textContent || "").trim().toLowerCase() === "create free account" && !el.dataset.zBound) {
+        el.dataset.zBound = "1";
+        el.style.cursor = "pointer";
+        el.addEventListener("click", function(ev) { ev.preventDefault(); ev.stopPropagation(); showRegModal(); }, true);
+      }
+    });
+  }
+  window.addEventListener("DOMContentLoaded", () => { bindCreateLinks(); setInterval(bindCreateLinks, 1000); });
+  bindCreateLinks();
+})();
+</script>
 </body>
 </html>
