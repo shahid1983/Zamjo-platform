@@ -883,9 +883,40 @@ window.upgradeCategoryAndProductSectionUI = function(cats) {
 window.addEventListener("DOMContentLoaded", function() {
   setTimeout(() => {
     if (typeof upgradeCategoryAndProductSectionUI === "function") {
-      upgradeCategoryAndProductSectionUI();
+      null;
     }
   }, 600);
+});
+</script>
+
+
+<script>
+// ZAMJO_PRODUCT_PUBLISH_RELIABLE_V1
+window.addEventListener("DOMContentLoaded", function() {
+  // Keep category list clean and empty unless manually added
+  const btnAll = document.getElementById("btn-delete-all-cats");
+  if (btnAll) btnAll.style.display = "none";
+
+  // Helper to compress base64 images so large gallery photos do not trigger Failed to fetch
+  window.compressBase64Img = function(dataUrl, maxW = 500, quality = 0.65) {
+    return new Promise(resolve => {
+      if (!dataUrl || typeof dataUrl !== "string" || !dataUrl.startsWith("data:image")) return resolve(dataUrl || "");
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxW / (img.width || maxW));
+        const w = Math.max(1, Math.round((img.width || maxW) * scale));
+        const h = Math.max(1, Math.round((img.height || maxW) * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    });
+  };
 });
 </script>
 

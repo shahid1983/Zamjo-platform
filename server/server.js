@@ -2888,6 +2888,25 @@ app.post("/api/categories/seed-defaults", async (req, res) => {
   }
 });
 
+
+// ZAMJO_ADDR_ROUTE_V1
+app.post("/api/customer/address", async (req, res) => {
+  try {
+    const addr = req.body || {};
+    return res.json({ ok: true, address: addr });
+  } catch (e) {
+    return res.status(500).json({ ok: false, error: e.message });
+  }
+});
+app.post("/customer/address", async (req, res) => {
+  try {
+    const addr = req.body || {};
+    return res.json({ ok: true, address: addr });
+  } catch (e) {
+    return res.status(500).json({ ok: false, error: e.message });
+  }
+});
+
 app.listen(PORT, () => console.log(`✅ ZAMJO Server running on http://localhost:${PORT}`));
   })
   .catch(err => {
