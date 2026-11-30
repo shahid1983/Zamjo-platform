@@ -1686,5 +1686,46 @@ window.addEventListener("DOMContentLoaded", () => {
   };
 })();
 </script>
+<script>
+window.__ZAMJO_MULTI_IMGS = [];
+window.onMultiImgs = function(inp) {
+  const files = Array.from(inp.files || []);
+  window.__ZAMJO_MULTI_IMGS = [];
+  const prev = document.getElementById("prod-multi-prev");
+  if (prev) prev.innerHTML = "";
+  files.forEach(f => {
+    const r = new FileReader();
+    r.onload = e => {
+      window.__ZAMJO_MULTI_IMGS.push(e.target.result);
+      const hid = document.getElementById("prod-img");
+      if (hid && !hid.value) hid.value = e.target.result;
+      if (prev) prev.insertAdjacentHTML("beforeend", "<img src='" + e.target.result + "' style='width:48px;height:48px;object-fit:cover;border-radius:8px;border:1px solid #2563eb'>");
+    };
+    r.readAsDataURL(f);
+  });
+};
+const origAdd = window.addNewProduct;
+window.addNewProduct = async function() {
+  const title = (document.getElementById("prod-title")?.value || "").trim();
+  const price = parseFloat(document.getElementById("prod-price")?.value || "0");
+  const mrp = parseFloat(document.getElementById("prod-mrp")?.value || String(price || 0));
+  const cat = (document.getElementById("prod-cat")?.value || "General").trim();
+  const desc = (document.getElementById("prod-desc")?.value || "").trim();
+  const imgs = window.__ZAMJO_MULTI_IMGS.length ? window.__ZAMJO_MULTI_IMGS : ((document.getElementById("prod-img")?.value || "") ? [document.getElementById("prod-img").value] : []);
+  if (!title || !price) return window.showToast && showToast("Title & price daalo");
+  const tok = sessionStorage.getItem("zamjo_admin_jwt") || localStorage.getItem("zamjo_admin_jwt") || "";
+  const base = (location.hostname.includes("localhost") || location.hostname === "127.0.0.1") ? "" : "https://zamjo-platform.onrender.com";
+  const r = await fetch(base + "/api/admin/products", {
+    method: "POST",
+    credentials: "include",
+    headers: Object.assign({ "Content-Type": "application/json" }, tok ? { Authorization: "Bearer " + tok } : {}),
+    body: JSON.stringify({ title, sku: "ZAM-" + Date.now().toString().slice(-6), category_name: cat, description: desc, base_cost: price, mrp: mrp || price, stock: 100, image_url: imgs[0] || null, gallery_images: imgs })
+  });
+  const d = await r.json().catch(()=>({}));
+  if (!r.ok) return window.showToast && showToast("Error: " + (d.error || r.status));
+  window.__ZAMJO_MULTI_IMGS = [];
+  if (window.showToast) showToast("Product + " + imgs.length + " photos Published Live!");
+};
+</script>
 </body>
 </html>
