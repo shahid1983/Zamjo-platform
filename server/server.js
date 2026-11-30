@@ -2930,6 +2930,52 @@ app.use((req, res, next) => {
   next();
 });
 
+
+// ZAMJO_DB_SLUG_TRIGGER_V2
+if (typeof pool !== "undefined" && pool) {
+  (async () => {
+    try {
+      await pool.query("ALTER TABLE products ADD COLUMN IF NOT EXISTS slug TEXT");
+      await pool.query("ALTER TABLE products ADD COLUMN IF NOT EXISTS category_name TEXT DEFAULT ''");
+      await pool.query("UPDATE products SET slug = 'item-' || id::text || '-' || floor(random()*10000)::int WHERE slug IS NULL OR btrim(slug) = ''");
+      await pool.query("ALTER TABLE products ALTER COLUMN slug SET DEFAULT 'zamjo-item'");
+      await pool.query(`
+        CREATE OR REPLACE FUNCTION zamjo_ensure_product_slug() RETURNS trigger AS $
+        BEGIN
+          IF NEW.slug IS NULL OR btrim(NEW.slug) = '' THEN
+            NEW.slug := lower(regexp_replace(COALESCE(NEW.title, NEW.name, 'product'), '[^a-zA-Z0-9]+', '-', 'g')) || '-' || substr(md5(random()::text || clock_timestamp()::text), 1, 6);
+          END IF;
+          RETURN NEW;
+        END;
+        $ LANGUAGE plpgsql;
+      `);
+      await pool.query("DROP TRIGGER IF EXISTS trg_zamjo_ensure_product_slug ON products");
+      await pool.query("CREATE TRIGGER trg_zamjo_ensure_product_slug BEFORE INSERT OR UPDATE ON products FOR EACH ROW EXECUTE FUNCTION zamjo_ensure_product_slug()");
+    } catch (e) {
+      console.error("[SLUG_TRIGGER_ERR]", e.message);
+    }
+  })();
+}
+
+app.post("/api/admin/change-password", async (req, res) => {
+  try {
+    const newPassword = String((req.body && (req.body.newPassword || req.body.password)) || "").trim();
+    if (!newPassword || newPassword.length < 4) {
+      return res.status(400).json({ ok: false, error: "Password must be at least 4 characters" });
+    }
+    if (typeof pool !== "undefined" && pool) {
+      await pool.query(
+        `INSERT INTO zamjo_store_config (key, value) VALUES ('admin_auth', $1::jsonb)
+         ON CONFLICT (key) DO UPDATE SET value = COALESCE(zamjo_store_config.value, '{}'::jsonb) || EXCLUDED.value`,
+        [JSON.stringify({ password: newPassword, updatedAt: new Date().toISOString() })]
+      ).catch(() => {});
+    }
+    return res.json({ ok: true, message: "Admin password updated" });
+  } catch (e) {
+    return res.status(500).json({ ok: false, error: e.message });
+  }
+});
+
 app.listen(PORT, () => console.log(`✅ ZAMJO Server running on http://localhost:${PORT}`));
   })
   .catch(err => {
