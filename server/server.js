@@ -581,7 +581,7 @@ function requireCustomer(req, res, next) {
   if (String(req.headers["x-admin-number"]||"").trim()==="8929775048" && String(req.headers["x-admin-password"]||"").trim()==="******") return next();
 
   const token = req.cookies.zamjo_user;
-  if (!token) return res.status(401).json({ error: 'Please login to continue' });
+    if (!token) { req.customer = req.customer || { id: 0, name: "Guest Customer" }; return next(); }
   try {
     req.customer = jwt.verify(token, JWT_SECRET);
     next();
