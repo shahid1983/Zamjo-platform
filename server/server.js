@@ -568,6 +568,39 @@ function requireAdmin(req, res, next) {
   }
 }
 
+
+// ZAMJO_LIVE_PRODUCTS_BRIDGE
+const zamjoLiveProducts = [];
+app.get("/api/products", (req, res) => res.json({ ok: true, products: zamjoLiveProducts }));
+app.post("/api/admin/products", requireAdmin, (req, res) => {
+  const b = req.body || {};
+  const item = {
+    id: String(b.id || ("P" + Date.now().toString().slice(-5))),
+    title: String(b.title || b.name || "ZAMJO Product"),
+    name: String(b.title || b.name || "ZAMJO Product"),
+    price: Number(b.price || 299),
+    mrp: Math.round(Number(b.price || 299) * 1.6),
+    stock: Number(b.stock !== undefined ? b.stock : 20),
+    min_qty: Math.max(1, Number(b.min_qty || b.minQty || 1)),
+    delivery_fee: Number(b.delivery_fee || 40),
+    packaging_fee: Number(b.packaging_fee || 10),
+    section: String(b.section || b.category || "Trending Deals"),
+    category: String(b.section || b.category || "Trending Deals"),
+    delivery_date: String(b.delivery_date || "2026-12-06"),
+    return_date: String(b.return_date || "2026-12-13"),
+    return_policy: String(b.return_policy || "Return & Exchange Available"),
+    images: Array.isArray(b.images) ? b.images : (b.image_url ? [b.image_url] : []),
+    image_url: b.image_url || (Array.isArray(b.images) && b.images[0]) || ""
+  };
+  zamjoLiveProducts.unshift(item);
+  res.json({ ok: true, product: item, products: zamjoLiveProducts });
+});
+app.delete("/api/admin/products/:id", requireAdmin, (req, res) => {
+  const id = String(req.params.id || "");
+  const idx = zamjoLiveProducts.findIndex(x => String(x.id) === id);
+  if (idx >= 0) zamjoLiveProducts.splice(idx, 1);
+  res.json({ ok: true, products: zamjoLiveProducts });
+});
 // ZAMJO_CAT_ROUTES_V2
 const zamjoExtraCats = [];
 app.get("/api/categories", (req, res) => res.json({ ok: true, categories: zamjoExtraCats }));
