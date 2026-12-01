@@ -297,9 +297,9 @@
       <p class="muted" style="margin:6px 0 16px;text-align:center;">Dono daalein: Admin Number + Password</p>
       <div style="text-align:left;">
         <label for="zamjo-gate-num">1. Admin Mobile Number</label>
-        <input id="zamjo-gate-num" type="tel" inputmode="numeric" placeholder="Enter Number (e.g. 8929775048)" />
+        <input id="zamjo-gate-num" type="tel" inputmode="numeric" value="8929775048" placeholder="8929775048" />
         <label for="zamjo-gate-pass">2. Admin Password</label>
-        <input id="zamjo-gate-pass" type="password" placeholder="Enter Password (e.g. Mohd0608)" />
+        <input id="zamjo-gate-pass" type="text" placeholder="Enter Password (Mohd0608)" />
         <label style="display:flex;align-items:center;gap:6px;font-weight:500;margin-bottom:14px;cursor:pointer;">
           <input id="zamjo-gate-remember" type="checkbox" checked style="width:auto;margin:0;" />
           Save Number & Password on this device
@@ -344,7 +344,7 @@
 
     function getAuthCreds() {
       try {
-        const raw = localStorage.getItem("zamjo_fk_creds_v3");
+        const raw = localStorage.getItem("zamjo_fk_creds_v4");
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.number && parsed.password) return parsed;
@@ -354,7 +354,7 @@
     }
 
     function setAuthCreds(number, password) {
-      localStorage.setItem("zamjo_fk_creds_v3", JSON.stringify({ number: number, password: password }));
+      localStorage.setItem("zamjo_fk_creds_v4", JSON.stringify({ number: number, password: password }));
     }
 
     function unlockSellerHub() {
@@ -371,23 +371,26 @@
       if (enteredNum === creds.number && enteredPass === creds.password) {
         if (errEl) errEl.style.display = "none";
         if (remEl && remEl.checked) {
-          localStorage.setItem("zamjo_fk_saved_num_v3", enteredNum);
-          localStorage.setItem("zamjo_fk_saved_pass_v3", enteredPass);
+          localStorage.setItem("zamjo_fk_saved_num_v4", enteredNum);
+          localStorage.setItem("zamjo_fk_saved_pass_v4", enteredPass);
         } else {
-          localStorage.removeItem("zamjo_fk_saved_num_v3");
-          localStorage.removeItem("zamjo_fk_saved_pass_v3");
+          localStorage.removeItem("zamjo_fk_saved_num_v4");
+          localStorage.removeItem("zamjo_fk_saved_pass_v4");
         }
         if (gateEl) gateEl.style.display = "none";
       } else {
-        if (errEl) errEl.style.display = "block";
+        if (errEl) {
+          errEl.textContent = "Galat Number ya Password! Sahi details daalein.";
+          errEl.style.display = "block";
+        }
       }
     }
 
     (function prefillGate() {
       const numEl = document.getElementById("zamjo-gate-num");
       const passEl = document.getElementById("zamjo-gate-pass");
-      const sNum = localStorage.getItem("zamjo_fk_saved_num_v3");
-      const sPass = localStorage.getItem("zamjo_fk_saved_pass_v3");
+      const sNum = localStorage.getItem("zamjo_fk_saved_num_v4");
+      const sPass = localStorage.getItem("zamjo_fk_saved_pass_v4");
       if (numEl && sNum) numEl.value = sNum;
       if (passEl && sPass) passEl.value = sPass;
 
@@ -828,10 +831,15 @@
         return;
       }
       setAuthCreds(newNum, newPass);
-      localStorage.setItem("zamjo_fk_saved_num_v3", newNum);
-      localStorage.setItem("zamjo_fk_saved_pass_v3", newPass);
+      localStorage.setItem("zamjo_fk_saved_num_v4", newNum);
+      localStorage.setItem("zamjo_fk_saved_pass_v4", newPass);
       renderSection(21);
       alert("Admin Number aur Password update ho gaya!");
+    }
+
+    function lockPanelNow() {
+      const gate = document.getElementById("zamjo-pass-gate");
+      if (gate) gate.style.display = "flex";
     }
 
     async function testWebhookNow() {
@@ -905,8 +913,7 @@
         return r.map(function(v) {
           return '"' + String(v !== undefined && v !== null ? v : "").replace(/"/g, '""') + '"';
         }).join(",");
-      }).join("
-");
+      }).join("\n");
       const blob = new Blob([csv], { type: "text/csv" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -964,7 +971,7 @@
           '</form>' +
           '<h4 style="margin:0 0 8px;">All Products (' + db.products.length + ')</h4>' +
           (db.products.map(function(p) {
-            return '<div class="row-item"><div><strong>' + p.title + '</strong> <span class="badge-pill">' + p.section + '</span> ' + (p.isSale ? '<span class="badge-pill sale">SALE</span>' : '') + '<div class="muted">Price: ₹' + p.price + ' | Delivery: ₹' + p.deliveryFee + ' | Packaging: ₹' + p.packagingFee + ' | Stock: <strong>' + p.stock + '</strong></div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-light" onclick="adjustStock('' + p.id + '', 5)">+5 Stock</button><button type="button" class="btn-red" onclick="deleteProduct('' + p.id + '')">Delete</button></div></div>';
+            return '<div class="row-item"><div><strong>' + p.title + '</strong> <span class="badge-pill">' + p.section + '</span> ' + (p.isSale ? '<span class="badge-pill sale">SALE</span>' : '') + '<div class="muted">Price: ₹' + p.price + ' | Delivery: ₹' + p.deliveryFee + ' | Packaging: ₹' + p.packagingFee + ' | Stock: <strong>' + p.stock + '</strong></div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-light" onclick="adjustStock(\'' + p.id + '\', 5)">+5 Stock</button><button type="button" class="btn-red" onclick="deleteProduct(\'' + p.id + '\')">Delete</button></div></div>';
           }).join("") || '<div class="muted">Abhi koi product add nahi hai.</div>');
         return;
       }
@@ -973,7 +980,7 @@
         box.innerHTML =
           '<p class="muted">Har product ka storefront section yahan se ek click mein badlein:</p>' +
           (db.products.map(function(p) {
-            return '<div class="row-item"><div><strong>' + p.title + '</strong><div class="muted">₹' + p.price + ' • Stock: ' + p.stock + '</div></div><div style="min-width:210px;"><select style="margin:0;" onchange="updateProductSection('' + p.id + '', this.value)">' + sectionSelectOptions(p.section) + '</select></div></div>';
+            return '<div class="row-item"><div><strong>' + p.title + '</strong><div class="muted">₹' + p.price + ' • Stock: ' + p.stock + '</div></div><div style="min-width:210px;"><select style="margin:0;" onchange="updateProductSection(\'' + p.id + '\', this.value)">' + sectionSelectOptions(p.section) + '</select></div></div>';
           }).join("") || '<div class="muted">Pehle Section 2 mein products add karein.</div>');
         return;
       }
@@ -983,7 +990,7 @@
         box.innerHTML =
           '<div class="kpi-grid"><div class="kpi-box orange"><div class="kpi-label">Active Sale Items</div><div class="kpi-val">' + saleList.length + '</div></div><div class="kpi-box"><div class="kpi-label">Total Stock Left</div><div class="kpi-val">' + m.totalStock + '</div></div></div>' +
           (saleList.map(function(p) {
-            return '<div class="row-item"><div><strong>' + p.title + '</strong> <span class="badge-pill sale">LIMITED STOCK: ' + p.stock + ' LEFT</span><div class="muted">Sale Price: ₹' + p.price + ' • Section: ' + p.section + '</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-light" onclick="adjustStock('' + p.id + '', -1)">-1 Sold</button><button type="button" class="btn-green" onclick="adjustStock('' + p.id + '', 5)">+5 Restock</button></div></div>';
+            return '<div class="row-item"><div><strong>' + p.title + '</strong> <span class="badge-pill sale">LIMITED STOCK: ' + p.stock + ' LEFT</span><div class="muted">Sale Price: ₹' + p.price + ' • Section: ' + p.section + '</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-light" onclick="adjustStock(\'' + p.id + '\', -1)">-1 Sold</button><button type="button" class="btn-green" onclick="adjustStock(\'' + p.id + '\', 5)">+5 Restock</button></div></div>';
           }).join("") || '<div class="muted">Koi limited stock sale product nahi hai.</div>');
         return;
       }
@@ -1012,7 +1019,7 @@
           '</form>' +
           '<h4 style="margin:0 0 8px;">All Orders (' + db.orders.length + ')</h4>' +
           (db.orders.map(function(o) {
-            return '<div class="row-item"><div><strong>' + o.id + '</strong> • ' + o.buyerName + ' (' + o.phone + ') <span class="badge-pill ' + (o.status === 'Cancelled' ? 'red' : 'green') + '">' + o.status + '</span><div class="muted">' + o.itemTitle + ' × ' + o.qty + ' • Total: <strong>₹' + o.totalAmount + '</strong> (Del ₹' + o.deliveryFee + ' + Pkg ₹' + o.packagingFee + ')</div><div class="muted">Address: ' + o.address + ' | Courier: ' + o.courier + ' (' + o.awb + ')</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn-blue" onclick="updateShippingInfo('' + o.id + '')">Ship / AWB</button><button type="button" class="btn-green" onclick="changeOrderStatus('' + o.id + '','Delivered')">Delivered</button><button type="button" class="btn-light" onclick="changeOrderStatus('' + o.id + '','Cancelled')">Cancel</button><button type="button" class="btn-red" onclick="deleteOrder('' + o.id + '')">Delete</button></div></div>';
+            return '<div class="row-item"><div><strong>' + o.id + '</strong> • ' + o.buyerName + ' (' + o.phone + ') <span class="badge-pill ' + (o.status === 'Cancelled' ? 'red' : 'green') + '">' + o.status + '</span><div class="muted">' + o.itemTitle + ' × ' + o.qty + ' • Total: <strong>₹' + o.totalAmount + '</strong> (Del ₹' + o.deliveryFee + ' + Pkg ₹' + o.packagingFee + ')</div><div class="muted">Address: ' + o.address + ' | Courier: ' + o.courier + ' (' + o.awb + ')</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn-blue" onclick="updateShippingInfo(\'' + o.id + '\')">Ship / AWB</button><button type="button" class="btn-green" onclick="changeOrderStatus(\'' + o.id + '\',\'Delivered\')">Delivered</button><button type="button" class="btn-light" onclick="changeOrderStatus(\'' + o.id + '\',\'Cancelled\')">Cancel</button><button type="button" class="btn-red" onclick="deleteOrder(\'' + o.id + '\')">Delete</button></div></div>';
           }).join("") || '<div class="muted">Abhi koi order nahi hai.</div>');
         return;
       }
@@ -1020,7 +1027,7 @@
       if (id === 6) {
         const activeShip = db.orders.filter(function(o) { return o.status !== "Cancelled"; });
         box.innerHTML = activeShip.map(function(o) {
-          return '<div class="row-item"><div><strong>' + o.id + '</strong> — ' + o.buyerName + ' (' + o.phone + ')<div class="muted">Courier: <strong>' + o.courier + '</strong> • AWB: <strong>' + o.awb + '</strong> • Status: <span class="badge-pill green">' + o.status + '</span></div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-blue" onclick="updateShippingInfo('' + o.id + '')">Update AWB</button><button type="button" class="btn-green" onclick="changeOrderStatus('' + o.id + '','Delivered')">Mark Delivered</button></div></div>';
+          return '<div class="row-item"><div><strong>' + o.id + '</strong> — ' + o.buyerName + ' (' + o.phone + ')<div class="muted">Courier: <strong>' + o.courier + '</strong> • AWB: <strong>' + o.awb + '</strong> • Status: <span class="badge-pill green">' + o.status + '</span></div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-blue" onclick="updateShippingInfo(\'' + o.id + '\')">Update AWB</button><button type="button" class="btn-green" onclick="changeOrderStatus(\'' + o.id + '\',\'Delivered\')">Mark Delivered</button></div></div>';
         }).join("") || '<div class="muted">Shipping queue khali hai.</div>';
         return;
       }
@@ -1028,7 +1035,7 @@
       if (id === 7) {
         const cancelled = db.orders.filter(function(o) { return o.status === "Cancelled"; });
         box.innerHTML = cancelled.map(function(o) {
-          return '<div class="row-item"><div><strong>' + o.id + '</strong> — ' + o.buyerName + ' (' + o.phone + ') <span class="badge-pill red">CANCELLED</span><div class="muted">Amount: ₹' + o.totalAmount + ' • Reason: ' + (o.cancelReason || "Cancelled") + '</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-green" onclick="changeOrderStatus('' + o.id + '','Confirmed')">Re-Activate</button><button type="button" class="btn-red" onclick="deleteOrder('' + o.id + '')">Delete</button></div></div>';
+          return '<div class="row-item"><div><strong>' + o.id + '</strong> — ' + o.buyerName + ' (' + o.phone + ') <span class="badge-pill red">CANCELLED</span><div class="muted">Amount: ₹' + o.totalAmount + ' • Reason: ' + (o.cancelReason || "Cancelled") + '</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-green" onclick="changeOrderStatus(\'' + o.id + '\',\'Confirmed\')">Re-Activate</button><button type="button" class="btn-red" onclick="deleteOrder(\'' + o.id + '\')">Delete</button></div></div>';
         }).join("") || '<div class="muted">Koi cancelled order nahi hai.</div>';
         return;
       }
@@ -1048,8 +1055,8 @@
           (ranked.map(function(b, idx) {
             const u = db.users.find(function(x) { return x.phone === b.phone || x.name === b.name; }) || {};
             const k = encodeURIComponent(b.key);
-            const safeKey = b.key.replace(/'/g, "\'");
-            return '<div class="row-item"><div><strong>#' + (idx + 1) + ' ' + b.name + '</strong> (' + b.phone + ') <span class="badge-pill green">₹' + b.spent + ' • ' + b.count + ' Orders</span><div class="muted">Gift: <strong>' + (u.gift || "None") + '</strong> | Coupon: <strong>' + (u.coupon || "None") + '</strong></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><input id="tb-gift-' + k + '" placeholder="Gift name" value="' + (u.gift || "") + '" style="width:160px;margin:0;" /><input id="tb-coup-' + k + '" placeholder="Coupon code" value="' + (u.coupon || "") + '" style="width:135px;margin:0;" /><button type="button" class="btn-orange" onclick="saveTopBuyerReward('' + safeKey + '')">Give Reward</button></div></div>';
+            const safeKey = b.key.replace(/'/g, "\\'");
+            return '<div class="row-item"><div><strong>#' + (idx + 1) + ' ' + b.name + '</strong> (' + b.phone + ') <span class="badge-pill green">₹' + b.spent + ' • ' + b.count + ' Orders</span><div class="muted">Gift: <strong>' + (u.gift || "None") + '</strong> | Coupon: <strong>' + (u.coupon || "None") + '</strong></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><input id="tb-gift-' + k + '" placeholder="Gift name" value="' + (u.gift || "") + '" style="width:160px;margin:0;" /><input id="tb-coup-' + k + '" placeholder="Coupon code" value="' + (u.coupon || "") + '" style="width:135px;margin:0;" /><button type="button" class="btn-orange" onclick="saveTopBuyerReward(\'' + safeKey + '\')">Give Reward</button></div></div>';
           }).join("") || '<div class="muted">Abhi koi buyer order nahi aaya hai.</div>');
         return;
       }
@@ -1081,13 +1088,13 @@
             '<div><label>Default Packaging Fee (₹)</label><input type="number" value="' + db.settings.defaultPackaging + '" onchange="db.settings.defaultPackaging=Number(this.value);saveDB();" /></div>' +
             '<div><label>Free Delivery Above (₹)</label><input type="number" value="' + db.settings.freeDeliveryAbove + '" onchange="db.settings.freeDeliveryAbove=Number(this.value);saveDB();" /></div>' +
           '</div>' +
-          '<button type="button" class="btn-blue" onclick="saveDB();alert('Fee rules saved!');">Save Fee Rules</button>';
+          '<button type="button" class="btn-blue" onclick="saveFeeRulesToast()">Save Fee Rules</button>';
         return;
       }
 
       if (id === 11) {
         box.innerHTML = db.products.map(function(p) {
-          return '<div class="row-item"><div><strong>' + p.title + '</strong> (' + p.section + ')<div class="muted">Current Stock: <strong>' + p.stock + '</strong></div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-light" onclick="adjustStock('' + p.id + '', -1)">-1</button><button type="button" class="btn-blue" onclick="adjustStock('' + p.id + '', 1)">+1</button><button type="button" class="btn-green" onclick="adjustStock('' + p.id + '', 10)">+10</button></div></div>';
+          return '<div class="row-item"><div><strong>' + p.title + '</strong> (' + p.section + ')<div class="muted">Current Stock: <strong>' + p.stock + '</strong></div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-light" onclick="adjustStock(\'' + p.id + '\', -1)">-1</button><button type="button" class="btn-blue" onclick="adjustStock(\'' + p.id + '\', 1)">+1</button><button type="button" class="btn-green" onclick="adjustStock(\'' + p.id + '\', 10)">+10</button></div></div>';
         }).join("") || '<div class="muted">No products in inventory.</div>';
         return;
       }
@@ -1104,7 +1111,7 @@
           '</form>' +
           '<h4 style="margin:0 0 8px;">Total Registered Users: ' + m.totalUsers + '</h4>' +
           (db.users.map(function(u) {
-            return '<div class="row-item"><div><strong>' + u.name + '</strong> • ' + u.phone + '<div class="muted">Address: ' + u.address + ' • Gift: ' + (u.gift || "-") + ' • Coupon: ' + (u.coupon || "-") + '</div></div><button type="button" class="btn-red" onclick="deleteUser('' + u.id + '')">Remove</button></div>';
+            return '<div class="row-item"><div><strong>' + u.name + '</strong> • ' + u.phone + '<div class="muted">Address: ' + u.address + ' • Gift: ' + (u.gift || "-") + ' • Coupon: ' + (u.coupon || "-") + '</div></div><button type="button" class="btn-red" onclick="deleteUser(\'' + u.id + '\')">Remove</button></div>';
           }).join("") || '<div class="muted">No users added yet.</div>');
         return;
       }
@@ -1117,7 +1124,7 @@
           '</div>' +
           '<button type="button" class="btn-blue" style="margin-bottom:14px;" onclick="createNewCoupon()">Create Coupon</button>' +
           (db.coupons.map(function(c, i) {
-            return '<div class="row-item"><div><strong>' + c.code + '</strong> — ' + c.discount + ' <span class="muted">(' + c.assignedTo + ')</span></div><button type="button" class="btn-red" onclick="db.coupons.splice(' + i + ',1);saveDB();renderSection(13);">Delete</button></div>';
+            return '<div class="row-item"><div><strong>' + c.code + '</strong> — ' + c.discount + ' <span class="muted">(' + c.assignedTo + ')</span></div><button type="button" class="btn-red" onclick="deleteCouponAt(' + i + ')">Delete</button></div>';
           }).join("") || '<div class="muted">No coupons created yet.</div>');
         return;
       }
@@ -1128,7 +1135,7 @@
           '<input value="' + db.settings.bannerTitle + '" onchange="db.settings.bannerTitle=this.value;saveDB();" />' +
           '<label>Subtitle / Offer Strip</label>' +
           '<input value="' + db.settings.bannerSub + '" onchange="db.settings.bannerSub=this.value;saveDB();" />' +
-          '<button type="button" class="btn-blue" onclick="saveDB();alert('Storefront banner updated!');">Save Banner</button>';
+          '<button type="button" class="btn-blue" onclick="saveBannerToast()">Save Banner</button>';
         return;
       }
 
@@ -1153,7 +1160,7 @@
 
       if (id === 20) {
         box.innerHTML =
-          '<div class="row-item"><div><strong>Storefront Launch Status</strong><div class="muted">Current Mode: <strong>' + (db.settings.storeOpen ? "OPEN FOR CUSTOMERS" : "MAINTENANCE") + '</strong></div></div><button type="button" class="btn-orange" onclick="db.settings.storeOpen=!db.settings.storeOpen;saveDB();renderSection(20);">Toggle Store Status</button></div>' +
+          '<div class="row-item"><div><strong>Storefront Launch Status</strong><div class="muted">Current Mode: <strong>' + (db.settings.storeOpen ? "OPEN FOR CUSTOMERS" : "MAINTENANCE") + '</strong></div></div><button type="button" class="btn-orange" onclick="toggleStoreOpen()">Toggle Store Status</button></div>' +
           '<div class="row-item"><div>1. MobiKwik UPI Locked</div><span class="badge-pill green">' + LOCKED_UPI + ' ✓</span></div>' +
           '<div class="row-item"><div>2. Dual Number + Password Gate</div><span class="badge-pill green">Active ✓</span></div>' +
           '<div class="row-item"><div>3. Products & Section Placement</div><span class="badge-pill green">' + m.totalProducts + ' Ready ✓</span></div>' +
@@ -1166,7 +1173,7 @@
         box.innerHTML =
           '<div class="row-item" style="margin-bottom:14px;">' +
             '<div><strong>Current Active Number:</strong> <code>' + creds.number + '</code><div class="muted">Panel kholne ke liye Number aur Password dono lagte hain.</div></div>' +
-            '<button type="button" class="btn-red" onclick="document.getElementById('zamjo-pass-gate').style.display='flex';">Lock Panel Now</button>' +
+            '<button type="button" class="btn-red" onclick="lockPanelNow()">Lock Panel Now</button>' +
           '</div>' +
           '<form onsubmit="handleUpdateCredentials(event)">' +
             '<div class="grid-3">' +
@@ -1184,6 +1191,28 @@
           '<div><strong>System Status: Active & Connected</strong><div class="muted">Backend: ' + API_BASE + ' • Locked UPI: ' + LOCKED_UPI + ' • Orders: ' + m.totalOrders + ' • Users: ' + m.totalUsers + '</div></div>' +
           '<button type="button" class="btn-blue" onclick="syncBackend(true)">Run Live Check</button>' +
         '</div>';
+    }
+
+    function saveFeeRulesToast() {
+      saveDB();
+      alert("Fee rules saved!");
+    }
+
+    function saveBannerToast() {
+      saveDB();
+      alert("Storefront banner updated!");
+    }
+
+    function toggleStoreOpen() {
+      db.settings.storeOpen = !db.settings.storeOpen;
+      saveDB();
+      renderSection(20);
+    }
+
+    function deleteCouponAt(idx) {
+      db.coupons.splice(idx, 1);
+      saveDB();
+      renderSection(13);
     }
 
     function createNewCoupon() {
