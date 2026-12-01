@@ -3677,6 +3677,141 @@ window.saveCustomerAddressSafe = async function(customPayload) {
 
 
 
-<script id="ZAMJO_STORE_LIVE_SYNC">(function(){const DEMO=["First-Buyer Starter Loot","Men Everyday Cotton Polo","Smart Fitness Watch","Family Kitchen 4-in-1","BassPro Wireless Bluetooth"];function nukeDemo(){document.querySelectorAll("*").forEach(function(el){if(el.children.length===0&&el.textContent){for(var i=0;i<DEMO.length;i++){if(el.textContent.includes(DEMO[i])){var box=el.closest(".card,.product-card,[class*=card],[class*=item],[class*=slot]");if(box)box.remove();else el.style.display="none"}}}})}async function loadLive(){nukeDemo();try{const r=await fetch("/api/products");const d=await r.json();const list=Array.isArray(d.products)?d.products:[];var host=document.getElementById("zamjo-live-grid");if(!host){host=document.createElement("div");host.id="zamjo-live-grid";host.style.cssText="max-width:1040px;margin:12px auto;padding:0 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px";var main=document.querySelector("main")||document.body;main.prepend(host)}if(!list.length){host.innerHTML="<div style=\x27grid-column:1/-1;background:#fff;border:1px solid #dfe3eb;border-radius:10px;padding:18px;text-align:center;color:#555;font-weight:700\x27>No demo items — Admin Panel se product add karte hi yahan live dikhega!</div>";return}host.innerHTML=list.map(function(p){var img=p.image_url||(Array.isArray(p.images)&&p.images[0])||"";return "<div style=\x27background:#fff;border:1px solid #dfe3eb;border-radius:10px;padding:10px\x27>"+(img?"<img src=\x27"+img+"\x27 style=\x27width:100%;height:140px;object-fit:cover;border-radius:8px;margin-bottom:6px\x27/>":"")+"<div style=\x27font-size:11px;color:#2874f0;font-weight:700\x27>"+(p.category||"Trending Deals")+"</div><div style=\x27font-weight:800;font-size:14px;margin:4px 0\x27>"+p.title+"</div><div style=\x27font-weight:900;font-size:16px;color:#172337\x27>₹"+p.price+"</div><div style=\x27font-size:11px;color:#666\x27>Min Qty: "+(p.min_qty||1)+" • Stock: "+(p.stock||0)+"</div><div style=\x27font-size:11px;color:#26a541;margin-top:3px\x27>"+(p.return_policy||"Return & Exchange Available")+"</div></div>"}).join("")}catch(e){}}nukeDemo();loadLive();setInterval(loadLive,5000)})();</script>
+
+
+<script id="ZAMJO_STORE_LIVE_SYNC">
+(function(){
+  const DEMO_WORDS = ["First-Buyer Starter Loot","Men Everyday Cotton Polo","Smart Fitness Watch","Family Kitchen 4-in-1","BassPro Wireless Bluetooth","SAVER COMBO","Recently Viewed"];
+  function nukeAllDemos(){
+    document.querySelectorAll("section,div,article,li").forEach(el => {
+      if (el.id === "zamjo-live-grid" || el.closest("#zamjo-live-grid") || el.id === "zamjo-pdp-modal" || el.closest("#zamjo-pdp-modal")) return;
+      const t = (el.textContent || "");
+      for (const w of DEMO_WORDS) {
+        if (t.includes(w) && t.length < 900) {
+          el.remove();
+          break;
+        }
+      }
+    });
+  }
+
+  let liveList = [];
+  function ensureModal(){
+    let m = document.getElementById("zamjo-pdp-modal");
+    if (m) return m;
+    m = document.createElement("div");
+    m.id = "zamjo-pdp-modal";
+    m.style.cssText = "display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;align-items:center;justify-content:center;padding:12px";
+    m.innerHTML = `<div style="background:#fff;max-width:440px;width:100%;border-radius:14px;padding:16px;max-height:90vh;overflow:auto;position:relative">
+      <button id="zp-close" style="position:absolute;right:12px;top:10px;border:none;background:#f1f3f6;border-radius:50%;width:32px;height:32px;font-weight:900;cursor:pointer">✕</button>
+      <img id="zp-img" style="width:100%;height:210px;object-fit:cover;border-radius:10px;margin-bottom:10px;display:none"/>
+      <div id="zp-cat" style="font-size:12px;color:#2874f0;font-weight:800"></div>
+      <h2 id="zp-title" style="margin:4px 0;font-size:18px;color:#172337"></h2>
+      <div id="zp-price" style="font-size:22px;font-weight:900;color:#172337;margin:6px 0"></div>
+      <div id="zp-meta" style="font-size:12px;color:#555;line-height:1.6;background:#f8fafc;padding:10px;border-radius:8px;margin-bottom:10px"></div>
+      <div style="display:grid;gap:8px;margin-bottom:10px">
+        <input id="zp-name" placeholder="Your Full Name" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px"/>
+        <input id="zp-phone" placeholder="Mobile Number" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px"/>
+        <textarea id="zp-addr" rows="2" placeholder="Full Delivery Address & Pincode" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px"></textarea>
+        <input id="zp-qty" type="number" min="1" value="1" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px"/>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button id="zp-cart" style="padding:11px;border:none;border-radius:8px;background:#ff9f00;color:#fff;font-weight:900;cursor:pointer">+ Add to Cart</button>
+        <button id="zp-buy" style="padding:11px;border:none;border-radius:8px;background:#fb641b;color:#fff;font-weight:900;cursor:pointer">⚡ Buy Now</button>
+      </div>
+      <div id="zp-msg" style="margin-top:8px;font-size:12px;font-weight:800"></div>
+    </div>`;
+    document.body.appendChild(m);
+    m.querySelector("#zp-close").onclick = () => { m.style.display = "none"; };
+    m.onclick = (e) => { if (e.target === m) m.style.display = "none"; };
+    return m;
+  }
+
+  window.openZamjoProduct = function(idx){
+    const p = liveList[idx];
+    if (!p) return;
+    const m = ensureModal();
+    const img = p.image_url || (Array.isArray(p.images) && p.images[0]) || "";
+    const imgEl = m.querySelector("#zp-img");
+    if (img) { imgEl.src = img; imgEl.style.display = "block"; } else { imgEl.style.display = "none"; }
+    m.querySelector("#zp-cat").textContent = p.category || p.section || "Trending Deals";
+    m.querySelector("#zp-title").textContent = p.title;
+    m.querySelector("#zp-price").textContent = "₹" + p.price;
+    const minQ = Math.max(1, Number(p.min_qty || 1));
+    m.querySelector("#zp-qty").min = minQ;
+    m.querySelector("#zp-qty").value = minQ;
+    m.querySelector("#zp-meta").innerHTML =
+      "Min Order Qty: <b>" + minQ + "</b> • Stock: <b>" + (p.stock || 0) + "</b><br>" +
+      "Delivery Fee: <b>₹" + (p.delivery_fee || 0) + "</b> • Packaging: <b>₹" + (p.packaging_fee || 0) + "</b><br>" +
+      "Policy: <b style=\"color:#26a541\">" + (p.return_policy || "Return & Exchange Available") + "</b>";
+    m.querySelector("#zp-msg").textContent = "";
+    m.querySelector("#zp-cart").onclick = () => {
+      m.querySelector("#zp-msg").style.color = "#26a541";
+      m.querySelector("#zp-msg").textContent = "✓ Added to Cart (" + m.querySelector("#zp-qty").value + " qty)";
+    };
+    m.querySelector("#zp-buy").onclick = async () => {
+      const qty = Math.max(minQ, Number(m.querySelector("#zp-qty").value || minQ));
+      const total = (Number(p.price || 0) * qty) + Number(p.delivery_fee || 0) + Number(p.packaging_fee || 0);
+      const name = m.querySelector("#zp-name").value.trim() || "Customer";
+      const phone = m.querySelector("#zp-phone").value.trim() || "9999999999";
+      const addr = m.querySelector("#zp-addr").value.trim() || "New Delhi-6";
+      try {
+        const r = await fetch("/api/customer/orders", {
+          method: "POST",
+          headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({customer_name:name, phone:phone, address:addr, product_name:p.title, qty:qty, total_amount:total})
+        });
+        const j = await r.json();
+        m.querySelector("#zp-msg").style.color = r.ok ? "#26a541" : "#dc2626";
+        m.querySelector("#zp-msg").textContent = r.ok ? ("✓ Order Placed! ID: " + ((j.order && j.order.id) || "CONFIRMED") + " | Pay ₹" + total + " to UPI: 9873958438@mbk") : (j.error || "Order failed");
+      } catch (err) {
+        m.querySelector("#zp-msg").style.color = "#dc2626";
+        m.querySelector("#zp-msg").textContent = "Network error";
+      }
+    };
+    m.style.display = "flex";
+  };
+
+  async function loadLive(){
+    nukeAllDemos();
+    try {
+      const r = await fetch("/api/products");
+      const d = await r.json();
+      liveList = Array.isArray(d.products) ? d.products : [];
+      let host = document.getElementById("zamjo-live-grid");
+      if (!host) {
+        host = document.createElement("div");
+        host.id = "zamjo-live-grid";
+        host.style.cssText = "max-width:1040px;margin:12px auto;padding:0 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px";
+        const main = document.querySelector("main") || document.body;
+        main.prepend(host);
+      }
+      if (!liveList.length) {
+        host.innerHTML = "<div style=\"grid-column:1/-1;background:#fff;border:1px solid #dfe3eb;border-radius:10px;padding:18px;text-align:center;color:#555;font-weight:700\">Store Ready — Admin Panel se product add karte hi yahan live dikhega!</div>";
+        return;
+      }
+      host.innerHTML = liveList.map((p, idx) => {
+        const img = p.image_url || (Array.isArray(p.images) && p.images[0]) || "";
+        return `<div onclick="openZamjoProduct(${idx})" style="cursor:pointer;background:#fff;border:1px solid #dfe3eb;border-radius:10px;padding:10px;box-shadow:0 2px 6px rgba(0,0,0,.04)">
+          ${img ? `<img src="${img}" style="width:100%;height:140px;object-fit:cover;border-radius:8px;margin-bottom:6px"/>` : ""}
+          <div style="font-size:11px;color:#2874f0;font-weight:700">${p.category || "Trending Deals"}</div>
+          <div style="font-weight:800;font-size:14px;margin:4px 0;color:#172337">${p.title}</div>
+          <div style="font-weight:900;font-size:16px;color:#172337">₹${p.price}</div>
+          <div style="font-size:11px;color:#666">Min Qty: ${p.min_qty || 1} • Stock: ${p.stock || 0}</div>
+          <div style="font-size:11px;color:#26a541;margin-top:3px">${p.return_policy || "Return & Exchange Available"}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">
+            <button type="button" onclick="event.stopPropagation();openZamjoProduct(${idx})" style="padding:7px;border:none;border-radius:6px;background:#ff9f00;color:#fff;font-weight:800;font-size:12px">+ Cart</button>
+            <button type="button" onclick="event.stopPropagation();openZamjoProduct(${idx})" style="padding:7px;border:none;border-radius:6px;background:#fb641b;color:#fff;font-weight:800;font-size:12px">⚡ Buy Now</button>
+          </div>
+        </div>`;
+      }).join("");
+    } catch (e) {}
+  }
+  nukeAllDemos();
+  loadLive();
+  setInterval(loadLive, 5000);
+})();
+</script>
+
 </body>
 </html>
