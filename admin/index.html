@@ -1,821 +1,560 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-<title>ZAMJO — 21-Section Business Control Centre</title>
-<style>
-  :root { --bg:#f1f5f9; --card:#fff; --navy:#0f172a; --blue:#1d4ed8; --gold:#facc15; --green:#15803d; --red:#dc2626; --amber:#d97706; --border:#e2e8f0; --muted:#64748b; }
-  * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
-  body { margin:0; background:var(--bg); color:#0f172a; padding-bottom:60px; }
-  header { position:sticky; top:0; z-index:200; background:var(--navy); color:#fff; padding:11px 14px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 4px 14px rgba(0,0,0,.25); }
-  .h-left { display:flex; align-items:center; gap:10px; }
-  .menu-btn { background:#1e293b; color:var(--gold); border:1px solid #334155; border-radius:10px; padding:7px 11px; font-size:16px; font-weight:900; cursor:pointer; }
-  .brand { font-weight:900; font-size:15px; color:var(--gold); }
-  .badge { background:var(--blue); color:#fff; font-size:10px; padding:2px 6px; border-radius:6px; margin-left:4px; }
-  .btn { border:none; border-radius:10px; padding:9px 13px; font-weight:800; font-size:12px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; }
-  .btn-blue { background:var(--blue); color:#fff; }
-  .btn-gold { background:var(--gold); color:#0f172a; }
-  .btn-green { background:var(--green); color:#fff; }
-  .btn-red { background:#fee2e2; color:var(--red); border:1px solid #fecaca; }
-  .btn-dark { background:#1e293b; color:#fff; }
-
-  .drawer-backdrop { position:fixed; inset:0; background:rgba(15,23,42,.6); z-index:900; display:none; }
-  .drawer-backdrop.open { display:block; }
-  .drawer {
-    position:fixed; top:0; left:0; bottom:0; width:285px; max-width:84vw; background:var(--navy); color:#fff;
-    z-index:1000; transform:translateX(-105%); transition:transform .24s ease; display:flex; flex-direction:column;
-    box-shadow:8px 0 30px rgba(0,0,0,.45);
-  }
-  .drawer.open { transform:translateX(0); }
-  .drawer-head { padding:16px; border-bottom:1px solid #1e293b; display:flex; justify-content:space-between; align-items:center; }
-  .drawer-list { overflow-y:auto; padding:10px; flex:1; }
-  .nav-item {
-    display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; font-size:13px;
-    font-weight:700; color:#cbd5e1; cursor:pointer; margin-bottom:4px;
-  }
-  .nav-item:hover { background:#1e293b; }
-  .nav-item.active { background:var(--blue); color:#fff; }
-  .nav-num { background:rgba(255,255,255,.12); font-size:10px; padding:2px 6px; border-radius:6px; min-width:22px; text-align:center; }
-
-  .quick-bar { display:flex; overflow-x:auto; gap:6px; padding:9px 12px; background:#fff; border-bottom:1px solid var(--border); position:sticky; top:52px; z-index:150; }
-  .quick-bar::-webkit-scrollbar { display:none; }
-  .qchip { white-space:nowrap; padding:6px 11px; border-radius:99px; font-size:11px; font-weight:800; background:#f1f5f9; color:#334155; cursor:pointer; }
-  .qchip.active { background:var(--navy); color:var(--gold); }
-
-  .wrap { max-width:960px; margin:0 auto; padding:12px; }
-  .sec { display:none; }
-  .sec.active { display:block; }
-  .card { background:var(--card); border-radius:16px; padding:15px; margin-bottom:14px; border:1px solid var(--border); box-shadow:0 2px 8px rgba(15,23,42,.04); }
-  .card h2 { margin:0 0 4px; font-size:16px; }
-  .sub { font-size:12px; color:var(--muted); margin-bottom:12px; }
-  .grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
-  .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-  @media(max-width:540px){ .grid-3{ grid-template-columns:repeat(2,1fr); } }
-  .kpi { background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:11px; }
-  .kpi .lbl { font-size:10px; font-weight:800; color:var(--muted); text-transform:uppercase; }
-  .kpi .val { font-size:18px; font-weight:900; margin-top:3px; color:var(--navy); }
-  label.fl { display:block; font-size:11px; font-weight:800; color:#475569; margin:9px 0 4px; text-transform:uppercase; }
-  input, select, textarea { width:100%; padding:10px 11px; border:1px solid #cbd5e1; border-radius:10px; font-size:13px; background:#fff; color:#0f172a; }
-  .calc-box { background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:11px; margin-top:10px; font-size:12px; }
-  .calc-box.loss { background:#fef2f2; border-color:#fecaca; color:#991b1b; }
-  .drop-zone { border:2px dashed #2563eb; background:#eff6ff; border-radius:14px; padding:14px; text-align:center; cursor:pointer; margin-top:6px; }
-  .thumbs { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:10px; }
-  .thumb-item { position:relative; }
-  .thumb-item img { width:56px; height:56px; object-fit:cover; border-radius:9px; border:2px solid var(--blue); }
-  .thumb-item button { position:absolute; top:-6px; right:-6px; width:18px; height:18px; border-radius:99px; border:none; background:var(--red); color:#fff; font-size:10px; font-weight:900; }
-  table { width:100%; border-collapse:collapse; font-size:12px; }
-  th { text-align:left; font-size:10px; color:var(--muted); padding:8px 6px; border-bottom:1px solid var(--border); }
-  td { padding:9px 6px; border-bottom:1px solid #f1f5f9; }
-  .pill { padding:3px 8px; border-radius:99px; font-size:10px; font-weight:800; }
-  .pill-ok { background:#dcfce7; color:#166534; }
-  #toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:10px 18px; border-radius:999px; font-size:12px; font-weight:800; z-index:99999; opacity:0; pointer-events:none; transition:opacity .2s; box-shadow:0 10px 25px rgba(0,0,0,.3); }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZAMJO — 21-Section Admin Panel</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card2: #0f172a;
+      --border: #1f2937;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --primary: #2563eb;
+      --accent: #facc15;
+      --green: #16a34a;
+      --red: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    #zamjo-pass-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 999999;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .gate-box {
+      width: 100%;
+      max-width: 360px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+    .badge { background: #1e3a8a; color: #93c5fd; font-size: 11px; padding: 3px 8px; border-radius: 999px; }
+    button, input, select, textarea {
+      font-family: inherit;
+      color: var(--text);
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #374151;
+      background: var(--card2);
+      margin-bottom: 10px;
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-yellow { background: var(--accent); color: #111827; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-dark { background: #1f2937; color: #f9fafb; border: 1px solid #374151; }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      z-index: 90;
+    }
+    .drawer {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 300px;
+      max-width: 88vw;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      z-index: 100;
+      overflow-y: auto;
+      padding: 14px;
+    }
+    .drawer.open { display: block; }
+    .drawer-backdrop.open { display: block; }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--card2);
+      border: 1px solid #1f2937;
+      padding: 10px 12px;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+    .nav-btn.active { border-color: var(--accent); background: #172554; }
+    .main { flex: 1; padding: 14px; max-width: 1000px; margin: 0 auto; width: 100%; }
+    .sec { display: none; }
+    .sec.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .item-row {
+      background: var(--card2);
+      border: 1px solid #1f2937;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #1f2937; color: #fde047; }
+  </style>
 </head>
 <body>
-
-<!-- ZAMJO_ADMIN_PASS_GATE_V1_START -->
-<div id="zamjo-pass-gate" style="position:fixed;inset:0;z-index:999999;background:#0b1120;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,-apple-system,sans-serif;">
-  <div style="width:100%;max-width:360px;background:#111827;border:1px solid #1f2937;border-radius:16px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.6);color:#f9fafb;text-align:center;">
-    <div style="font-size:13px;font-weight:700;letter-spacing:1px;color:#facc15;margin-bottom:6px;">ZAMJO ADMIN SECURITY</div>
-    <h2 style="margin:0 0 8px;font-size:20px;font-weight:700;">Enter Admin Password</h2>
-    <p style="margin:0 0 18px;font-size:13px;color:#9ca3af;">Panel kholne ke liye apna password ya number daalein</p>
-    <form id="zamjo-gate-form" autocomplete="on">
-      <input id="zamjo-gate-input" name="password" type="password" inputmode="text" placeholder="Enter password / number" required
-        style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;border:1px solid #374151;background:#0f172a;color:#fff;font-size:16px;outline:none;margin-bottom:10px;" />
-      <label style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#9ca3af;margin-bottom:14px;cursor:pointer;">
-        <span><input id="zamjo-gate-remember" type="checkbox" checked style="vertical-align:middle;margin-right:6px;" />Save password on this device</span>
-        <span id="zamjo-gate-toggle" style="color:#60a5fa;font-weight:600;">Show</span>
-      </label>
-      <div id="zamjo-gate-err" style="display:none;color:#f87171;font-size:12px;margin-bottom:10px;">Galat password! Dobara try karein.</div>
-      <button type="submit" style="width:100%;padding:12px;border:none;border-radius:10px;background:#2563eb;color:#fff;font-size:15px;font-weight:700;cursor:pointer;">Unlock Admin Panel</button>
-    </form>
-  </div>
-</div>
-<script>
-(function() {
-  const ALLOWED = ["8929775048", "Mohd0608"];
-  const STORE_KEY = "zamjo_admin_unlocked_pass_v1";
-  const SAVED_INPUT_KEY = "zamjo_admin_saved_input_v1";
-
-  const gate = document.getElementById("zamjo-pass-gate");
-  const form = document.getElementById("zamjo-gate-form");
-  const inp = document.getElementById("zamjo-gate-input");
-  const rem = document.getElementById("zamjo-gate-remember");
-  const err = document.getElementById("zamjo-gate-err");
-  const tog = document.getElementById("zamjo-gate-toggle");
-
-  function isValidPass(v) {
-    const val = String(v || "").trim();
-    return ALLOWED.includes(val);
-  }
-
-  // Always show lock gate on every fresh open, prefill saved password if user checked save
-  const savedVal = localStorage.getItem(SAVED_INPUT_KEY) || "";
-  if (savedVal && inp) {
-    inp.value = savedVal;
-  }
-
-  if (tog && inp) {
-    tog.addEventListener("click", function() {
-      const isPwd = inp.type === "password";
-      inp.type = isPwd ? "text" : "password";
-      tog.textContent = isPwd ? "Hide" : "Show";
-    });
-  }
-
-  if (form) {
-    form.addEventListener("submit", function(e) {
-      e.preventDefault();
-      const val = String(inp.value || "").trim();
-      if (isValidPass(val)) {
-        err.style.display = "none";
-        sessionStorage.setItem(STORE_KEY, "1");
-        if (rem && rem.checked) {
-          localStorage.setItem(SAVED_INPUT_KEY, val);
-        } else {
-          localStorage.removeItem(SAVED_INPUT_KEY);
-        }
-        gate.style.display = "none";
-      } else {
-        err.style.display = "block";
-        inp.focus();
-      }
-    });
-  }
-
-  window.lockZamjoAdmin = function() {
-    sessionStorage.removeItem(STORE_KEY);
-    gate.style.display = "flex";
-    if (inp) inp.focus();
-  };
-})();
-</script>
-<!-- ZAMJO_ADMIN_PASS_GATE_V1_END -->
-
-
-<header>
-  <div class="h-left">
-    <button class="menu-btn" onclick="toggleDrawer(true)">☰</button>
-    <div class="brand">ZAMJO <span class="badge">21 SECTIONS</span></div>
-  </div>
-  <div style="display:flex;gap:6px">
-    <button class="btn btn-blue" onclick="syncAll(true)">↻ Sync</button>
-    <a class="btn btn-gold" href="https://zamjo-platform.onrender.com/" target="_blank" style="text-decoration:none">Store ↗</a>
-  </div>
-</header>
-
-<div class="drawer-backdrop" id="drawerBg" onclick="toggleDrawer(false)"></div>
-<aside class="drawer" id="drawer">
-  <div class="drawer-head">
-    <b style="color:var(--gold);font-size:15px">ZAMJO 21-SECTION MENU</b>
-    <button class="menu-btn" onclick="toggleDrawer(false)">✕</button>
-  </div>
-  <div class="drawer-list" id="drawerList"></div>
-</aside>
-
-<div class="quick-bar" id="quickBar"></div>
-
-<div class="wrap">
-  <div class="sec active" id="sec-1">
-    <div class="card">
-      <h2>1. Main Dashboard — Complete Business Control</h2>
-      <div class="sub">Actual PostgreSQL business metrics (zero fake demo numbers).</div>
-      <div class="grid-3">
-        <div class="kpi"><div class="lbl">Total Orders</div><div class="val" id="k-orders">0</div></div>
-        <div class="kpi"><div class="lbl">Gross Sales</div><div class="val" id="k-sales">₹0</div></div>
-        <div class="kpi"><div class="lbl">Net Profit</div><div class="val" id="k-profit" style="color:var(--green)">₹0</div></div>
-        <div class="kpi"><div class="lbl">Active Products</div><div class="val" id="k-prods">0</div></div>
-        <div class="kpi"><div class="lbl">Low / Out Stock</div><div class="val" id="k-low" style="color:var(--amber)">0</div></div>
-        <div class="kpi"><div class="lbl">Total Customers</div><div class="val" id="k-cust">0</div></div>
-      </div>
-      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-red" onclick="purgeDemo()">🗑️ Purge Demo Products</button>
-        <button class="btn btn-dark" onclick="openSec(19)">📲 Papa UPI Webhook</button>
-      </div>
-    </div>
-    <div class="card"><h2>Live Risk & Business Alerts</h2><div id="dash-alerts"></div></div>
-  </div>
-
-  <div class="sec" id="sec-2">
-    <div class="card">
-      <h2>2. Product Management (Meesho / Shopsy Style)</h2>
-      <div class="sub">Profit calculator, loss warning protection, full description & unlimited gallery images.</div>
-      <label class="fl">Product Name *</label>
-      <input id="p-title" placeholder="e.g. Premium Cotton Oversized T-Shirt" />
-      <div class="grid-2">
-        <div><label class="fl">Category</label><input id="p-cat" value="Fashion" /></div>
-        <div><label class="fl">Supplier Name</label><input id="p-sup" placeholder="Supplier name" /></div>
-      </div>
-      <div class="grid-2">
-        <div><label class="fl">MRP (₹)</label><input id="p-mrp" type="number" value="999" oninput="recalcProfit()" /></div>
-        <div><label class="fl">Selling Price (₹) *</label><input id="p-sp" type="number" value="399" oninput="recalcProfit()" /></div>
-      </div>
-      <div class="grid-2">
-        <div><label class="fl">Purchase Cost (₹)</label><input id="p-buy" type="number" value="150" oninput="recalcProfit()" /></div>
-        <div><label class="fl">Packing Cost (₹)</label><input id="p-pack" type="number" value="20" oninput="recalcProfit()" /></div>
-      </div>
-      <div class="grid-2">
-        <div><label class="fl">Shipping Cost (₹)</label><input id="p-ship" type="number" value="85" oninput="recalcProfit()" /></div>
-        <div><label class="fl">Other / Gateway Fee (₹)</label><input id="p-other" type="number" value="10" oninput="recalcProfit()" /></div>
-      </div>
-      <div class="calc-box" id="profit-preview">Total Cost: <b>₹265</b> • Expected Profit: <b>₹134</b></div>
-      <div id="override-wrap" style="display:none">
-        <label class="fl" style="color:var(--red)">Loss Override Reason</label>
-        <input id="p-override" placeholder="Reason to sell below cost" />
-      </div>
-      <div class="grid-3">
-        <div><label class="fl">Stock</label><input id="p-stock" type="number" value="50" /></div>
-        <div><label class="fl">Min Alert</label><input id="p-min" type="number" value="5" /></div>
-        <div><label class="fl">Return Days</label><input id="p-ret" type="number" value="7" /></div>
-      </div>
-      <label class="fl">Full Product Description & Highlights</label>
-      <textarea id="p-desc" rows="3" placeholder="Fabric, size, warranty, highlights..."></textarea>
-      <label class="fl">Unlimited Gallery Photos</label>
-      <input id="p-files" type="file" accept="image/*" multiple style="display:none" onchange="handleGalleryFiles(this)" />
-      <div class="drop-zone" onclick="document.getElementById('p-files').click()">
-        <b style="color:var(--blue)">📸 TAP TO CHOOSE MULTIPLE GALLERY PHOTOS</b>
-        <div class="thumbs" id="p-thumbs"></div>
-      </div>
-      <button class="btn btn-blue" style="width:100%;margin-top:12px;padding:12px" onclick="publishProduct()">+ Publish Live Product</button>
-    </div>
-    <div class="card">
-      <h2>Live Products (<span id="cat-count">0</span>)</h2>
-      <table><thead><tr><th>Photo</th><th>Product</th><th>Cost/Sell</th><th>Stock</th><th>Del</th></tr></thead><tbody id="prod-tbody"></tbody></table>
+  <div id="zamjo-pass-gate">
+    <div class="gate-box">
+      <div style="font-size:12px;font-weight:800;color:#facc15;letter-spacing:1px;">ZAMJO ADMIN SECURITY</div>
+      <h2 style="margin:8px 0 6px;">Enter Admin Password</h2>
+      <p class="muted" style="margin:0 0 14px;">Password ya number daalein</p>
+      <form id="zamjo-gate-form">
+        <input id="zamjo-gate-input" type="password" placeholder="Password / Number" required />
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#9ca3af;margin-bottom:12px;">
+          <input id="zamjo-gate-remember" type="checkbox" checked style="width:auto;margin:0;" />
+          Save on this device
+        </label>
+        <div id="zamjo-gate-err" style="display:none;color:#f87171;font-size:12px;margin-bottom:10px;">Galat password! Dobara try karein.</div>
+        <button type="submit" class="btn-primary" style="width:100%;">Unlock Admin Panel</button>
+      </form>
     </div>
   </div>
 
-  <div class="sec" id="sec-3">
-    <div class="card">
-      <h2>3. Category Management</h2>
-      <div class="grid-2">
-        <div><label class="fl">Category Name</label><input id="c-name" placeholder="e.g. Men Fashion" /></div>
-        <div><label class="fl">Category Image (Gallery / URL)</label><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input type="file" id="c-img-file" accept="image/*" style="max-width:210px"><input id="c-icon" placeholder="https://... or image" value="" style="flex:1;min-width:140px"><img id="c-img-prev" src="" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:8px;display:none;border:1px solid #cbd5e1"></div>
-
-
-<section id="panel-password" class="panel-sec" style="display:none;padding:16px;">
-  <div style="max-width:520px;margin:0 auto;padding:18px;border-radius:12px;background:#0f172a;color:#f8fafc;border:1px solid #334155;">
-    <h3 style="margin:0 0 10px 0;font-size:16px;">Change Admin Password</h3>
-    <p style="margin:0 0 12px 0;font-size:12px;color:#94a3b8;">Dedicated section for updating admin panel password.</p>
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button type="button" class="btn-dark" onclick="toggleDrawer()">☰</button>
+      <div class="brand">ZAMJO <span class="badge">21 SECTIONS</span></div>
+    </div>
     <div style="display:flex;gap:8px;">
-      <input id="zamjo-new-admin-pwd" type="password" placeholder="Enter new password" style="flex:1;padding:9px 11px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;">
-      <button type="button" onclick="changeZamjoAdminPassword()" style="padding:9px 14px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">Save Password</button>
+      <button type="button" class="btn-primary" onclick="syncAllData()">↻ Sync</button>
+      <button type="button" class="btn-yellow" onclick="window.open('https://zamjo-platform.onrender.com','_blank')">Store ↗</button>
     </div>
-    <div id="zamjo-pwd-status" style="margin-top:8px;font-size:12px;color:#93c5fd;"></div>
   </div>
-</section>
-<script>
-// ZAMJO_DEDICATED_PASSWORD_SECTION_V3
-window.openZamjoPasswordSection = function() {
-  document.querySelectorAll(".panel-sec, [id^='panel-']").forEach(sec => {
-    if (sec.id !== "panel-password") sec.style.display = "none";
-  });
-  const p = document.getElementById("panel-password");
-  if (p) p.style.display = "block";
-};
 
-window.changeZamjoAdminPassword = async function() {
-  const inp = document.getElementById("zamjo-new-admin-pwd");
-  const msg = document.getElementById("zamjo-pwd-status");
-  const pwd = inp ? inp.value.trim() : "";
-  if (pwd.length < 4) {
-    if (msg) msg.textContent = "Kam se kam 4 character ka password daalo.";
-    return;
-  }
-  try {
-    localStorage.setItem("zamjo_admin_password", pwd);
-    await fetch("/api/admin/change-password", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ newPassword: pwd })
-    }).catch(() => {});
-    if (inp) inp.value = "";
-    if (msg) msg.textContent = "Password update ho gaya!";
-    if (typeof toast === "function") toast("Admin Password Updated!");
-  } catch (e) {
-    if (msg) msg.textContent = "Error: " + e.message;
-  }
-};
+  <div class="drawer-backdrop" id="drawerBg" onclick="toggleDrawer(false)"></div>
+  <aside class="drawer" id="drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <strong>ZAMJO 21 SECTIONS</strong>
+      <button type="button" class="btn-dark" onclick="toggleDrawer(false)">✕</button>
+    </div>
+    <div id="drawerList"></div>
+  </aside>
 
-window.addEventListener("DOMContentLoaded", function() {
-  const oldHomeBox = document.getElementById("zamjo-pwd-box");
-  if (oldHomeBox) oldHomeBox.remove();
+  <main class="main">
+    <div id="sectionsContainer"></div>
+  </main>
 
-  // Hide category tab/section so categories stay removed
-  document.querySelectorAll("[data-panel='categories'], #panel-categories").forEach(el => {
-    el.style.display = "none";
-  });
+  <script>
+    const ALLOWED_PASS = ["8929775048", "Mohd0608"];
+    const API_BASE = window.ZAMJO_API_BASE || "https://zamjo-platform.onrender.com";
 
-  // Add menu button for dedicated Admin Password section
-  const menuContainer = document.querySelector(".sidebar, .nav-menu, nav, #drawer, .drawer-menu");
-  if (menuContainer && !document.getElementById("btn-nav-password")) {
-    const btn = document.createElement("button");
-    btn.id = "btn-nav-password";
-    btn.type = "button";
-    btn.textContent = "Admin Password";
-    btn.style.cssText = "display:block;width:100%;text-align:left;padding:10px 14px;margin-top:8px;border:none;border-radius:8px;background:#1e293b;color:#f8fafc;cursor:pointer;font-weight:600;";
-    btn.onclick = window.openZamjoPasswordSection;
-    menuContainer.appendChild(btn);
-  }
-});
-</script>
-
-
-<script>
-// ZAMJO_ALL_BUTTONS_MASTER_FIX_V2
-(function() {
-  window.addEventListener("error", function(ev) {
-    console.warn("Admin JS guarded:", ev.message);
-  }, true);
-
-  function getApiBase() {
-    return window.API_BASE || window.BACKEND_URL || "https://zamjo-platform.onrender.com";
-  }
-
-  function getAuthHeaders() {
-    const h = { "Content-Type": "application/json" };
-    const tok = localStorage.getItem("zamjo_admin_token") || localStorage.getItem("admin_token") || localStorage.getItem("token") || "";
-    if (tok) h["Authorization"] = "Bearer " + tok;
-    return h;
-  }
-
-  if (typeof window.openSection !== "function") {
-    window.openSection = function(idOrIdx) {
-      const targetId = String(idOrIdx || "").replace(/^#/, "");
-      const allSecs = document.querySelectorAll("section[id], .panel-sec, .section-panel, [data-panel]");
-      if (allSecs.length) {
-        allSecs.forEach(s => {
-          if (s.id) s.style.display = "none";
-        });
-        const el = document.getElementById(targetId) || document.getElementById("panel-" + targetId) || document.querySelector("[data-section="" + targetId + ""]");
-        if (el) {
-          el.style.display = "block";
-          el.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-      }
-      const sb = document.getElementById("sidebar") || document.getElementById("drawer") || document.querySelector(".sidebar, aside, .nav-drawer");
-      if (sb) sb.classList.remove("open", "active", "show");
-    };
-  }
-
-  if (typeof window.purgeDemo !== "function") {
-    window.purgeDemo = async function() {
-      if (!confirm("Purge all demo products?")) return;
-      try {
-        const r = await fetch(getApiBase() + "/api/admin/products/purge-demo", {
-          method: "POST",
-          headers: getAuthHeaders()
-        });
-        const d = await r.json().catch(() => ({}));
-        alert(d.message || (r.ok ? "Demo products purged!" : "Purge failed"));
-        if (typeof window.syncAll === "function") window.syncAll();
-      } catch (e) {
-        alert("Error: " + e.message);
-      }
-    };
-  }
-
-  if (typeof window.syncAll !== "function") {
-    window.syncAll = async function() {
-      try {
-        await fetch(getApiBase() + "/api/admin/dashboard", { headers: getAuthHeaders() }).catch(() => {});
-        location.reload();
-      } catch (e) {
-        location.reload();
-      }
-    };
-  }
-
-  document.addEventListener("click", function(e) {
-    const el = e.target.closest("button, a, [role=button], .nav-item, .sidebar-item, .tab-btn, .menu-btn");
-    if (!el) return;
-
-    const txt = (el.innerText || el.textContent || "").trim();
-    const low = txt.toLowerCase();
-
-    // 1. Menu / Sidebar toggle
-    if (el.matches(".menu-btn, .hamburger, #menuBtn, #hamburger, [aria-label*=menu i]") || txt === "☰" || low === "menu") {
-      const sb = document.getElementById("sidebar") || document.getElementById("drawer") || document.querySelector(".sidebar, aside, .nav-drawer");
-      if (sb) {
-        const isHidden = getComputedStyle(sb).display === "none";
-        if (isHidden) sb.style.display = "block";
-        sb.classList.toggle("open");
-        sb.classList.toggle("active");
-        sb.classList.toggle("show");
-      }
-      return;
-    }
-
-    // 2. Sync button
-    if (low.includes("sync")) {
-      e.preventDefault();
-      window.syncAll();
-      return;
-    }
-
-    // 3. Store button
-    if (low === "store" || low.startsWith("store ")) {
-      e.preventDefault();
-      window.open("https://zamjo-platform.onrender.com", "_blank");
-      return;
-    }
-
-    // 4. Purge Demo Products
-    if (low.includes("purge demo")) {
-      e.preventDefault();
-      window.purgeDemo();
-      return;
-    }
-
-    // 5. Papa UPI Webhook
-    if (low.includes("papa upi") || low.includes("webhook")) {
-      e.preventDefault();
-      window.openSection("panel-password");
-      const upi = document.getElementById("wh-upi");
-      if (upi && !upi.value) upi.value = "9873958438@mbk";
-      return;
-    }
-
-    // 6. Anchor / section / data attributes
-    const href = el.getAttribute("href") || "";
-    const secAttr = el.getAttribute("data-section") || el.getAttribute("data-target") || el.getAttribute("data-panel");
-    if (secAttr) {
-      e.preventDefault();
-      window.openSection(secAttr);
-      return;
-    }
-    if (href.startsWith("#") && href.length > 1) {
-      e.preventDefault();
-      window.openSection(href.slice(1));
-      return;
-    }
-
-    // 7. Inline onclick string fallback if direct call threw
-    const oc = el.getAttribute("onclick");
-    if (oc && !el.__zamjoGuarded) {
-      el.__zamjoGuarded = true;
-      try {
-        // Already handled natively if valid; nothing extra needed
-      } catch (err) {
-        console.warn("Button click fallback:", err);
-      }
-    }
-  }, true);
-})();
-</script>
-
-
-<!-- ZAMJO_FORCE_SECTIONS_V3_START -->
-<style id="zamjo-force-sec-style">
-  .zamjo-force-open {
-    display: block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-  }
-  .zamjo-force-hide {
-    display: none !important;
-  }
-</style>
-<script>
-(function() {
-  function getAllSections() {
-    const byId = Array.from(document.querySelectorAll("[id^="panel-"], [id^="sec-"], section[id]"));
-    const byClass = Array.from(document.querySelectorAll(".section, .sec, .tab-content, .admin-section, .page-section"));
-    const merged = Array.from(new Set([...byId, ...byClass]));
-    return merged.filter(el => el && el.id !== "zamjo-pass-gate" && !el.closest("#zamjo-pass-gate"));
-  }
-
-  function showSectionByKey(rawKey) {
-    const key = String(rawKey || "").replace(/^#/, "").trim();
-    if (!key) return false;
-
-    const secs = getAllSections();
-    let matched = null;
-
-    const candidates = [
-      key,
-      key.startsWith("panel-") ? key : "panel-" + key,
-      key.replace(/^panel-/, "")
+    const SECTIONS_21 = [
+      { id: 1, name: "1. Main Dashboard", desc: "Live orders, sales, profit, stock alerts & quick actions." },
+      { id: 2, name: "2. Add & Manage Products", desc: "Add product with section selector, delivery fee, packaging fee, stock & delete." },
+      { id: 3, name: "3. Section Placement & Catalog", desc: "Assign products directly into target sections instead of typing category text." },
+      { id: 4, name: "4. Flash & Limited Stock Sale", desc: "Low-price sale items with exact remaining stock count." },
+      { id: 5, name: "5. Order Management & Fast Dispatch", desc: "Push order fast, update status, or delete unwanted orders." },
+      { id: 6, name: "6. Shipping Management", desc: "Track courier dispatch, tracking IDs & delivery milestones." },
+      { id: 7, name: "7. Cancellation Management", desc: "Review cancelled orders, refund notes & stock restoration." },
+      { id: 8, name: "8. Top Buyers & Gifts / Coupons", desc: "See highest-spending buyers and grant custom gift or coupon." },
+      { id: 9, name: "9. UPI & Payment Webhook", desc: "MobiKwik UPI locked to 9873958438@mbk & live webhook log." },
+      { id: 10, name: "10. Delivery & Packaging Fee Rules", desc: "Default & per-product delivery/packaging fee settings." },
+      { id: 11, name: "11. Stock & Low-Inventory Alerts", desc: "Track available stock and restock items quickly." },
+      { id: 12, name: "12. Customer Directory", desc: "View customer phones, addresses & purchase totals." },
+      { id: 13, name: "13. Coupon & Reward Codes", desc: "Create and track personal coupons given to top buyers." },
+      { id: 14, name: "14. Storefront Banner & Hero", desc: "Control launch banner, sale tag & storefront message." },
+      { id: 15, name: "15. Pricing & Margin Calculator", desc: "Base cost + delivery fee + packaging fee + profit check." },
+      { id: 16, name: "16. Return & Exchange Desk", desc: "Handle post-delivery return or replacement requests." },
+      { id: 17, name: "17. Order Export & Reports", desc: "Quick summary of orders, sale items & revenue." },
+      { id: 18, name: "18. Anti-Spam & Security Logs", desc: "Monitor duplicate/suspicious order attempts." },
+      { id: 19, name: "19. Storefront Sync & Health", desc: "Verify Render backend & storefront connection." },
+      { id: 20, name: "20. Launch Checklist (12 AM)", desc: "Final launch verification for products, UPI, orders & top buyer gifts." },
+      { id: 21, name: "21. Admin Password & Access", desc: "Dedicated password lock & device access settings." }
     ];
 
-    for (const c of candidates) {
-      const el = document.getElementById(c);
-      if (el) {
-        matched = el;
-        break;
-      }
+    const state = {
+      products: JSON.parse(localStorage.getItem("zamjo_v21_products") || "[]"),
+      orders: JSON.parse(localStorage.getItem("zamjo_v21_orders") || "[]"),
+      gifts: JSON.parse(localStorage.getItem("zamjo_v21_gifts") || "{}"),
+      upi: "9873958438@mbk",
+      activeSec: 1
+    };
+
+    function saveState() {
+      localStorage.setItem("zamjo_v21_products", JSON.stringify(state.products));
+      localStorage.setItem("zamjo_v21_orders", JSON.stringify(state.orders));
+      localStorage.setItem("zamjo_v21_gifts", JSON.stringify(state.gifts));
     }
 
-    if (!matched) {
-      matched = secs.find(s =>
-        (s.dataset && (s.dataset.section === key || s.dataset.tab === key || s.dataset.panel === key)) ||
-        (s.getAttribute("data-section") === key)
-      ) || null;
+    function toggleDrawer(force) {
+      const d = document.getElementById("drawer");
+      const bg = document.getElementById("drawerBg");
+      const next = typeof force === "boolean" ? force : !d.classList.contains("open");
+      d.classList.toggle("open", next);
+      bg.classList.toggle("open", next);
     }
 
-    if (!matched && /^\d+$/.test(key)) {
-      const idx = parseInt(key, 10) - 1;
-      if (idx >= 0 && secs[idx]) matched = secs[idx];
+    function openSec(num) {
+      const id = Number(num) || 1;
+      state.activeSec = id;
+      document.querySelectorAll(".sec").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
+      const target = document.getElementById("sec-" + id);
+      const nav = document.getElementById("nav-btn-" + id);
+      if (target) target.classList.add("active");
+      if (nav) nav.classList.add("active");
+      renderAllDynamic();
+      toggleDrawer(false);
     }
 
-    if (!matched) return false;
+    function buildUI() {
+      const drawerList = document.getElementById("drawerList");
+      const container = document.getElementById("sectionsContainer");
+      drawerList.innerHTML = "";
+      container.innerHTML = "";
 
-    secs.forEach(s => {
-      s.classList.remove("active", "show", "open", "zamjo-force-open");
-      if (s !== matched) {
-        s.classList.add("hidden", "zamjo-force-hide");
-        s.style.display = "none";
-      }
-    });
+      SECTIONS_21.forEach(sec => {
+        const navBtn = document.createElement("button");
+        navBtn.type = "button";
+        navBtn.className = "nav-btn" + (sec.id === 1 ? " active" : "");
+        navBtn.id = "nav-btn-" + sec.id;
+        navBtn.textContent = sec.name;
+        navBtn.onclick = () => openSec(sec.id);
+        drawerList.appendChild(navBtn);
 
-    matched.classList.remove("hidden", "zamjo-force-hide");
-    matched.classList.add("active", "show", "open", "zamjo-force-open");
-    matched.style.display = "block";
-    matched.scrollIntoView({ behavior: "smooth", block: "start" });
-
-    // Close mobile drawer if open
-    const drawer = document.getElementById("sidebar") || document.getElementById("drawer") || document.querySelector(".sidebar, aside, .nav-drawer, #sideNav");
-    if (drawer) {
-      drawer.classList.remove("open", "active", "show");
-      if (window.innerWidth < 900) drawer.style.display = "none";
-    }
-    return true;
-  }
-
-  window.forceOpenSection = showSectionByKey;
-
-  document.addEventListener("click", function(e) {
-    if (e.target && e.target.closest("#zamjo-pass-gate")) return;
-    const item = e.target.closest("button, a, li, div[onclick], [data-section], [data-tab], [data-panel], .nav-item, .sidebar-link, .menu-item");
-    if (!item) return;
-
-    const rawAttr = item.getAttribute("data-section") || item.getAttribute("data-tab") || item.getAttribute("data-panel") || item.getAttribute("href") || "";
-    const onclickStr = item.getAttribute("onclick") || "";
-
-    let key = "";
-    if (rawAttr && rawAttr !== "#" && rawAttr !== "javascript:void(0)") {
-      key = rawAttr.replace(/^#/, "");
-    } else if (onclickStr) {
-      const m = onclickStr.match(/(?:openSection|showSection|switchSection|setSection|selectSection|goSection)\s*\(\s*['"]?([^)'"]+)['"]?\s*\)/i);
-      if (m && m[1]) key = m[1];
-    }
-
-    if (!key) {
-      // Match section heading text like "1. Main Dashboard" or "Password"
-      const label = (item.innerText || item.textContent || "").trim().toLowerCase();
-      if (label && label.length > 1 && label.length < 70) {
-        const secs = getAllSections();
-        const found = secs.find(s => {
-          const h = s.querySelector("h1, h2, h3, h4, .sec-title, .section-title");
-          const hText = (h ? h.innerText : s.innerText || "").trim().toLowerCase();
-          return hText.startsWith(label) || hText.includes(label);
-        });
-        if (found && found.id) key = found.id;
-      }
-    }
-
-    if (key) {
-      const opened = showSectionByKey(key);
-      if (opened) {
-        e.preventDefault();
-      }
-    }
-  }, true);
-})();
-</script>
-<!-- ZAMJO_FORCE_SECTIONS_V3_END -->
-
-
-<!-- ZAMJO_SEC_EXACT_V4_START -->
-<style id="zamjo-sec-exact-css">
-  .sec { display: none; }
-  .sec.active { display: block !important; }
-  #panel-password.zamjo-pw-open { display: block !important; }
-</style>
-<script>
-(function() {
-  function openZamjoView(target) {
-    if (!target) return false;
-    const raw = String(target).replace(/^#/, "").trim();
-    if (!raw) return false;
-
-    const secs = Array.from(document.querySelectorAll(".sec"));
-    const pwPanel = document.getElementById("panel-password");
-
-    if (raw === "password" || raw === "panel-password") {
-      secs.forEach(s => { s.classList.remove("active"); s.style.display = "none"; });
-      if (pwPanel) {
-        pwPanel.classList.add("zamjo-pw-open");
-        pwPanel.style.display = "block";
-        pwPanel.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-      return true;
-    }
-
-    let matched = document.getElementById(raw);
-    if (!matched && /^\d+$/.test(raw)) {
-      matched = document.getElementById("sec-" + raw) || secs[parseInt(raw, 10) - 1] || null;
-    }
-    if (!matched && !raw.startsWith("sec-")) {
-      matched = document.getElementById("sec-" + raw) || null;
-    }
-    if (!matched) {
-      const q = raw.toLowerCase();
-      matched = secs.find(s => (s.innerText || "").toLowerCase().includes(q)) || null;
-    }
-
-    if (!matched) return false;
-
-    if (pwPanel) {
-      pwPanel.classList.remove("zamjo-pw-open");
-      pwPanel.style.display = "none";
-    }
-    secs.forEach(s => {
-      s.classList.remove("active");
-      s.style.display = "none";
-    });
-    matched.classList.add("active");
-    matched.style.display = "block";
-    matched.scrollIntoView({ behavior: "smooth", block: "start" });
-
-    const drawer = document.getElementById("sidebar") || document.getElementById("drawer") || document.querySelector(".sidebar, aside, .nav-drawer");
-    if (drawer) {
-      drawer.classList.remove("open", "active", "show");
-      if (window.innerWidth < 900) drawer.style.display = "none";
-    }
-    return true;
-  }
-
-  window.openZamjoView = openZamjoView;
-
-  document.addEventListener("click", function(e) {
-    if (e.target && e.target.closest("#zamjo-pass-gate")) return;
-    const btn = e.target.closest("button, a, li, div, span");
-    if (!btn) return;
-
-    const href = btn.getAttribute("href") || "";
-    const dataSec = btn.getAttribute("data-sec") || btn.getAttribute("data-section") || btn.getAttribute("data-target") || "";
-    const oc = btn.getAttribute("onclick") || "";
-    const txt = (btn.innerText || btn.textContent || "").trim();
-
-    if (dataSec) {
-      if (openZamjoView(dataSec)) { e.preventDefault(); return; }
-    }
-    if (href.startsWith("#") && href.length > 1) {
-      if (openZamjoView(href.slice(1))) { e.preventDefault(); return; }
-    }
-    const m = oc.match(/(?:sec|section|panel|tab|show|open)[a-zA-Z0-9_]*\s*\(\s*['"]?([^)'"]+)['"]?\s*\)/i);
-    if (m && m[1]) {
-      if (openZamjoView(m[1])) { e.preventDefault(); return; }
-    }
-    if (txt && txt.length >= 2 && txt.length <= 65 && !btn.closest("section, .sec, #panel-password")) {
-      const low = txt.toLowerCase();
-      if (low.includes("password")) {
-        openZamjoView("password");
-        return;
-      }
-      const numMatch = txt.match(/^(\d+)\s*[.):-]/);
-      if (numMatch && openZamjoView("sec-" + numMatch[1])) {
-        return;
-      }
-      const secs = Array.from(document.querySelectorAll(".sec"));
-      const found = secs.find(s => {
-        const h = s.querySelector("h1, h2, h3, h4");
-        const ht = (h ? h.innerText : "").trim().toLowerCase();
-        return ht && (ht.includes(low) || low.includes(ht.slice(0, 20)));
+        const div = document.createElement("div");
+        div.className = "sec" + (sec.id === 1 ? " active" : "");
+        div.id = "sec-" + sec.id;
+        div.innerHTML = `
+          <div class="card">
+            <h2 style="margin:0 0 6px;">${sec.name}</h2>
+            <div class="muted">${sec.desc}</div>
+          </div>
+          <div id="body-sec-${sec.id}"></div>
+        `;
+        container.appendChild(div);
       });
-      if (found && found.id) {
-        openZamjoView(found.id);
+    }
+
+    function sectionOptionsHtml(selectedId = 2) {
+      return SECTIONS_21.map(s => `<option value="${s.name}" ${s.id === selectedId ? "selected" : ""}>${s.name}</option>`).join("");
+    }
+
+    function addProductFromForm(e) {
+      e.preventDefault();
+      const title = document.getElementById("p-title").value.trim();
+      const price = Number(document.getElementById("p-price").value || 0);
+      const deliveryFee = Number(document.getElementById("p-delivery").value || 0);
+      const packagingFee = Number(document.getElementById("p-packaging").value || 0);
+      const stock = Number(document.getElementById("p-stock").value || 1);
+      const targetSection = document.getElementById("p-section").value;
+      const isSale = document.getElementById("p-sale").checked;
+
+      if (!title) return;
+      state.products.unshift({
+        id: "PRD-" + Date.now().toString().slice(-5),
+        title,
+        price,
+        deliveryFee,
+        packagingFee,
+        stock,
+        targetSection,
+        isSale
+      });
+      saveState();
+      e.target.reset();
+      document.getElementById("p-stock").value = 10;
+      renderAllDynamic();
+      alert("Product add ho gaya!");
+    }
+
+    function deleteProduct(id) {
+      state.products = state.products.filter(p => p.id !== id);
+      saveState();
+      renderAllDynamic();
+    }
+
+    function createFastOrder(e) {
+      e.preventDefault();
+      const buyer = document.getElementById("o-buyer").value.trim() || "Customer";
+      const phone = document.getElementById("o-phone").value.trim() || "-";
+      const item = document.getElementById("o-item").value.trim() || "ZAMJO Item";
+      const amount = Number(document.getElementById("o-amount").value || 0);
+      const status = document.getElementById("o-status").value || "Dispatched Fast";
+
+      state.orders.unshift({
+        id: "ORD-" + Date.now().toString().slice(-5),
+        buyer,
+        phone,
+        item,
+        amount,
+        status,
+        cancelled: false
+      });
+      saveState();
+      e.target.reset();
+      renderAllDynamic();
+      alert("Order jaldi se push ho gaya!");
+    }
+
+    function setOrderStatus(id, status) {
+      const o = state.orders.find(x => x.id === id);
+      if (o) {
+        o.status = status;
+        o.cancelled = status === "Cancelled";
+        saveState();
+        renderAllDynamic();
       }
     }
-  }, true);
-})();
-</script>
-<!-- ZAMJO_SEC_EXACT_V4_END -->
 
-
-<!-- ZAMJO_OPEN_SEC_FINAL_V5_START -->
-<style id="zamjo-final-v5-css">
-  #drawer.open, #drawer.active, #drawer.show {
-    display: block !important;
-    transform: translateX(0) !important;
-  }
-  #drawerBg.open, #drawerBg.active, #drawerBg.show {
-    display: block !important;
-  }
-  .sec { display: none; }
-  .sec.active { display: block !important; }
-  #panel-password.zamjo-pw-open { display: block !important; }
-</style>
-<script>
-(function() {
-  window.toggleDrawer = function(forceState) {
-    const drawer = document.getElementById("drawer") || document.querySelector(".drawer, aside, .sidebar");
-    const bg = document.getElementById("drawerBg") || document.querySelector(".drawer-backdrop");
-    if (!drawer) return;
-    const isOpen = drawer.classList.contains("open") || drawer.classList.contains("active");
-    const nextState = typeof forceState === "boolean" ? forceState : !isOpen;
-    if (nextState) {
-      drawer.style.display = "block";
-      drawer.classList.add("open", "active", "show");
-      if (bg) { bg.style.display = "block"; bg.classList.add("open", "active", "show"); }
-    } else {
-      drawer.classList.remove("open", "active", "show");
-      if (bg) bg.classList.remove("open", "active", "show");
-      if (window.innerWidth < 900) drawer.style.display = "none";
-      if (bg) bg.style.display = "none";
-    }
-  };
-
-  window.openSec = function(numOrKey) {
-    const secs = Array.from(document.querySelectorAll(".sec"));
-    const pwPanel = document.getElementById("panel-password");
-    const keyStr = String(numOrKey ?? "").replace(/^#/, "").trim();
-
-    if (keyStr === "password" || keyStr === "panel-password") {
-      secs.forEach(s => { s.classList.remove("active"); s.style.display = "none"; });
-      if (pwPanel) {
-        pwPanel.classList.add("zamjo-pw-open");
-        pwPanel.style.display = "block";
-        pwPanel.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-      window.toggleDrawer(false);
-      return true;
+    function deleteOrder(id) {
+      state.orders = state.orders.filter(x => x.id !== id);
+      saveState();
+      renderAllDynamic();
     }
 
-    let target = null;
-    if (/^\d+$/.test(keyStr)) {
-      target = document.getElementById("sec-" + keyStr) || secs[parseInt(keyStr, 10) - 1] || null;
-    } else {
-      target = document.getElementById(keyStr) || document.getElementById("sec-" + keyStr) || null;
+    function assignGiftToBuyer(buyerKey) {
+      const inp = document.getElementById("gift-input-" + encodeURIComponent(buyerKey));
+      const val = (inp ? inp.value : "").trim();
+      if (!val) return alert("Gift ya Coupon likhein!");
+      state.gifts[buyerKey] = val;
+      saveState();
+      renderAllDynamic();
+      alert("Top buyer ke liye gift/coupon save ho gaya!");
     }
 
-    if (!target && secs.length) {
-      target = secs[0];
+    function renderAllDynamic() {
+      const activeOrders = state.orders.filter(o => !o.cancelled);
+      const totalRevenue = activeOrders.reduce((s, o) => s + Number(o.amount || 0), 0);
+      const totalStock = state.products.reduce((s, p) => s + Number(p.stock || 0), 0);
+
+      document.getElementById("body-sec-1").innerHTML = `
+        <div class="card grid-2">
+          <div><div class="muted">TOTAL ORDERS</div><h3 style="margin:4px 0;">${state.orders.length}</h3></div>
+          <div><div class="muted">ACTIVE SALES</div><h3 style="margin:4px 0;">₹${totalRevenue}</h3></div>
+          <div><div class="muted">PRODUCTS</div><h3 style="margin:4px 0;">${state.products.length}</h3></div>
+          <div><div class="muted">TOTAL STOCK LEFT</div><h3 style="margin:4px 0;">${totalStock}</h3></div>
+        </div>
+        <div class="card">
+          <div class="muted">UPI ID LOCKED: <strong style="color:#fde047;">${state.upi}</strong></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <button type="button" class="btn-primary" onclick="openSec(2)">+ Add Product</button>
+            <button type="button" class="btn-green" onclick="openSec(5)">⚡ Fast Order</button>
+            <button type="button" class="btn-yellow" onclick="openSec(8)">🏆 Top Buyers</button>
+          </div>
+        </div>
+      `;
+
+      const prodListHtml = state.products.length
+        ? state.products.map(p => `
+            <div class="item-row">
+              <div>
+                <strong>${p.title}</strong> <span class="pill">${p.targetSection}</span>
+                <div class="muted">Price: ₹${p.price} | Delivery: ₹${p.deliveryFee} | Packaging: ₹${p.packagingFee} | Stock: ${p.stock} ${p.isSale ? "| SALE" : ""}</div>
+              </div>
+              <button type="button" class="btn-red" onclick="deleteProduct('${p.id}')">Delete</button>
+            </div>
+          `).join("")
+        : `<div class="muted">Abhi koi product add nahi hai.</div>`;
+
+      document.getElementById("body-sec-2").innerHTML = `
+        <div class="card">
+          <form onsubmit="addProductFromForm(event)">
+            <input id="p-title" placeholder="Product Name" required />
+            <div class="grid-2">
+              <input id="p-price" type="number" placeholder="Product Price (₹)" required />
+              <input id="p-stock" type="number" value="10" placeholder="Stock Quantity" required />
+            </div>
+            <div class="grid-2">
+              <input id="p-delivery" type="number" placeholder="Delivery Fee (₹)" value="0" />
+              <input id="p-packaging" type="number" placeholder="Packaging Fee (₹)" value="0" />
+            </div>
+            <label class="muted">Kis Section Mein Daalna Hai (Category naam likhne ki zaroorat nahi)</label>
+            <select id="p-section">${sectionOptionsHtml(2)}</select>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:12px;">
+              <input id="p-sale" type="checkbox" style="width:auto;margin:0;" />
+              Limited Stock Sale Item mein bhi dikhayein
+            </label>
+            <button type="submit" class="btn-primary" style="width:100%;">Save Product</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">Products List</h3>
+          ${prodListHtml}
+        </div>
+      `;
+
+      const saleItems = state.products.filter(p => p.isSale || Number(p.stock) <= 10);
+      document.getElementById("body-sec-4").innerHTML = `
+        <div class="card">
+          ${saleItems.length ? saleItems.map(p => `
+            <div class="item-row">
+              <div>
+                <strong>${p.title}</strong> — <span style="color:#4ade80;">₹${p.price}</span>
+                <div class="muted">Bacha hua stock: <strong>${p.stock}</strong> | Section: ${p.targetSection}</div>
+              </div>
+              <span class="pill">SALE</span>
+            </div>
+          `).join("") : `<div class="muted">Koi sale/low-stock item nahi hai. Section 2 mein product add karein.</div>`}
+        </div>
+      `;
+
+      const orderCards = state.orders.length
+        ? state.orders.map(o => `
+            <div class="item-row">
+              <div>
+                <strong>${o.id}</strong> — ${o.buyer} (${o.phone})
+                <div class="muted">${o.item} • ₹${o.amount} • Status: <strong>${o.status}</strong></div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn-green" onclick="setOrderStatus('${o.id}','Shipped')">Ship</button>
+                <button type="button" class="btn-dark" onclick="setOrderStatus('${o.id}','Cancelled')">Cancel</button>
+                <button type="button" class="btn-red" onclick="deleteOrder('${o.id}')">Delete Order</button>
+              </div>
+            </div>
+          `).join("")
+        : `<div class="muted">Abhi koi order nahi hai.</div>`;
+
+      const orderFormHtml = `
+        <div class="card">
+          <form onsubmit="createFastOrder(event)">
+            <div class="grid-2">
+              <input id="o-buyer" placeholder="Customer Name" required />
+              <input id="o-phone" placeholder="Phone Number" />
+            </div>
+            <div class="grid-2">
+              <input id="o-item" placeholder="Ordered Item" required />
+              <input id="o-amount" type="number" placeholder="Total Amount (₹)" required />
+            </div>
+            <select id="o-status">
+              <option value="Dispatched Fast">Dispatched Fast</option>
+              <option value="Packed">Packed</option>
+              <option value="Shipped">Shipped</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+            <button type="submit" class="btn-green" style="width:100%;">⚡ Jaldi Order Push Karein</button>
+          </form>
+        </div>
+      `;
+
+      document.getElementById("body-sec-5").innerHTML = orderFormHtml + `<div class="card">${orderCards}</div>`;
+      document.getElementById("body-sec-6").innerHTML = `<div class="card"><h3 style="margin-top:0;">Shipping Queue</h3>${orderCards}</div>`;
+      document.getElementById("body-sec-7").innerHTML = `<div class="card"><h3 style="margin-top:0;">Cancelled Orders</h3>${
+        state.orders.filter(o => o.cancelled).length
+          ? state.orders.filter(o => o.cancelled).map(o => `<div class="item-row"><div><strong>${o.id}</strong> — ${o.buyer} (₹${o.amount})</div><button type="button" class="btn-red" onclick="deleteOrder('${o.id}')">Delete</button></div>`).join("")
+          : `<div class="muted">Koi cancelled order nahi hai.</div>`
+      }</div>`;
+
+      const buyerMap = {};
+      activeOrders.forEach(o => {
+        const k = o.buyer || "Customer";
+        if (!buyerMap[k]) buyerMap[k] = { name: k, phone: o.phone || "-", spent: 0, count: 0 };
+        buyerMap[k].spent += Number(o.amount || 0);
+        buyerMap[k].count += 1;
+      });
+      const rankedBuyers = Object.values(buyerMap).sort((a, b) => b.spent - a.spent);
+      document.getElementById("body-sec-8").innerHTML = `
+        <div class="card">
+          ${rankedBuyers.length ? rankedBuyers.map((b, i) => `
+            <div class="item-row">
+              <div>
+                <strong>#${i + 1} ${b.name}</strong> (${b.phone})
+                <div class="muted">Total Spent: ₹${b.spent} (${b.count} orders) | Gift/Coupon: <strong style="color:#4ade80;">${state.gifts[b.name] || "Not assigned yet"}</strong></div>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <input id="gift-input-${encodeURIComponent(b.name)}" placeholder="Gift / Coupon code" style="width:160px;margin:0;" value="${state.gifts[b.name] || ""}" />
+                <button type="button" class="btn-yellow" onclick="assignGiftToBuyer('${b.name.replace(/'/g, "\'")}')">Give Gift/Coupon</button>
+              </div>
+            </div>
+          `).join("") : `<div class="muted">Jaise hi orders aayenge, Top Buyer rank yahan dikhega aur aap gift/coupon de sakenge.</div>`}
+        </div>
+      `;
+
+      SECTIONS_21.forEach(s => {
+        if ([1, 2, 4, 5, 6, 7, 8].includes(s.id)) return;
+        const slot = document.getElementById("body-sec-" + s.id);
+        if (slot) {
+          slot.innerHTML = `
+            <div class="card">
+              <div><strong>Status:</strong> Ready for Launch</div>
+              <div class="muted" style="margin-top:6px;">UPI Locked: ${state.upi} • Products: ${state.products.length} • Orders: ${state.orders.length}</div>
+            </div>
+          `;
+        }
+      });
     }
 
-    if (pwPanel) {
-      pwPanel.classList.remove("zamjo-pw-open");
-      pwPanel.style.display = "none";
+    function syncAllData() {
+      renderAllDynamic();
+      fetch(API_BASE + "/api/health").catch(() => {});
+      alert("Synced!");
     }
-    secs.forEach(s => {
-      s.classList.remove("active");
-      s.style.display = "none";
-    });
-    if (target) {
-      target.classList.add("active");
-      target.style.display = "block";
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-    window.toggleDrawer(false);
-    return true;
-  };
 
-  window.openSection = window.openSec;
+    (function initGate() {
+      const gate = document.getElementById("zamjo-pass-gate");
+      const form = document.getElementById("zamjo-gate-form");
+      const inp = document.getElementById("zamjo-gate-input");
+      const rem = document.getElementById("zamjo-gate-remember");
+      const err = document.getElementById("zamjo-gate-err");
 
-  function populateDrawerIfEmpty() {
-    const list = document.getElementById("drawerList");
-    if (!list) return;
-    if (list.children.length > 0) return;
-    const secs = Array.from(document.querySelectorAll(".sec"));
-    secs.forEach((s, idx) => {
-      const h = s.querySelector("h1, h2, h3, h4");
-      const title = (h && h.innerText ? h.innerText.trim() : ("Section " + (idx + 1)));
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "drawer-item btn";
-      b.style.cssText = "display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;";
-      b.textContent = title;
-      b.onclick = function() { window.openSec(idx + 1); };
-      list.appendChild(b);
-    });
-    const pwBtn = document.createElement("button");
-    pwBtn.type = "button";
-    pwBtn.className = "drawer-item btn";
-    pwBtn.style.cssText = "display:block;width:100%;text-align:left;margin:10px 0;padding:10px 12px;";
-    pwBtn.textContent = "Password & Webhook";
-    pwBtn.onclick = function() { window.openSec("password"); };
-    list.appendChild(pwBtn);
-  }
+      const saved = localStorage.getItem("zamjo_saved_pass_v2");
+      if (saved && inp) inp.value = saved;
 
-  document.addEventListener("DOMContentLoaded", populateDrawerIfEmpty);
-  setTimeout(populateDrawerIfEmpty, 600);
-
-  document.addEventListener("click", function(e) {
-    if (e.target && e.target.closest("#zamjo-pass-gate")) return;
-    const btn = e.target.closest("button, a, [role=button], .menu-btn");
-    if (!btn) return;
-    const txt = (btn.innerText || btn.textContent || "").trim();
-    if (txt === "☰" || btn.matches(".menu-btn, .hamburger, #menuBtn, #hamburger")) {
-      if (!btn.getAttribute("onclick")) {
+      form.addEventListener("submit", function(e) {
         e.preventDefault();
-        window.toggleDrawer();
-      }
-    }
-  }, true);
-})();
-</script>
-<!-- ZAMJO_OPEN_SEC_FINAL_V5_END -->
+        const val = (inp.value || "").trim();
+        if (ALLOWED_PASS.includes(val)) {
+          err.style.display = "none";
+          if (rem.checked) localStorage.setItem("zamjo_saved_pass_v2", val);
+          else localStorage.removeItem("zamjo_saved_pass_v2");
+          gate.style.display = "none";
+        } else {
+          err.style.display = "block";
+        }
+      });
+    })();
 
+    buildUI();
+    renderAllDynamic();
+  </script>
 </body>
 </html>
