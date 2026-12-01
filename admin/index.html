@@ -254,6 +254,21 @@
     .badge-pill.sale { background: #fff0e6; color: var(--fk-orange); }
     .badge-pill.green { background: #e6f6ec; color: var(--fk-green); }
     .badge-pill.red { background: #ffeaea; color: var(--fk-red); }
+    .badge-pill.late { background: #fff4cc; color: #9a5b00; }
+
+    .thumb-strip {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .thumb-img {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #d4d9e2;
+    }
 
     .quick-strip {
       display: flex;
@@ -406,12 +421,12 @@
     })();
 
     const SECTIONS_21 = [
-      { id: 1,  title: "1. Business Overview Dashboard", sub: "Total Users, Total Orders, Total Revenue, Net Profit, Stock & Live Alerts" },
-      { id: 2,  title: "2. Add & Manage Products", sub: "Add products with Delivery Fee, Packaging Fee, Stock, Sale tag & direct Section selector" },
+      { id: 1,  title: "1. Business Overview Dashboard", sub: "Total Users, Total Orders, Total Revenue, Net Profit, Late/Shipped Alerts" },
+      { id: 2,  title: "2. Add & Manage Products", sub: "Multiple photos/URLs, Delivery Fee, Packaging Fee, Stock, Sale tag & direct Section selector" },
       { id: 3,  title: "3. Section & Storefront Placement", sub: "Move or assign any product straight into storefront sections without typing categories" },
       { id: 4,  title: "4. Flash & Limited Stock Sale", sub: "Manage budget sale deals, discount prices & exact remaining stock count" },
-      { id: 5,  title: "5. Order Management & Fast Dispatch", sub: "Create fast orders, pack/ship instantly, or delete unwanted orders" },
-      { id: 6,  title: "6. Shipping & Courier Tracking", sub: "Assign courier partner, AWB tracking number & track delivery status" },
+      { id: 5,  title: "5. Order Management & Fast Dispatch", sub: "Shipped status, Late alert, Expected Delivery Date, fast order push & delete" },
+      { id: 6,  title: "6. Shipping & Courier Tracking", sub: "Assign courier partner, AWB tracking number, late check & delivery date" },
       { id: 7,  title: "7. Cancellation & Refund Manager", sub: "Manage cancelled orders, reason logs, refund status & stock restore" },
       { id: 8,  title: "8. Top Buyers & Gifts / Coupons", sub: "Auto-ranked highest buyers — send personal gifts or custom coupon codes" },
       { id: 9,  title: "9. MobiKwik UPI & Payment Webhook", sub: "Locked UPI 9873958438@mbk, live webhook endpoint, test trigger & payment logs" },
@@ -451,15 +466,14 @@
     }
 
     const db = {
-      products: loadJSON("zamjo_fk_products", []),
-      orders: loadJSON("zamjo_fk_orders", []),
-      users: loadJSON("zamjo_fk_users", []),
-      coupons: loadJSON("zamjo_fk_coupons", []),
-      returns: loadJSON("zamjo_fk_returns", []),
-      webhookLogs: loadJSON("zamjo_fk_wh_logs", [
+      products: loadJSON("zamjo_fk_products_v5", []),
+      orders: loadJSON("zamjo_fk_orders_v5", []),
+      users: loadJSON("zamjo_fk_users_v5", []),
+      coupons: loadJSON("zamjo_fk_coupons_v5", []),
+      webhookLogs: loadJSON("zamjo_fk_wh_logs_v5", [
         { time: "Ready", event: "WEBHOOK_READY", amount: 0, utr: "9873958438@mbk", status: "LISTENING" }
       ]),
-      settings: loadJSON("zamjo_fk_settings", {
+      settings: loadJSON("zamjo_fk_settings_v5", {
         defaultDelivery: 40,
         defaultPackaging: 10,
         freeDeliveryAbove: 499,
@@ -472,13 +486,30 @@
     };
 
     function saveDB() {
-      localStorage.setItem("zamjo_fk_products", JSON.stringify(db.products));
-      localStorage.setItem("zamjo_fk_orders", JSON.stringify(db.orders));
-      localStorage.setItem("zamjo_fk_users", JSON.stringify(db.users));
-      localStorage.setItem("zamjo_fk_coupons", JSON.stringify(db.coupons));
-      localStorage.setItem("zamjo_fk_returns", JSON.stringify(db.returns));
-      localStorage.setItem("zamjo_fk_wh_logs", JSON.stringify(db.webhookLogs));
-      localStorage.setItem("zamjo_fk_settings", JSON.stringify(db.settings));
+      localStorage.setItem("zamjo_fk_products_v5", JSON.stringify(db.products));
+      localStorage.setItem("zamjo_fk_orders_v5", JSON.stringify(db.orders));
+      localStorage.setItem("zamjo_fk_users_v5", JSON.stringify(db.users));
+      localStorage.setItem("zamjo_fk_coupons_v5", JSON.stringify(db.coupons));
+      localStorage.setItem("zamjo_fk_wh_logs_v5", JSON.stringify(db.webhookLogs));
+      localStorage.setItem("zamjo_fk_settings_v5", JSON.stringify(db.settings));
+    }
+
+    function getDefaultDeliveryDate(daysAhead) {
+      const d = new Date();
+      d.setDate(d.getDate() + (Number(daysAhead) || 4));
+      return d.toISOString().split("T")[0];
+    }
+
+    function isOrderLate(o) {
+      if (!o || o.status === "Cancelled" || o.status === "Delivered") return false;
+      if (o.isLateManual) return true;
+      if (!o.deliveryDate) return false;
+      const todayStr = new Date().toISOString().split("T")[0];
+      return String(o.deliveryDate) < todayStr;
+    }
+
+    function isOrderShipped(o) {
+      return o && (o.status === "Shipped" || o.status === "Delivered");
     }
 
     function toggleDrawer(force) {
@@ -544,6 +575,8 @@
     function getMetrics() {
       const validOrders = db.orders.filter(function(o) { return o.status !== "Cancelled"; });
       const cancelledOrders = db.orders.filter(function(o) { return o.status === "Cancelled"; });
+      const lateOrders = db.orders.filter(function(o) { return isOrderLate(o); });
+      const shippedOrders = db.orders.filter(function(o) { return isOrderShipped(o); });
       const totalRevenue = validOrders.reduce(function(sum, o) { return sum + Number(o.totalAmount || 0); }, 0);
       const totalProfit = validOrders.reduce(function(sum, o) { return sum + Number(o.netProfit || 0); }, 0);
       const uniquePhones = new Set(
@@ -557,6 +590,8 @@
         totalOrders: db.orders.length,
         activeOrders: validOrders.length,
         cancelledCount: cancelledOrders.length,
+        lateCount: lateOrders.length,
+        shippedCount: shippedOrders.length,
         totalRevenue: totalRevenue,
         totalProfit: totalProfit,
         totalProducts: db.products.length,
@@ -570,7 +605,19 @@
       }).join("");
     }
 
-    function handleAddProduct(e) {
+    function readFilesAsDataUrls(fileList) {
+      const files = Array.from(fileList || []);
+      return Promise.all(files.map(function(file) {
+        return new Promise(function(resolve) {
+          const reader = new FileReader();
+          reader.onload = function(ev) { resolve(String(ev.target.result || "")); };
+          reader.onerror = function() { resolve(""); };
+          reader.readAsDataURL(file);
+        });
+      }));
+    }
+
+    async function handleAddProduct(e) {
       e.preventDefault();
       const title = document.getElementById("prd-title").value.trim();
       const baseCost = Number(document.getElementById("prd-cost").value || 0);
@@ -580,7 +627,19 @@
       const stock = Number(document.getElementById("prd-stock").value || 0);
       const section = document.getElementById("prd-sec").value;
       const isSale = document.getElementById("prd-sale").checked;
-      const image = document.getElementById("prd-img").value.trim();
+
+      const rawUrls = (document.getElementById("prd-imgs").value || "")
+        .split(/[
+,]+/)
+        .map(function(u) { return u.trim(); })
+        .filter(Boolean);
+
+      const fileInput = document.getElementById("prd-img-files");
+      const uploadedImgs = (fileInput && fileInput.files && fileInput.files.length)
+        ? (await readFilesAsDataUrls(fileInput.files)).filter(Boolean)
+        : [];
+
+      const images = rawUrls.concat(uploadedImgs);
 
       if (!title) return;
 
@@ -594,7 +653,7 @@
         stock: stock,
         section: section,
         isSale: isSale,
-        image: image,
+        images: images,
         createdAt: new Date().toLocaleString("en-IN")
       };
 
@@ -615,12 +674,13 @@
           section: prod.section,
           category: prod.section,
           is_sale: prod.isSale,
-          image_url: prod.image
+          images: prod.images,
+          image_url: prod.images[0] || ""
         })
       }).catch(function() {});
 
       renderSection(2);
-      alert("Product added & synced!");
+      alert("Product with " + images.length + " image(s) added!");
     }
 
     function updateProductSection(id, newSec) {
@@ -649,7 +709,7 @@
       renderSection(db.activeSec);
     }
 
-    function handleFastOrder(e) {
+    async function handleFastOrder(e) {
       e.preventDefault();
       const buyerName = document.getElementById("ord-name").value.trim();
       const phone = document.getElementById("ord-phone").value.trim();
@@ -657,6 +717,8 @@
       const productId = document.getElementById("ord-prd").value;
       const qty = Math.max(1, Number(document.getElementById("ord-qty").value || 1));
       const status = document.getElementById("ord-status").value;
+      const deliveryDate = document.getElementById("ord-del-date").value || getDefaultDeliveryDate(4);
+      const isLateManual = document.getElementById("ord-late").checked;
 
       const prd = db.products.find(function(p) { return p.id === productId; });
       const itemTitle = prd ? prd.title : (document.getElementById("ord-custom-item").value.trim() || "ZAMJO Product");
@@ -700,6 +762,8 @@
         packagingFee: pkgFee,
         netProfit: netProfit,
         status: status,
+        deliveryDate: deliveryDate,
+        isLateManual: isLateManual,
         courier: "Express Local / Delhivery",
         awb: "AWB" + Math.floor(100000 + Math.random() * 900000),
         cancelReason: "",
@@ -716,7 +780,7 @@
       }).catch(function() {});
 
       renderSection(5);
-      alert("Order fast dispatch queue mein add ho gaya!");
+      alert("Order add ho gaya! Delivery Date: " + deliveryDate);
     }
 
     function changeOrderStatus(id, status) {
@@ -726,7 +790,28 @@
         const reason = prompt("Cancel reason likhein:", "Customer requested cancellation") || "Cancelled by Admin";
         o.cancelReason = reason;
       }
+      if (status === "Shipped" || status === "Delivered") {
+        o.isLateManual = false;
+      }
       o.status = status;
+      saveDB();
+      renderSection(db.activeSec);
+    }
+
+    function toggleOrderLate(id) {
+      const o = db.orders.find(function(x) { return x.id === id; });
+      if (!o) return;
+      o.isLateManual = !Boolean(o.isLateManual);
+      saveDB();
+      renderSection(db.activeSec);
+    }
+
+    function editDeliveryDate(id) {
+      const o = db.orders.find(function(x) { return x.id === id; });
+      if (!o) return;
+      const nextDate = prompt("New Expected Delivery Date (YYYY-MM-DD):", o.deliveryDate || getDefaultDeliveryDate(4));
+      if (!nextDate) return;
+      o.deliveryDate = nextDate.trim();
       saveDB();
       renderSection(db.activeSec);
     }
@@ -738,9 +823,12 @@
       if (courier === null) return;
       const awb = prompt("Tracking / AWB Number:", o.awb || "");
       if (awb === null) return;
+      const delDate = prompt("Delivery Date (YYYY-MM-DD):", o.deliveryDate || getDefaultDeliveryDate(3));
+      if (delDate && delDate.trim()) o.deliveryDate = delDate.trim();
       o.courier = courier.trim() || o.courier;
       o.awb = awb.trim() || o.awb;
       o.status = "Shipped";
+      o.isLateManual = false;
       saveDB();
       renderSection(db.activeSec);
     }
@@ -750,6 +838,36 @@
       db.orders = db.orders.filter(function(x) { return x.id !== id; });
       saveDB();
       renderSection(db.activeSec);
+    }
+
+    function renderOrderCard(o) {
+      const shipped = isOrderShipped(o);
+      const late = isOrderLate(o);
+      const shipBadge = shipped
+        ? '<span class="badge-pill green">SHIPPED ✓</span>'
+        : (o.status === "Cancelled" ? '<span class="badge-pill red">CANCELLED</span>' : '<span class="badge-pill">NOT SHIPPED</span>');
+      const lateBadge = late
+        ? '<span class="badge-pill late">⚠ LATE ORDER</span>'
+        : '<span class="badge-pill green">ON TIME</span>';
+
+      return (
+        '<div class="row-item">' +
+          '<div>' +
+            '<strong>' + o.id + '</strong> • ' + o.buyerName + ' (' + o.phone + ') ' + shipBadge + ' ' + lateBadge +
+            '<div class="muted">' + o.itemTitle + ' × ' + o.qty + ' • Total: <strong>₹' + o.totalAmount + '</strong> (Del ₹' + o.deliveryFee + ' + Pkg ₹' + o.packagingFee + ')</div>' +
+            '<div class="muted">Status: <strong>' + o.status + '</strong> • Delivery Date: <strong>' + (o.deliveryDate || "TBD") + '</strong> • Courier: ' + o.courier + ' (' + o.awb + ')</div>' +
+            '<div class="muted">Address: ' + o.address + '</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+            '<button type="button" class="btn-blue" onclick="changeOrderStatus('' + o.id + '','Shipped')">Mark Shipped</button>' +
+            '<button type="button" class="btn-green" onclick="updateShippingInfo('' + o.id + '')">Ship / Date / AWB</button>' +
+            '<button type="button" class="btn-yellow" onclick="editDeliveryDate('' + o.id + '')">Delivery Date</button>' +
+            '<button type="button" class="btn-dark" onclick="toggleOrderLate('' + o.id + '')">' + (late ? 'Unmark Late' : 'Mark Late') + '</button>' +
+            '<button type="button" class="btn-light" onclick="changeOrderStatus('' + o.id + '','Cancelled')">Cancel</button>' +
+            '<button type="button" class="btn-red" onclick="deleteOrder('' + o.id + '')">Delete</button>' +
+          '</div>' +
+        '</div>'
+      );
     }
 
     function handleAddUser(e) {
@@ -881,6 +999,7 @@
           const list = Array.isArray(data) ? data : (data.products || []);
           if (list.length && db.products.length === 0) {
             db.products = list.map(function(item, idx) {
+              const imgs = Array.isArray(item.images) ? item.images : (item.image_url ? [item.image_url] : []);
               return {
                 id: String(item.id || ("PRD-" + idx)),
                 title: item.title || item.name || "Product",
@@ -891,7 +1010,7 @@
                 stock: Number(item.stock !== undefined ? item.stock : 10),
                 section: item.section || item.category || "Trending Deals",
                 isSale: Boolean(item.is_sale),
-                image: item.image_url || ""
+                images: imgs
               };
             });
             saveDB();
@@ -904,16 +1023,22 @@
 
     function exportOrdersCSV() {
       const rows = [
-        ["OrderID", "Buyer", "Phone", "Item", "Qty", "Total", "DeliveryFee", "PackagingFee", "Profit", "Status", "Courier", "AWB"]
+        ["OrderID", "Buyer", "Phone", "Item", "Qty", "Total", "DeliveryFee", "PackagingFee", "Profit", "Status", "Shipped", "Late", "DeliveryDate", "Courier", "AWB"]
       ];
       db.orders.forEach(function(o) {
-        rows.push([o.id, o.buyerName, o.phone, o.itemTitle, o.qty, o.totalAmount, o.deliveryFee, o.packagingFee, o.netProfit, o.status, o.courier, o.awb]);
+        rows.push([
+          o.id, o.buyerName, o.phone, o.itemTitle, o.qty, o.totalAmount,
+          o.deliveryFee, o.packagingFee, o.netProfit, o.status,
+          isOrderShipped(o) ? "YES" : "NO", isOrderLate(o) ? "YES" : "NO",
+          o.deliveryDate || "", o.courier, o.awb
+        ]);
       });
       const csv = rows.map(function(r) {
         return r.map(function(v) {
           return '"' + String(v !== undefined && v !== null ? v : "").replace(/"/g, '""') + '"';
         }).join(",");
-      }).join("\n");
+      }).join("
+");
       const blob = new Blob([csv], { type: "text/csv" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -932,19 +1057,19 @@
             '<div class="kpi-box"><div class="kpi-label">Total Users</div><div class="kpi-val">' + m.totalUsers + '</div></div>' +
             '<div class="kpi-box orange"><div class="kpi-label">Total Orders</div><div class="kpi-val">' + m.totalOrders + '</div></div>' +
             '<div class="kpi-box green"><div class="kpi-label">Total Revenue</div><div class="kpi-val">₹' + m.totalRevenue + '</div></div>' +
-            '<div class="kpi-box green"><div class="kpi-label">Net Profit</div><div class="kpi-val">₹' + m.totalProfit + '</div></div>' +
+            '<div class="kpi-box green"><div class="kpi-label">Shipped Orders</div><div class="kpi-val">' + m.shippedCount + '</div></div>' +
+            '<div class="kpi-box red"><div class="kpi-label">Late Orders</div><div class="kpi-val">' + m.lateCount + '</div></div>' +
             '<div class="kpi-box"><div class="kpi-label">Active Products</div><div class="kpi-val">' + m.totalProducts + '</div></div>' +
-            '<div class="kpi-box red"><div class="kpi-label">Cancelled Orders</div><div class="kpi-val">' + m.cancelledCount + '</div></div>' +
           '</div>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">' +
-            '<button type="button" class="btn-blue" onclick="openSec(2)">+ Add Product</button>' +
-            '<button type="button" class="btn-orange" onclick="openSec(5)">⚡ Fast Order</button>' +
+            '<button type="button" class="btn-blue" onclick="openSec(2)">+ Add Product (Multi-Img)</button>' +
+            '<button type="button" class="btn-orange" onclick="openSec(5)">⚡ Orders & Delivery Date</button>' +
             '<button type="button" class="btn-green" onclick="openSec(8)">🏆 Top Buyers</button>' +
             '<button type="button" class="btn-dark" onclick="openSec(21)">🔐 Change Password</button>' +
           '</div>' +
           '<h4 style="margin:0 0 8px;">Recent Orders</h4>' +
           (db.orders.slice(0, 5).map(function(o) {
-            return '<div class="row-item"><div><strong>' + o.id + '</strong> • ' + o.buyerName + ' (' + o.phone + ')<div class="muted">' + o.itemTitle + ' × ' + o.qty + ' • <strong>₹' + o.totalAmount + '</strong> • <span class="badge-pill">' + o.status + '</span></div></div><button type="button" class="btn-light" onclick="openSec(5)">Manage</button></div>';
+            return renderOrderCard(o);
           }).join("") || '<div class="muted">Abhi koi order nahi hai.</div>');
         return;
       }
@@ -961,17 +1086,24 @@
               '<div><label>Selling Price (₹) *</label><input id="prd-price" type="number" value="299" required /></div>' +
               '<div><label>Stock Quantity *</label><input id="prd-stock" type="number" value="15" required /></div>' +
             '</div>' +
-            '<div class="grid-3">' +
+            '<div class="grid-2">' +
               '<div><label>Delivery Fee (₹)</label><input id="prd-del" type="number" value="' + db.settings.defaultDelivery + '" /></div>' +
               '<div><label>Packaging Fee (₹)</label><input id="prd-pkg" type="number" value="' + db.settings.defaultPackaging + '" /></div>' +
-              '<div><label>Image URL (Optional)</label><input id="prd-img" placeholder="https://..." /></div>' +
+            '</div>' +
+            '<div class="grid-2">' +
+              '<div><label>Multiple Image URLs (comma ya new line se multiple daalein)</label><textarea id="prd-imgs" rows="2" placeholder="https://img1.jpg, https://img2.jpg"></textarea></div>' +
+              '<div><label>Ya Phone Se Multiple Photos Chunein</label><input id="prd-img-files" type="file" accept="image/*" multiple /></div>' +
             '</div>' +
             '<label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><input id="prd-sale" type="checkbox" style="width:auto;margin:0;" />Limited Stock Sale deal mein show karein</label>' +
             '<button type="submit" class="btn-blue" style="width:100%;padding:12px;">Save Product & Publish</button>' +
           '</form>' +
           '<h4 style="margin:0 0 8px;">All Products (' + db.products.length + ')</h4>' +
           (db.products.map(function(p) {
-            return '<div class="row-item"><div><strong>' + p.title + '</strong> <span class="badge-pill">' + p.section + '</span> ' + (p.isSale ? '<span class="badge-pill sale">SALE</span>' : '') + '<div class="muted">Price: ₹' + p.price + ' | Delivery: ₹' + p.deliveryFee + ' | Packaging: ₹' + p.packagingFee + ' | Stock: <strong>' + p.stock + '</strong></div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-light" onclick="adjustStock(\'' + p.id + '\', 5)">+5 Stock</button><button type="button" class="btn-red" onclick="deleteProduct(\'' + p.id + '\')">Delete</button></div></div>';
+            const imgs = Array.isArray(p.images) ? p.images : [];
+            const thumbs = imgs.length
+              ? '<div class="thumb-strip">' + imgs.map(function(u) { return '<img src="' + u + '" class="thumb-img" alt="img" onerror="this.style.display='none'" />'; }).join("") + '</div>'
+              : '';
+            return '<div class="row-item"><div><strong>' + p.title + '</strong> <span class="badge-pill">' + p.section + '</span> ' + (p.isSale ? '<span class="badge-pill sale">SALE</span>' : '') + ' <span class="badge-pill">' + imgs.length + ' Photos</span><div class="muted">Price: ₹' + p.price + ' | Delivery: ₹' + p.deliveryFee + ' | Packaging: ₹' + p.packagingFee + ' | Stock: <strong>' + p.stock + '</strong></div>' + thumbs + '</div><div style="display:flex;gap:6px;"><button type="button" class="btn-light" onclick="adjustStock('' + p.id + '', 5)">+5 Stock</button><button type="button" class="btn-red" onclick="deleteProduct('' + p.id + '')">Delete</button></div></div>';
           }).join("") || '<div class="muted">Abhi koi product add nahi hai.</div>');
         return;
       }
@@ -980,7 +1112,7 @@
         box.innerHTML =
           '<p class="muted">Har product ka storefront section yahan se ek click mein badlein:</p>' +
           (db.products.map(function(p) {
-            return '<div class="row-item"><div><strong>' + p.title + '</strong><div class="muted">₹' + p.price + ' • Stock: ' + p.stock + '</div></div><div style="min-width:210px;"><select style="margin:0;" onchange="updateProductSection(\'' + p.id + '\', this.value)">' + sectionSelectOptions(p.section) + '</select></div></div>';
+            return '<div class="row-item"><div><strong>' + p.title + '</strong><div class="muted">₹' + p.price + ' • Stock: ' + p.stock + '</div></div><div style="min-width:210px;"><select style="margin:0;" onchange="updateProductSection('' + p.id + '', this.value)">' + sectionSelectOptions(p.section) + '</select></div></div>';
           }).join("") || '<div class="muted">Pehle Section 2 mein products add karein.</div>');
         return;
       }
@@ -990,7 +1122,7 @@
         box.innerHTML =
           '<div class="kpi-grid"><div class="kpi-box orange"><div class="kpi-label">Active Sale Items</div><div class="kpi-val">' + saleList.length + '</div></div><div class="kpi-box"><div class="kpi-label">Total Stock Left</div><div class="kpi-val">' + m.totalStock + '</div></div></div>' +
           (saleList.map(function(p) {
-            return '<div class="row-item"><div><strong>' + p.title + '</strong> <span class="badge-pill sale">LIMITED STOCK: ' + p.stock + ' LEFT</span><div class="muted">Sale Price: ₹' + p.price + ' • Section: ' + p.section + '</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-light" onclick="adjustStock(\'' + p.id + '\', -1)">-1 Sold</button><button type="button" class="btn-green" onclick="adjustStock(\'' + p.id + '\', 5)">+5 Restock</button></div></div>';
+            return '<div class="row-item"><div><strong>' + p.title + '</strong> <span class="badge-pill sale">LIMITED STOCK: ' + p.stock + ' LEFT</span><div class="muted">Sale Price: ₹' + p.price + ' • Section: ' + p.section + '</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-light" onclick="adjustStock('' + p.id + '', -1)">-1 Sold</button><button type="button" class="btn-green" onclick="adjustStock('' + p.id + '', 5)">+5 Restock</button></div></div>';
           }).join("") || '<div class="muted">Koi limited stock sale product nahi hai.</div>');
         return;
       }
@@ -1011,31 +1143,29 @@
               '<div><label>Or Custom Item Name</label><input id="ord-custom-item" placeholder="Custom product name" /></div>' +
               '<div><label>Custom Price (₹)</label><input id="ord-custom-price" type="number" value="299" /></div>' +
             '</div>' +
-            '<div class="grid-2">' +
+            '<div class="grid-3">' +
               '<div><label>Quantity</label><input id="ord-qty" type="number" value="1" min="1" /></div>' +
-              '<div><label>Initial Dispatch Status</label><select id="ord-status"><option value="Packed & Dispatched">Packed & Dispatched (Fast)</option><option value="Confirmed">Confirmed</option><option value="Shipped">Shipped</option><option value="Delivered">Delivered</option></select></div>' +
+              '<div><label>Initial Status (Shipped / Not Shipped)</label><select id="ord-status"><option value="Not Shipped">Not Shipped (Pending Dispatch)</option><option value="Packed">Packed</option><option value="Shipped">Shipped</option><option value="Delivered">Delivered</option></select></div>' +
+              '<div><label>Delivery Date Kya Rahegi</label><input id="ord-del-date" type="date" value="' + getDefaultDeliveryDate(4) + '" /></div>' +
             '</div>' +
-            '<button type="submit" class="btn-orange" style="width:100%;padding:12px;">⚡ Create & Dispatch Order Fast</button>' +
+            '<label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><input id="ord-late" type="checkbox" style="width:auto;margin:0;" />Is order ko Late mark karein</label>' +
+            '<button type="submit" class="btn-orange" style="width:100%;padding:12px;">⚡ Create & Track Order</button>' +
           '</form>' +
-          '<h4 style="margin:0 0 8px;">All Orders (' + db.orders.length + ')</h4>' +
-          (db.orders.map(function(o) {
-            return '<div class="row-item"><div><strong>' + o.id + '</strong> • ' + o.buyerName + ' (' + o.phone + ') <span class="badge-pill ' + (o.status === 'Cancelled' ? 'red' : 'green') + '">' + o.status + '</span><div class="muted">' + o.itemTitle + ' × ' + o.qty + ' • Total: <strong>₹' + o.totalAmount + '</strong> (Del ₹' + o.deliveryFee + ' + Pkg ₹' + o.packagingFee + ')</div><div class="muted">Address: ' + o.address + ' | Courier: ' + o.courier + ' (' + o.awb + ')</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn-blue" onclick="updateShippingInfo(\'' + o.id + '\')">Ship / AWB</button><button type="button" class="btn-green" onclick="changeOrderStatus(\'' + o.id + '\',\'Delivered\')">Delivered</button><button type="button" class="btn-light" onclick="changeOrderStatus(\'' + o.id + '\',\'Cancelled\')">Cancel</button><button type="button" class="btn-red" onclick="deleteOrder(\'' + o.id + '\')">Delete</button></div></div>';
-          }).join("") || '<div class="muted">Abhi koi order nahi hai.</div>');
+          '<h4 style="margin:0 0 8px;">All Orders (' + db.orders.length + ') • Shipped: ' + m.shippedCount + ' • Late: ' + m.lateCount + '</h4>' +
+          (db.orders.map(function(o) { return renderOrderCard(o); }).join("") || '<div class="muted">Abhi koi order nahi hai.</div>');
         return;
       }
 
       if (id === 6) {
         const activeShip = db.orders.filter(function(o) { return o.status !== "Cancelled"; });
-        box.innerHTML = activeShip.map(function(o) {
-          return '<div class="row-item"><div><strong>' + o.id + '</strong> — ' + o.buyerName + ' (' + o.phone + ')<div class="muted">Courier: <strong>' + o.courier + '</strong> • AWB: <strong>' + o.awb + '</strong> • Status: <span class="badge-pill green">' + o.status + '</span></div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-blue" onclick="updateShippingInfo(\'' + o.id + '\')">Update AWB</button><button type="button" class="btn-green" onclick="changeOrderStatus(\'' + o.id + '\',\'Delivered\')">Mark Delivered</button></div></div>';
-        }).join("") || '<div class="muted">Shipping queue khali hai.</div>';
+        box.innerHTML = activeShip.map(function(o) { return renderOrderCard(o); }).join("") || '<div class="muted">Shipping queue khali hai.</div>';
         return;
       }
 
       if (id === 7) {
         const cancelled = db.orders.filter(function(o) { return o.status === "Cancelled"; });
         box.innerHTML = cancelled.map(function(o) {
-          return '<div class="row-item"><div><strong>' + o.id + '</strong> — ' + o.buyerName + ' (' + o.phone + ') <span class="badge-pill red">CANCELLED</span><div class="muted">Amount: ₹' + o.totalAmount + ' • Reason: ' + (o.cancelReason || "Cancelled") + '</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-green" onclick="changeOrderStatus(\'' + o.id + '\',\'Confirmed\')">Re-Activate</button><button type="button" class="btn-red" onclick="deleteOrder(\'' + o.id + '\')">Delete</button></div></div>';
+          return '<div class="row-item"><div><strong>' + o.id + '</strong> — ' + o.buyerName + ' (' + o.phone + ') <span class="badge-pill red">CANCELLED</span><div class="muted">Amount: ₹' + o.totalAmount + ' • Reason: ' + (o.cancelReason || "Cancelled") + '</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-green" onclick="changeOrderStatus('' + o.id + '','Not Shipped')">Re-Activate</button><button type="button" class="btn-red" onclick="deleteOrder('' + o.id + '')">Delete</button></div></div>';
         }).join("") || '<div class="muted">Koi cancelled order nahi hai.</div>';
         return;
       }
@@ -1055,8 +1185,8 @@
           (ranked.map(function(b, idx) {
             const u = db.users.find(function(x) { return x.phone === b.phone || x.name === b.name; }) || {};
             const k = encodeURIComponent(b.key);
-            const safeKey = b.key.replace(/'/g, "\\'");
-            return '<div class="row-item"><div><strong>#' + (idx + 1) + ' ' + b.name + '</strong> (' + b.phone + ') <span class="badge-pill green">₹' + b.spent + ' • ' + b.count + ' Orders</span><div class="muted">Gift: <strong>' + (u.gift || "None") + '</strong> | Coupon: <strong>' + (u.coupon || "None") + '</strong></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><input id="tb-gift-' + k + '" placeholder="Gift name" value="' + (u.gift || "") + '" style="width:160px;margin:0;" /><input id="tb-coup-' + k + '" placeholder="Coupon code" value="' + (u.coupon || "") + '" style="width:135px;margin:0;" /><button type="button" class="btn-orange" onclick="saveTopBuyerReward(\'' + safeKey + '\')">Give Reward</button></div></div>';
+            const safeKey = b.key.replace(/'/g, "\'");
+            return '<div class="row-item"><div><strong>#' + (idx + 1) + ' ' + b.name + '</strong> (' + b.phone + ') <span class="badge-pill green">₹' + b.spent + ' • ' + b.count + ' Orders</span><div class="muted">Gift: <strong>' + (u.gift || "None") + '</strong> | Coupon: <strong>' + (u.coupon || "None") + '</strong></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><input id="tb-gift-' + k + '" placeholder="Gift name" value="' + (u.gift || "") + '" style="width:160px;margin:0;" /><input id="tb-coup-' + k + '" placeholder="Coupon code" value="' + (u.coupon || "") + '" style="width:135px;margin:0;" /><button type="button" class="btn-orange" onclick="saveTopBuyerReward('' + safeKey + '')">Give Reward</button></div></div>';
           }).join("") || '<div class="muted">Abhi koi buyer order nahi aaya hai.</div>');
         return;
       }
@@ -1094,7 +1224,7 @@
 
       if (id === 11) {
         box.innerHTML = db.products.map(function(p) {
-          return '<div class="row-item"><div><strong>' + p.title + '</strong> (' + p.section + ')<div class="muted">Current Stock: <strong>' + p.stock + '</strong></div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-light" onclick="adjustStock(\'' + p.id + '\', -1)">-1</button><button type="button" class="btn-blue" onclick="adjustStock(\'' + p.id + '\', 1)">+1</button><button type="button" class="btn-green" onclick="adjustStock(\'' + p.id + '\', 10)">+10</button></div></div>';
+          return '<div class="row-item"><div><strong>' + p.title + '</strong> (' + p.section + ')<div class="muted">Current Stock: <strong>' + p.stock + '</strong></div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-light" onclick="adjustStock('' + p.id + '', -1)">-1</button><button type="button" class="btn-blue" onclick="adjustStock('' + p.id + '', 1)">+1</button><button type="button" class="btn-green" onclick="adjustStock('' + p.id + '', 10)">+10</button></div></div>';
         }).join("") || '<div class="muted">No products in inventory.</div>';
         return;
       }
@@ -1111,7 +1241,7 @@
           '</form>' +
           '<h4 style="margin:0 0 8px;">Total Registered Users: ' + m.totalUsers + '</h4>' +
           (db.users.map(function(u) {
-            return '<div class="row-item"><div><strong>' + u.name + '</strong> • ' + u.phone + '<div class="muted">Address: ' + u.address + ' • Gift: ' + (u.gift || "-") + ' • Coupon: ' + (u.coupon || "-") + '</div></div><button type="button" class="btn-red" onclick="deleteUser(\'' + u.id + '\')">Remove</button></div>';
+            return '<div class="row-item"><div><strong>' + u.name + '</strong> • ' + u.phone + '<div class="muted">Address: ' + u.address + ' • Gift: ' + (u.gift || "-") + ' • Coupon: ' + (u.coupon || "-") + '</div></div><button type="button" class="btn-red" onclick="deleteUser('' + u.id + '')">Remove</button></div>';
           }).join("") || '<div class="muted">No users added yet.</div>');
         return;
       }
@@ -1163,8 +1293,8 @@
           '<div class="row-item"><div><strong>Storefront Launch Status</strong><div class="muted">Current Mode: <strong>' + (db.settings.storeOpen ? "OPEN FOR CUSTOMERS" : "MAINTENANCE") + '</strong></div></div><button type="button" class="btn-orange" onclick="toggleStoreOpen()">Toggle Store Status</button></div>' +
           '<div class="row-item"><div>1. MobiKwik UPI Locked</div><span class="badge-pill green">' + LOCKED_UPI + ' ✓</span></div>' +
           '<div class="row-item"><div>2. Dual Number + Password Gate</div><span class="badge-pill green">Active ✓</span></div>' +
-          '<div class="row-item"><div>3. Products & Section Placement</div><span class="badge-pill green">' + m.totalProducts + ' Ready ✓</span></div>' +
-          '<div class="row-item"><div>4. Fast Order & Top Buyer Gifts</div><span class="badge-pill green">Active ✓</span></div>';
+          '<div class="row-item"><div>3. Products & Multi-Images</div><span class="badge-pill green">' + m.totalProducts + ' Ready ✓</span></div>' +
+          '<div class="row-item"><div>4. Shipped / Late / Delivery Date</div><span class="badge-pill green">Active ✓</span></div>';
         return;
       }
 
