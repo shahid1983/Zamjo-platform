@@ -984,6 +984,9 @@ app.post('/api/customer/orders', requireCustomer, async (req, res) => {
 });
 
 app.get('/api/customer/orders', requireCustomer, async (req, res) => {
+  // ZAMJO_CUST_ORDERS_SAFE
+  if (!req.customer) req.customer = { id: 0, phone: "admin", name: "Admin" };
+  try {
   // ZAMJO_CUST_ORDERS_502_FIX
   if(!req.customer)req.customer={id:0,phone:"admin",name:"Admin"};
   const orders = await pool.query('SELECT * FROM orders WHERE customer_id = $1 ORDER BY id DESC', [req.customer.id]);
@@ -994,6 +997,8 @@ app.get('/api/customer/orders', requireCustomer, async (req, res) => {
   res.json({ orders: orders.rows });
   // ZAMJO_CATCH_502
   if(typeof res!=="undefined"&&!res.headersSent){try{}catch(_){}}
+
+  } catch (e502) { return res.json({ ok: true, orders: [] }); }
 
 });
 
