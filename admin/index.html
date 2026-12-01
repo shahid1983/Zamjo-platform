@@ -19,96 +19,30 @@
       --muted: #666c75;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
-
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
     #zamjo-pass-gate {
-      position: fixed;
-      inset: 0;
-      z-index: 999999;
+      position: fixed; inset: 0; z-index: 999999;
       background: linear-gradient(135deg, #172337 0%, #2874f0 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
     }
     .gate-box {
-      width: 100%;
-      max-width: 380px;
-      background: #fff;
-      border-radius: 12px;
-      padding: 26px 22px;
-      box-shadow: 0 20px 45px rgba(0,0,0,0.35);
-      text-align: center;
+      width: 100%; max-width: 380px; background: #fff; border-radius: 12px;
+      padding: 26px 22px; box-shadow: 0 20px 45px rgba(0,0,0,0.35); text-align: center;
     }
-    .gate-logo {
-      font-size: 24px;
-      font-weight: 900;
-      color: var(--fk-blue);
-    }
+    .gate-logo { font-size: 24px; font-weight: 900; color: var(--fk-blue); }
     .gate-logo span { color: var(--fk-orange); }
-
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: var(--fk-blue);
-      color: #fff;
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      position: sticky; top: 0; z-index: 100; background: var(--fk-blue); color: #fff;
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 800;
-      font-size: 16px;
-    }
-    .brand-tag {
-      background: var(--fk-yellow);
-      color: #172337;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 4px;
-    }
-
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; }
+    .brand-tag { background: var(--fk-yellow); color: #172337; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 4px; }
     input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #cfd4dc;
-      border-radius: 6px;
-      font-size: 14px;
-      background: #fff;
-      color: var(--text);
-      margin-bottom: 10px;
-      font-family: inherit;
+      width: 100%; padding: 10px 12px; border: 1px solid #cfd4dc; border-radius: 6px;
+      font-size: 14px; background: #fff; color: var(--text); margin-bottom: 10px; font-family: inherit;
     }
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: #424750;
-      margin-bottom: 4px;
-      text-align: left;
-    }
-    button {
-      border: none;
-      border-radius: 6px;
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-    }
+    label { display: block; font-size: 12px; font-weight: 700; color: #424750; margin-bottom: 4px; text-align: left; }
+    button { border: none; border-radius: 6px; padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
     .btn-blue { background: var(--fk-blue); color: #fff; }
     .btn-orange { background: var(--fk-orange); color: #fff; }
     .btn-yellow { background: var(--fk-yellow); color: #172337; }
@@ -116,162 +50,55 @@
     .btn-red { background: var(--fk-red); color: #fff; }
     .btn-light { background: #fff; color: var(--fk-blue); border: 1px solid #d4d9e2; }
     .btn-dark { background: var(--fk-dark); color: #fff; }
-
-    .drawer-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.55);
-      z-index: 190;
-    }
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 190; }
     .drawer-backdrop.open { display: block; }
     .drawer {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      bottom: 0;
-      width: 295px;
-      max-width: 86vw;
-      background: #fff;
-      z-index: 200;
-      overflow-y: auto;
-      box-shadow: 4px 0 20px rgba(0,0,0,0.25);
+      display: none; position: fixed; top: 0; left: 0; bottom: 0; width: 295px; max-width: 86vw;
+      background: #fff; z-index: 200; overflow-y: auto; box-shadow: 4px 0 20px rgba(0,0,0,0.25);
     }
     .drawer.open { display: block; }
-    .drawer-head {
-      background: var(--fk-dark);
-      color: #fff;
-      padding: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      position: sticky;
-      top: 0;
-    }
+    .drawer-head { background: var(--fk-dark); color: #fff; padding: 14px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; }
     .drawer-list { padding: 8px; }
     .nav-btn {
-      width: 100%;
-      text-align: left;
-      background: #fff;
-      color: var(--text);
-      border: 1px solid transparent;
-      border-bottom: 1px solid #f0f2f5;
-      padding: 10px 12px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      width: 100%; text-align: left; background: #fff; color: var(--text);
+      border: 1px solid transparent; border-bottom: 1px solid #f0f2f5; padding: 10px 12px;
+      border-radius: 6px; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: space-between;
     }
-    .nav-btn.active {
-      background: #eef4ff;
-      color: var(--fk-blue);
-      border-color: #c6dafc;
-      font-weight: 800;
-    }
-
+    .nav-btn.active { background: #eef4ff; color: var(--fk-blue); border-color: #c6dafc; font-weight: 800; }
     .main { max-width: 1080px; margin: 0 auto; padding: 14px; }
     .sec { display: none; }
     .sec.active { display: block; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    .sec-header {
-      border-left: 4px solid var(--fk-blue);
-      padding-left: 12px;
-      margin-bottom: 14px;
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 14px; }
+    .sec-header { border-left: 4px solid var(--fk-blue); padding-left: 12px; margin-bottom: 14px; }
     .sec-header h2 { margin: 0 0 4px; font-size: 18px; color: var(--fk-dark); }
     .muted { color: var(--muted); font-size: 12.5px; }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .kpi-box {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px;
-      border-top: 3px solid var(--fk-blue);
-    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi-box { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 14px; border-top: 3px solid var(--fk-blue); }
     .kpi-box.green { border-top-color: var(--fk-green); }
     .kpi-box.orange { border-top-color: var(--fk-orange); }
     .kpi-box.red { border-top-color: var(--fk-red); }
     .kpi-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
     .kpi-val { font-size: 22px; font-weight: 800; margin-top: 4px; color: var(--fk-dark); }
-
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
-
     .row-item {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
-      margin-bottom: 10px;
-      background: #fafbfc;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px;
+      background: #fafbfc; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
     }
-    .badge-pill {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: #e8f0fe;
-      color: var(--fk-blue);
-    }
+    .badge-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #e8f0fe; color: var(--fk-blue); }
     .badge-pill.sale { background: #fff0e6; color: var(--fk-orange); }
     .badge-pill.green { background: #e6f6ec; color: var(--fk-green); }
     .badge-pill.red { background: #ffeaea; color: var(--fk-red); }
     .badge-pill.late { background: #fff4cc; color: #9a5b00; }
-
     .thumb-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
     .thumb-img { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; border: 1px solid #d4d9e2; }
-
-    .quick-strip {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 12px;
-    }
-    .quick-chip {
-      white-space: nowrap;
-      background: #fff;
-      border: 1px solid #d4d9e2;
-      color: var(--fk-dark);
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-    }
+    .quick-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; }
+    .quick-chip { white-space: nowrap; background: #fff; border: 1px solid #d4d9e2; color: var(--fk-dark); padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
     .quick-chip.active { background: var(--fk-blue); color: #fff; border-color: var(--fk-blue); }
-    .webhook-box {
-      background: #172337;
-      color: #e2e8f0;
-      padding: 12px;
-      border-radius: 8px;
-      font-family: monospace;
-      font-size: 12px;
-      word-break: break-all;
-    }
+    .webhook-box { background: #172337; color: #e2e8f0; padding: 12px; border-radius: 8px; font-family: monospace; font-size: 12px; word-break: break-all; }
   </style>
 </head>
 <body>
-
   <div id="zamjo-pass-gate">
     <div class="gate-box">
       <div class="gate-logo">ZAMJO <span>Seller Hub</span></div>
@@ -281,27 +108,27 @@
         <label for="zamjo-gate-pass">Password</label>
         <input id="zamjo-gate-pass" type="password" value="******" />
         <div id="zamjo-gate-err" style="display:none;color:#ff4343;font-size:12px;margin-bottom:10px;font-weight:700;">Number ya Password galat hai!</div>
-        <button type="button" id="zamjo-gate-btn" onclick="unlockSellerHub()" class="btn-blue" style="width:100%;padding:12px;font-size:15px;">Login to Seller Hub</button>
+        <button type="button" id="zamjo-gate-btn" class="btn-blue" style="width:100%;padding:12px;font-size:15px;">Login to Seller Hub</button>
       </div>
     </div>
   </div>
 
   <header class="topbar">
     <div style="display:flex;align-items:center;gap:10px;">
-      <button type="button" id="menu-toggle-btn" class="btn-light" style="padding:7px 11px;font-size:16px;" onclick="toggleDrawer()">☰</button>
+      <button type="button" id="menu-toggle-btn" class="btn-light" style="padding:7px 11px;font-size:16px;">☰</button>
       <div class="brand">ZAMJO <span class="brand-tag">SELLER HUB • 21 SECTIONS</span></div>
     </div>
     <div style="display:flex;gap:8px;">
-      <button type="button" id="top-sync-btn" class="btn-yellow" onclick="syncBackend(true)">↻ Sync</button>
-      <button type="button" id="top-store-btn" class="btn-orange" onclick="openStoreTab()">Store ↗</button>
+      <button type="button" id="top-sync-btn" class="btn-yellow">↻ Sync</button>
+      <button type="button" id="top-store-btn" class="btn-orange">Store ↗</button>
     </div>
   </header>
 
-  <div class="drawer-backdrop" id="drawerBg" onclick="toggleDrawer(false)"></div>
+  <div class="drawer-backdrop" id="drawerBg"></div>
   <aside class="drawer" id="drawer">
     <div class="drawer-head">
       <strong>ALL 21 SELLER SECTIONS</strong>
-      <button type="button" class="btn-red" style="padding:5px 10px;" onclick="toggleDrawer(false)">✕</button>
+      <button type="button" id="drawer-close-btn" class="btn-red" style="padding:5px 10px;">✕</button>
     </div>
     <div class="drawer-list" id="drawerList"></div>
   </aside>
@@ -312,12 +139,13 @@
   </main>
 
   <script>
+  (function() {
     var API_BASE = "https://zamjo-platform.onrender.com";
     var LOCKED_UPI = "9873958438@mbk";
 
     function getAuthCreds() {
       try {
-        var raw = localStorage.getItem("zamjo_fk_creds_v6");
+        var raw = localStorage.getItem("zamjo_fk_creds_v8");
         if (raw) {
           var parsed = JSON.parse(raw);
           if (parsed && parsed.number && parsed.password) return parsed;
@@ -327,7 +155,7 @@
     }
 
     function setAuthCreds(number, password) {
-      localStorage.setItem("zamjo_fk_creds_v6", JSON.stringify({ number: number, password: password }));
+      localStorage.setItem("zamjo_fk_creds_v8", JSON.stringify({ number: number, password: password }));
     }
 
     function unlockSellerHub() {
@@ -335,24 +163,15 @@
       var passEl = document.getElementById("zamjo-gate-pass");
       var errEl = document.getElementById("zamjo-gate-err");
       var gateEl = document.getElementById("zamjo-pass-gate");
-
       var enteredNum = numEl ? String(numEl.value || "").trim() : "";
       var enteredPass = passEl ? String(passEl.value || "").trim() : "";
       var creds = getAuthCreds();
-
       if (enteredNum === creds.number && enteredPass === creds.password) {
         if (errEl) errEl.style.display = "none";
         if (gateEl) gateEl.style.display = "none";
-      } else {
-        if (errEl) {
-          errEl.textContent = "Galat Number ya Password!";
-          errEl.style.display = "block";
-        }
+      } else if (errEl) {
+        errEl.style.display = "block";
       }
-    }
-
-    function openStoreTab() {
-      window.open(API_BASE, "_blank");
     }
 
     var SECTIONS_21 = [
@@ -380,53 +199,35 @@
     ];
 
     var STORE_SECTIONS = [
-      "Trending Deals",
-      "Flash Sale (Limited Stock)",
-      "Under ₹199 Store",
-      "Under ₹499 Best Sellers",
-      "Daily Essentials",
-      "Electronics & Gadgets",
-      "Fashion & Accessories",
-      "Home & Kitchen",
-      "New Launch Specials"
+      "Trending Deals", "Flash Sale (Limited Stock)", "Under ₹199 Store", "Under ₹499 Best Sellers",
+      "Daily Essentials", "Electronics & Gadgets", "Fashion & Accessories", "Home & Kitchen", "New Launch Specials"
     ];
 
     function loadJSON(key, fallback) {
-      try {
-        var raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (e) {
-        return fallback;
-      }
+      try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
     }
 
     var db = {
-      products: loadJSON("zamjo_fk_products_v6", []),
-      orders: loadJSON("zamjo_fk_orders_v6", []),
-      users: loadJSON("zamjo_fk_users_v6", []),
-      coupons: loadJSON("zamjo_fk_coupons_v6", []),
-      webhookLogs: loadJSON("zamjo_fk_wh_logs_v6", [
-        { time: "Ready", event: "WEBHOOK_READY", amount: 0, utr: "9873958438@mbk", status: "LISTENING" }
-      ]),
-      settings: loadJSON("zamjo_fk_settings_v6", {
-        defaultDelivery: 40,
-        defaultPackaging: 10,
-        freeDeliveryAbove: 499,
-        bannerTitle: "ZAMJO GRAND LAUNCH SALE IS LIVE!",
-        bannerSub: "Fast Dispatch • Prepaid UPI • Top Buyers Get Exclusive Gifts",
-        storeOpen: true,
-        webhookSecret: "zamjo_mbk_live_2026"
+      products: loadJSON("zamjo_fk_products_v8", []),
+      orders: loadJSON("zamjo_fk_orders_v8", []),
+      users: loadJSON("zamjo_fk_users_v8", []),
+      coupons: loadJSON("zamjo_fk_coupons_v8", []),
+      webhookLogs: loadJSON("zamjo_fk_wh_logs_v8", [{ time: "Ready", event: "WEBHOOK_READY", amount: 0, utr: "9873958438@mbk", status: "LISTENING" }]),
+      settings: loadJSON("zamjo_fk_settings_v8", {
+        defaultDelivery: 40, defaultPackaging: 10, freeDeliveryAbove: 499,
+        bannerTitle: "ZAMJO GRAND LAUNCH SALE IS LIVE!", bannerSub: "Fast Dispatch • Prepaid UPI • Top Buyers Get Exclusive Gifts",
+        storeOpen: true, webhookSecret: "zamjo_mbk_live_2026"
       }),
       activeSec: 1
     };
 
     function saveDB() {
-      localStorage.setItem("zamjo_fk_products_v6", JSON.stringify(db.products));
-      localStorage.setItem("zamjo_fk_orders_v6", JSON.stringify(db.orders));
-      localStorage.setItem("zamjo_fk_users_v6", JSON.stringify(db.users));
-      localStorage.setItem("zamjo_fk_coupons_v6", JSON.stringify(db.coupons));
-      localStorage.setItem("zamjo_fk_wh_logs_v6", JSON.stringify(db.webhookLogs));
-      localStorage.setItem("zamjo_fk_settings_v6", JSON.stringify(db.settings));
+      localStorage.setItem("zamjo_fk_products_v8", JSON.stringify(db.products));
+      localStorage.setItem("zamjo_fk_orders_v8", JSON.stringify(db.orders));
+      localStorage.setItem("zamjo_fk_users_v8", JSON.stringify(db.users));
+      localStorage.setItem("zamjo_fk_coupons_v8", JSON.stringify(db.coupons));
+      localStorage.setItem("zamjo_fk_wh_logs_v8", JSON.stringify(db.webhookLogs));
+      localStorage.setItem("zamjo_fk_settings_v8", JSON.stringify(db.settings));
     }
 
     function getDefaultDeliveryDate(daysAhead) {
@@ -439,8 +240,7 @@
       if (!o || o.status === "Cancelled" || o.status === "Delivered") return false;
       if (o.isLateManual) return true;
       if (!o.deliveryDate) return false;
-      var todayStr = new Date().toISOString().split("T")[0];
-      return String(o.deliveryDate) < todayStr;
+      return String(o.deliveryDate) < new Date().toISOString().split("T")[0];
     }
 
     function isOrderShipped(o) {
@@ -462,54 +262,14 @@
       document.querySelectorAll(".sec").forEach(function(s) { s.classList.remove("active"); });
       document.querySelectorAll(".nav-btn").forEach(function(b) { b.classList.remove("active"); });
       document.querySelectorAll(".quick-chip").forEach(function(c) { c.classList.remove("active"); });
-
       var secEl = document.getElementById("sec-" + num);
       var navEl = document.getElementById("nav-" + num);
       var chipEl = document.getElementById("chip-" + num);
       if (secEl) secEl.classList.add("active");
       if (navEl) navEl.classList.add("active");
       if (chipEl) chipEl.classList.add("active");
-
       renderSection(num);
       toggleDrawer(false);
-    }
-
-    function initScaffold() {
-      var drawerList = document.getElementById("drawerList");
-      var quickStrip = document.getElementById("quickStrip");
-      var container = document.getElementById("sectionsContainer");
-      drawerList.innerHTML = "";
-      quickStrip.innerHTML = "";
-      container.innerHTML = "";
-
-      var quickIds = [1, 2, 4, 5, 6, 7, 8, 9, 12, 21];
-      quickIds.forEach(function(qid) {
-        var s = SECTIONS_21.find(function(x) { return x.id === qid; });
-        if (!s) return;
-        var chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "quick-chip" + (qid === 1 ? " active" : "");
-        chip.id = "chip-" + qid;
-        chip.textContent = s.title;
-        chip.addEventListener("click", function() { openSec(qid); });
-        quickStrip.appendChild(chip);
-      });
-
-      SECTIONS_21.forEach(function(s) {
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "nav-btn" + (s.id === 1 ? " active" : "");
-        btn.id = "nav-" + s.id;
-        btn.innerHTML = "<span>" + s.title + "</span><span style='color:#9ca3af;'>›</span>";
-        btn.addEventListener("click", function() { openSec(s.id); });
-        drawerList.appendChild(btn);
-
-        var sec = document.createElement("section");
-        sec.className = "sec" + (s.id === 1 ? " active" : "");
-        sec.id = "sec-" + s.id;
-        sec.innerHTML = '<div class="card"><div class="sec-header"><h2>' + s.title + '</h2><div class="muted">' + s.sub + '</div></div><div id="sec-body-' + s.id + '"></div></div>';
-        container.appendChild(sec);
-      });
     }
 
     function getMetrics() {
@@ -519,16 +279,11 @@
       var shippedOrders = db.orders.filter(function(o) { return isOrderShipped(o); });
       var totalRevenue = validOrders.reduce(function(sum, o) { return sum + Number(o.totalAmount || 0); }, 0);
       var totalProfit = validOrders.reduce(function(sum, o) { return sum + Number(o.netProfit || 0); }, 0);
-      var uniquePhones = new Set(
-        db.users.map(function(u) { return u.phone; }).concat(db.orders.map(function(o) { return o.phone; })).filter(Boolean)
-      );
-      var totalUsers = Math.max(db.users.length, uniquePhones.size);
+      var uniquePhones = new Set(db.users.map(function(u) { return u.phone; }).concat(db.orders.map(function(o) { return o.phone; })).filter(Boolean));
       var totalStock = db.products.reduce(function(sum, p) { return sum + Number(p.stock || 0); }, 0);
-
       return {
-        totalUsers: totalUsers,
+        totalUsers: Math.max(db.users.length, uniquePhones.size),
         totalOrders: db.orders.length,
-        activeOrders: validOrders.length,
         cancelledCount: cancelledOrders.length,
         lateCount: lateOrders.length,
         shippedCount: shippedOrders.length,
@@ -557,246 +312,11 @@
       }));
     }
 
-    async function handleAddProduct() {
-      var titleEl = document.getElementById("prd-title");
-      var title = titleEl ? titleEl.value.trim() : "";
-      if (!title) {
-        alert("Product Name likhein!");
-        return;
-      }
-
-      var baseCost = Number(document.getElementById("prd-cost").value || 0);
-      var price = Number(document.getElementById("prd-price").value || 0);
-      var deliveryFee = Number(document.getElementById("prd-del").value || 0);
-      var packagingFee = Number(document.getElementById("prd-pkg").value || 0);
-      var stock = Number(document.getElementById("prd-stock").value || 0);
-      var section = document.getElementById("prd-sec").value;
-      var isSale = Boolean(document.getElementById("prd-sale").checked);
-
-      var rawUrls = (document.getElementById("prd-imgs").value || "")
-        .split(/[
-,]+/)
-        .map(function(u) { return u.trim(); })
-        .filter(Boolean);
-
-      var fileInput = document.getElementById("prd-img-files");
-      var uploadedImgs = (fileInput && fileInput.files && fileInput.files.length)
-        ? (await readFilesAsDataUrls(fileInput.files)).filter(Boolean)
-        : [];
-
-      var images = rawUrls.concat(uploadedImgs);
-
-      var prod = {
-        id: "PRD-" + Date.now().toString().slice(-6),
-        title: title,
-        baseCost: baseCost,
-        price: price,
-        deliveryFee: deliveryFee,
-        packagingFee: packagingFee,
-        stock: stock,
-        section: section,
-        isSale: isSale,
-        images: images,
-        createdAt: new Date().toLocaleString("en-IN")
-      };
-
-      db.products.unshift(prod);
-      saveDB();
-
-      fetch(API_BASE + "/api/admin/products", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: prod.title,
-          name: prod.title,
-          price: prod.price,
-          base_cost: prod.baseCost,
-          delivery_fee: prod.deliveryFee,
-          packaging_fee: prod.packagingFee,
-          stock: prod.stock,
-          section: prod.section,
-          category: prod.section,
-          is_sale: prod.isSale,
-          images: prod.images,
-          image_url: prod.images[0] || ""
-        })
-      }).catch(function() {});
-
-      renderSection(2);
-      alert("Product (" + images.length + " photos) add ho gaya!");
-    }
-
-    function updateProductSection(id, newSec) {
-      var p = db.products.find(function(x) { return x.id === id; });
-      if (p) {
-        p.section = newSec;
-        saveDB();
-        renderSection(db.activeSec);
-      }
-    }
-
-    function adjustStock(id, delta) {
-      var p = db.products.find(function(x) { return x.id === id; });
-      if (p) {
-        p.stock = Math.max(0, Number(p.stock || 0) + delta);
-        saveDB();
-        renderSection(db.activeSec);
-      }
-    }
-
-    function deleteProduct(id) {
-      if (!confirm("Delete this product?")) return;
-      db.products = db.products.filter(function(x) { return x.id !== id; });
-      saveDB();
-      fetch(API_BASE + "/api/admin/products/" + encodeURIComponent(id), { method: "DELETE" }).catch(function() {});
-      renderSection(db.activeSec);
-    }
-
-    function handleFastOrder() {
-      var buyerName = (document.getElementById("ord-name").value || "").trim();
-      var phone = (document.getElementById("ord-phone").value || "").trim();
-      if (!buyerName || !phone) {
-        alert("Customer Name aur Phone Number bharein!");
-        return;
-      }
-
-      var address = (document.getElementById("ord-addr").value || "").trim();
-      var productId = document.getElementById("ord-prd").value;
-      var qty = Math.max(1, Number(document.getElementById("ord-qty").value || 1));
-      var status = document.getElementById("ord-status").value;
-      var deliveryDate = document.getElementById("ord-del-date").value || getDefaultDeliveryDate(4);
-      var isLateManual = Boolean(document.getElementById("ord-late").checked);
-
-      var prd = db.products.find(function(p) { return p.id === productId; });
-      var itemTitle = prd ? prd.title : ((document.getElementById("ord-custom-item").value || "").trim() || "ZAMJO Product");
-      var itemPrice = prd ? Number(prd.price) : Number(document.getElementById("ord-custom-price").value || 0);
-      var delFee = prd ? Number(prd.deliveryFee) : Number(db.settings.defaultDelivery || 0);
-      var pkgFee = prd ? Number(prd.packagingFee) : Number(db.settings.defaultPackaging || 0);
-      var cost = prd ? Number(prd.baseCost) : 0;
-
-      var totalAmount = (itemPrice * qty) + delFee + pkgFee;
-      var netProfit = (itemPrice - cost) * qty;
-
-      if (prd) {
-        prd.stock = Math.max(0, Number(prd.stock || 0) - qty);
-      }
-
-      var user = db.users.find(function(u) { return u.phone === phone; });
-      if (!user) {
-        user = {
-          id: "USR-" + Date.now().toString().slice(-5),
-          name: buyerName,
-          phone: phone,
-          address: address || "-",
-          gift: "",
-          coupon: "",
-          blocked: false
-        };
-        db.users.unshift(user);
-      } else if (address) {
-        user.address = address;
-      }
-
-      var order = {
-        id: "ZMJ-" + Date.now().toString().slice(-6),
-        buyerName: buyerName,
-        phone: phone,
-        address: address || "-",
-        itemTitle: itemTitle,
-        qty: qty,
-        totalAmount: totalAmount,
-        deliveryFee: delFee,
-        packagingFee: pkgFee,
-        netProfit: netProfit,
-        status: status,
-        deliveryDate: deliveryDate,
-        isLateManual: isLateManual,
-        courier: "Express Local / Delhivery",
-        awb: "AWB" + Math.floor(100000 + Math.random() * 900000),
-        cancelReason: "",
-        createdAt: new Date().toLocaleString("en-IN")
-      };
-
-      db.orders.unshift(order);
-      saveDB();
-
-      fetch(API_BASE + "/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(order)
-      }).catch(function() {});
-
-      renderSection(5);
-      alert("Order add ho gaya! Delivery Date: " + deliveryDate);
-    }
-
-    function changeOrderStatus(id, status) {
-      var o = db.orders.find(function(x) { return x.id === id; });
-      if (!o) return;
-      if (status === "Cancelled" && o.status !== "Cancelled") {
-        var reason = prompt("Cancel reason likhein:", "Customer requested cancellation") || "Cancelled by Admin";
-        o.cancelReason = reason;
-      }
-      if (status === "Shipped" || status === "Delivered") {
-        o.isLateManual = false;
-      }
-      o.status = status;
-      saveDB();
-      renderSection(db.activeSec);
-    }
-
-    function toggleOrderLate(id) {
-      var o = db.orders.find(function(x) { return x.id === id; });
-      if (!o) return;
-      o.isLateManual = !Boolean(o.isLateManual);
-      saveDB();
-      renderSection(db.activeSec);
-    }
-
-    function editDeliveryDate(id) {
-      var o = db.orders.find(function(x) { return x.id === id; });
-      if (!o) return;
-      var nextDate = prompt("New Expected Delivery Date (YYYY-MM-DD):", o.deliveryDate || getDefaultDeliveryDate(4));
-      if (!nextDate) return;
-      o.deliveryDate = nextDate.trim();
-      saveDB();
-      renderSection(db.activeSec);
-    }
-
-    function updateShippingInfo(id) {
-      var o = db.orders.find(function(x) { return x.id === id; });
-      if (!o) return;
-      var courier = prompt("Courier Partner Name:", o.courier || "Delhivery");
-      if (courier === null) return;
-      var awb = prompt("Tracking / AWB Number:", o.awb || "");
-      if (awb === null) return;
-      var delDate = prompt("Delivery Date (YYYY-MM-DD):", o.deliveryDate || getDefaultDeliveryDate(3));
-      if (delDate && delDate.trim()) o.deliveryDate = delDate.trim();
-      o.courier = courier.trim() || o.courier;
-      o.awb = awb.trim() || o.awb;
-      o.status = "Shipped";
-      o.isLateManual = false;
-      saveDB();
-      renderSection(db.activeSec);
-    }
-
-    function deleteOrder(id) {
-      if (!confirm("Is order ko permanently delete karein?")) return;
-      db.orders = db.orders.filter(function(x) { return x.id !== id; });
-      saveDB();
-      renderSection(db.activeSec);
-    }
-
     function renderOrderCard(o) {
       var shipped = isOrderShipped(o);
       var late = isOrderLate(o);
-      var shipBadge = shipped
-        ? '<span class="badge-pill green">SHIPPED ✓</span>'
-        : (o.status === "Cancelled" ? '<span class="badge-pill red">CANCELLED</span>' : '<span class="badge-pill">NOT SHIPPED</span>');
-      var lateBadge = late
-        ? '<span class="badge-pill late">⚠ LATE ORDER</span>'
-        : '<span class="badge-pill green">ON TIME</span>';
-
+      var shipBadge = shipped ? '<span class="badge-pill green">SHIPPED ✓</span>' : (o.status === "Cancelled" ? '<span class="badge-pill red">CANCELLED</span>' : '<span class="badge-pill">NOT SHIPPED</span>');
+      var lateBadge = late ? '<span class="badge-pill late">⚠ LATE ORDER</span>' : '<span class="badge-pill green">ON TIME</span>';
       return (
         '<div class="row-item">' +
           '<div>' +
@@ -806,190 +326,235 @@
             '<div class="muted">Address: ' + o.address + '</div>' +
           '</div>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-            '<button type="button" class="btn-blue" onclick="changeOrderStatus('' + o.id + '','Shipped')">Mark Shipped</button>' +
-            '<button type="button" class="btn-green" onclick="updateShippingInfo('' + o.id + '')">Ship / Date / AWB</button>' +
-            '<button type="button" class="btn-yellow" onclick="editDeliveryDate('' + o.id + '')">Delivery Date</button>' +
-            '<button type="button" class="btn-dark" onclick="toggleOrderLate('' + o.id + '')">' + (late ? 'Unmark Late' : 'Mark Late') + '</button>' +
-            '<button type="button" class="btn-light" onclick="changeOrderStatus('' + o.id + '','Cancelled')">Cancel</button>' +
-            '<button type="button" class="btn-red" onclick="deleteOrder('' + o.id + '')">Delete</button>' +
+            '<button type="button" class="btn-blue" data-ord-ship="' + o.id + '">Mark Shipped</button>' +
+            '<button type="button" class="btn-green" data-ord-awb="' + o.id + '">Ship / Date / AWB</button>' +
+            '<button type="button" class="btn-yellow" data-ord-date="' + o.id + '">Delivery Date</button>' +
+            '<button type="button" class="btn-dark" data-ord-late="' + o.id + '">' + (late ? 'Unmark Late' : 'Mark Late') + '</button>' +
+            '<button type="button" class="btn-light" data-ord-cancel="' + o.id + '">Cancel</button>' +
+            '<button type="button" class="btn-red" data-ord-del="' + o.id + '">Delete</button>' +
           '</div>' +
         '</div>'
       );
     }
 
-    function handleAddUser() {
-      var name = (document.getElementById("usr-name").value || "").trim();
-      var phone = (document.getElementById("usr-phone").value || "").trim();
-      var address = (document.getElementById("usr-addr").value || "").trim();
-      if (!name || !phone) {
-        alert("Name aur Phone bharein!");
-        return;
-      }
+    function wireSectionControls(id) {
+      var box = document.getElementById("sec-body-" + id);
+      if (!box) return;
 
-      db.users.unshift({
-        id: "USR-" + Date.now().toString().slice(-5),
-        name: name,
-        phone: phone,
-        address: address || "-",
-        gift: "",
-        coupon: "",
-        blocked: false
+      box.querySelectorAll("[data-open-sec]").forEach(function(b) {
+        b.addEventListener("click", function() { openSec(b.getAttribute("data-open-sec")); });
       });
-      saveDB();
-      renderSection(12);
-    }
 
-    function deleteUser(id) {
-      if (!confirm("Delete user?")) return;
-      db.users = db.users.filter(function(u) { return u.id !== id; });
-      saveDB();
-      renderSection(12);
-    }
-
-    function saveTopBuyerReward(phoneOrName) {
-      var key = encodeURIComponent(phoneOrName);
-      var giftVal = (document.getElementById("tb-gift-" + key) ? document.getElementById("tb-gift-" + key).value : "").trim();
-      var coupVal = (document.getElementById("tb-coup-" + key) ? document.getElementById("tb-coup-" + key).value : "").trim();
-
-      var user = db.users.find(function(u) { return u.phone === phoneOrName || u.name === phoneOrName; });
-      if (!user) {
-        user = {
-          id: "USR-" + Date.now().toString().slice(-5),
-          name: phoneOrName,
-          phone: phoneOrName,
-          address: "-",
-          gift: giftVal,
-          coupon: coupVal,
-          blocked: false
-        };
-        db.users.unshift(user);
-      } else {
-        user.gift = giftVal;
-        user.coupon = coupVal;
-      }
-
-      if (coupVal && !db.coupons.find(function(c) { return c.code === coupVal; })) {
-        db.coupons.unshift({
-          code: coupVal,
-          discount: "Top Buyer Special Gift",
-          assignedTo: user.name,
-          active: true
+      var addPrdBtn = document.getElementById("save-prd-btn");
+      if (addPrdBtn) {
+        addPrdBtn.addEventListener("click", async function() {
+          var title = (document.getElementById("prd-title").value || "").trim();
+          if (!title) return alert("Product Name likhein!");
+          var rawUrls = (document.getElementById("prd-imgs").value || "").split(/[\n,]+/).map(function(u) { return u.trim(); }).filter(Boolean);
+          var fileInput = document.getElementById("prd-img-files");
+          var uploadedImgs = (fileInput && fileInput.files && fileInput.files.length) ? (await readFilesAsDataUrls(fileInput.files)).filter(Boolean) : [];
+          var images = rawUrls.concat(uploadedImgs);
+          db.products.unshift({
+            id: "PRD-" + Date.now().toString().slice(-6),
+            title: title,
+            baseCost: Number(document.getElementById("prd-cost").value || 0),
+            price: Number(document.getElementById("prd-price").value || 0),
+            deliveryFee: Number(document.getElementById("prd-del").value || 0),
+            packagingFee: Number(document.getElementById("prd-pkg").value || 0),
+            stock: Number(document.getElementById("prd-stock").value || 0),
+            section: document.getElementById("prd-sec").value,
+            isSale: Boolean(document.getElementById("prd-sale").checked),
+            images: images
+          });
+          saveDB();
+          renderSection(2);
+          alert("Product (" + images.length + " photos) add ho gaya!");
         });
       }
 
-      saveDB();
-      renderSection(8);
-      alert("Top Buyer ke liye Gift / Coupon save ho gaya!");
-    }
-
-    function handleUpdateCredentials() {
-      var oldPass = (document.getElementById("chg-old-pass").value || "").trim();
-      var newNum = (document.getElementById("chg-new-num").value || "").trim();
-      var newPass = (document.getElementById("chg-new-pass").value || "").trim();
-      var creds = getAuthCreds();
-
-      if (oldPass !== creds.password) {
-        alert("Purana password galat hai!");
-        return;
-      }
-      if (!newNum || !newPass) {
-        alert("Number aur Password dono bharein!");
-        return;
-      }
-      setAuthCreds(newNum, newPass);
-      renderSection(21);
-      alert("Number aur Password update ho gaya!");
-    }
-
-    function lockPanelNow() {
-      var gate = document.getElementById("zamjo-pass-gate");
-      if (gate) gate.style.display = "flex";
-    }
-
-    function testWebhookNow() {
-      var amount = Number(document.getElementById("wh-test-amt") ? document.getElementById("wh-test-amt").value : 299);
-      var utr = ((document.getElementById("wh-test-utr") ? document.getElementById("wh-test-utr").value : "") || ("UTR" + Date.now().toString().slice(-8))).trim();
-
-      db.webhookLogs.unshift({
-        time: new Date().toLocaleTimeString("en-IN"),
-        event: "MOBIKWIK_UPI_CREDITED",
-        amount: amount,
-        utr: utr,
-        upi: LOCKED_UPI,
-        status: "VERIFIED"
+      box.querySelectorAll("[data-prd-restock]").forEach(function(b) {
+        b.addEventListener("click", function() {
+          var pid = b.getAttribute("data-prd-restock");
+          var p = db.products.find(function(x) { return x.id === pid; });
+          if (p) { p.stock = Number(p.stock || 0) + 5; saveDB(); renderSection(id); }
+        });
       });
-      saveDB();
 
-      fetch(API_BASE + "/api/webhooks/mobikwik", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          upi: LOCKED_UPI,
-          amount: amount,
-          utr: utr,
-          secret: db.settings.webhookSecret
-        })
-      }).catch(function() {});
+      box.querySelectorAll("[data-prd-sold]").forEach(function(b) {
+        b.addEventListener("click", function() {
+          var pid = b.getAttribute("data-prd-sold");
+          var p = db.products.find(function(x) { return x.id === pid; });
+          if (p) { p.stock = Math.max(0, Number(p.stock || 0) - 1); saveDB(); renderSection(id); }
+        });
+      });
 
-      renderSection(9);
-      alert("Webhook test event logged for " + LOCKED_UPI);
-    }
+      box.querySelectorAll("[data-prd-del]").forEach(function(b) {
+        b.addEventListener("click", function() {
+          var pid = b.getAttribute("data-prd-del");
+          db.products = db.products.filter(function(x) { return x.id !== pid; });
+          saveDB();
+          renderSection(id);
+        });
+      });
 
-    function syncBackend(showToast) {
-      fetch(API_BASE + "/api/products")
-        .then(function(res) { return res.ok ? res.json() : null; })
-        .then(function(data) {
-          if (!data) return;
-          var list = Array.isArray(data) ? data : (data.products || []);
-          if (list.length && db.products.length === 0) {
-            db.products = list.map(function(item, idx) {
-              var imgs = Array.isArray(item.images) ? item.images : (item.image_url ? [item.image_url] : []);
-              return {
-                id: String(item.id || ("PRD-" + idx)),
-                title: item.title || item.name || "Product",
-                baseCost: Number(item.base_cost || 0),
-                price: Number(item.price || 0),
-                deliveryFee: Number(item.delivery_fee || 0),
-                packagingFee: Number(item.packaging_fee || 0),
-                stock: Number(item.stock !== undefined ? item.stock : 10),
-                section: item.section || item.category || "Trending Deals",
-                isSale: Boolean(item.is_sale),
-                images: imgs
-              };
-            });
-            saveDB();
+      box.querySelectorAll("[data-prd-sec]").forEach(function(sel) {
+        sel.addEventListener("change", function() {
+          var pid = sel.getAttribute("data-prd-sec");
+          var p = db.products.find(function(x) { return x.id === pid; });
+          if (p) { p.section = sel.value; saveDB(); renderSection(id); }
+        });
+      });
+
+      var fastOrdBtn = document.getElementById("create-fast-ord-btn");
+      if (fastOrdBtn) {
+        fastOrdBtn.addEventListener("click", function() {
+          var buyerName = (document.getElementById("ord-name").value || "").trim();
+          var phone = (document.getElementById("ord-phone").value || "").trim();
+          if (!buyerName || !phone) return alert("Customer Name aur Phone Number bharein!");
+          var address = (document.getElementById("ord-addr").value || "").trim();
+          var productId = document.getElementById("ord-prd").value;
+          var qty = Math.max(1, Number(document.getElementById("ord-qty").value || 1));
+          var status = document.getElementById("ord-status").value;
+          var deliveryDate = document.getElementById("ord-del-date").value || getDefaultDeliveryDate(4);
+          var isLateManual = Boolean(document.getElementById("ord-late").checked);
+          var prd = db.products.find(function(p) { return p.id === productId; });
+          var itemTitle = prd ? prd.title : ((document.getElementById("ord-custom-item").value || "").trim() || "ZAMJO Product");
+          var itemPrice = prd ? Number(prd.price) : Number(document.getElementById("ord-custom-price").value || 0);
+          var delFee = prd ? Number(prd.deliveryFee) : Number(db.settings.defaultDelivery || 0);
+          var pkgFee = prd ? Number(prd.packagingFee) : Number(db.settings.defaultPackaging || 0);
+          var cost = prd ? Number(prd.baseCost) : 0;
+          if (prd) prd.stock = Math.max(0, Number(prd.stock || 0) - qty);
+          if (!db.users.some(function(u) { return u.phone === phone; })) {
+            db.users.unshift({ id: "USR-" + Date.now().toString().slice(-5), name: buyerName, phone: phone, address: address || "-", gift: "", coupon: "" });
           }
-        })
-        .catch(function() {})
-        .finally(function() {
-          renderSection(db.activeSec);
-          if (showToast) alert("Synced!");
+          db.orders.unshift({
+            id: "ZMJ-" + Date.now().toString().slice(-6),
+            buyerName: buyerName, phone: phone, address: address || "-",
+            itemTitle: itemTitle, qty: qty,
+            totalAmount: (itemPrice * qty) + delFee + pkgFee,
+            deliveryFee: delFee, packagingFee: pkgFee,
+            netProfit: (itemPrice - cost) * qty,
+            status: status, deliveryDate: deliveryDate, isLateManual: isLateManual,
+            courier: "Delhivery", awb: "AWB" + Math.floor(100000 + Math.random() * 900000)
+          });
+          saveDB();
+          renderSection(5);
+          alert("Order add ho gaya! Delivery Date: " + deliveryDate);
         });
-    }
+      }
 
-    function exportOrdersCSV() {
-      var rows = [
-        ["OrderID", "Buyer", "Phone", "Item", "Qty", "Total", "DeliveryFee", "PackagingFee", "Profit", "Status", "Shipped", "Late", "DeliveryDate", "Courier", "AWB"]
-      ];
-      db.orders.forEach(function(o) {
-        rows.push([
-          o.id, o.buyerName, o.phone, o.itemTitle, o.qty, o.totalAmount,
-          o.deliveryFee, o.packagingFee, o.netProfit, o.status,
-          isOrderShipped(o) ? "YES" : "NO", isOrderLate(o) ? "YES" : "NO",
-          o.deliveryDate || "", o.courier, o.awb
-        ]);
+      box.querySelectorAll("[data-ord-ship]").forEach(function(b) {
+        b.addEventListener("click", function() {
+          var o = db.orders.find(function(x) { return x.id === b.getAttribute("data-ord-ship"); });
+          if (o) { o.status = "Shipped"; o.isLateManual = false; saveDB(); renderSection(id); }
+        });
       });
-      var csv = rows.map(function(r) {
-        return r.map(function(v) {
-          return '"' + String(v !== undefined && v !== null ? v : "").replace(/"/g, '""') + '"';
-        }).join(",");
-      }).join("
-");
-      var blob = new Blob([csv], { type: "text/csv" });
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "zamjo-orders-report.csv";
-      a.click();
+
+      box.querySelectorAll("[data-ord-awb]").forEach(function(b) {
+        b.addEventListener("click", function() {
+          var o = db.orders.find(function(x) { return x.id === b.getAttribute("data-ord-awb"); });
+          if (!o) return;
+          var c = prompt("Courier:", o.courier || "Delhivery");
+          if (c === null) return;
+          var a = prompt("AWB:", o.awb || "");
+          if (a === null) return;
+          var d = prompt("Delivery Date (YYYY-MM-DD):", o.deliveryDate || getDefaultDeliveryDate(3));
+          if (d && d.trim()) o.deliveryDate = d.trim();
+          o.courier = c.trim() || o.courier;
+          o.awb = a.trim() || o.awb;
+          o.status = "Shipped";
+          o.isLateManual = false;
+          saveDB();
+          renderSection(id);
+        });
+      });
+
+      box.querySelectorAll("[data-ord-date]").forEach(function(b) {
+        b.addEventListener("click", function() {
+          var o = db.orders.find(function(x) { return x.id === b.getAttribute("data-ord-date"); });
+          if (!o) return;
+          var d = prompt("Delivery Date (YYYY-MM-DD):", o.deliveryDate || getDefaultDeliveryDate(4));
+          if (d && d.trim()) { o.deliveryDate = d.trim(); saveDB(); renderSection(id); }
+        });
+      });
+
+      box.querySelectorAll("[data-ord-late]").forEach(function(b) {
+        b.addEventListener("click", function() {
+          var o = db.orders.find(function(x) { return x.id === b.getAttribute("data-ord-late"); });
+          if (o) { o.isLateManual = !Boolean(o.isLateManual); saveDB(); renderSection(id); }
+        });
+      });
+
+      box.querySelectorAll("[data-ord-cancel]").forEach(function(b) {
+        b.addEventListener("click", function() {
+          var o = db.orders.find(function(x) { return x.id === b.getAttribute("data-ord-cancel"); });
+          if (o) { o.status = "Cancelled"; saveDB(); renderSection(id); }
+        });
+      });
+
+      box.querySelectorAll("[data-ord-del]").forEach(function(b) {
+        b.addEventListener("click", function() {
+          var oid = b.getAttribute("data-ord-del");
+          db.orders = db.orders.filter(function(x) { return x.id !== oid; });
+          saveDB();
+          renderSection(id);
+        });
+      });
+
+      box.querySelectorAll("[data-tb-save]").forEach(function(b) {
+        b.addEventListener("click", function() {
+          var key = b.getAttribute("data-tb-save");
+          var enc = encodeURIComponent(key);
+          var gEl = document.getElementById("tb-gift-" + enc);
+          var cEl = document.getElementById("tb-coup-" + enc);
+          var giftVal = gEl ? gEl.value.trim() : "";
+          var coupVal = cEl ? cEl.value.trim() : "";
+          var u = db.users.find(function(x) { return x.phone === key || x.name === key; });
+          if (!u) { u = { id: "USR-" + Date.now().toString().slice(-5), name: key, phone: key, address: "-", gift: giftVal, coupon: coupVal }; db.users.unshift(u); }
+          else { u.gift = giftVal; u.coupon = coupVal; }
+          if (coupVal && !db.coupons.some(function(c) { return c.code === coupVal; })) {
+            db.coupons.unshift({ code: coupVal, discount: "Top Buyer Gift", assignedTo: u.name });
+          }
+          saveDB();
+          renderSection(8);
+          alert("Gift / Coupon save ho gaya!");
+        });
+      });
+
+      var whBtn = document.getElementById("wh-test-btn");
+      if (whBtn) {
+        whBtn.addEventListener("click", function() {
+          var amt = Number(document.getElementById("wh-test-amt").value || 299);
+          var utr = ((document.getElementById("wh-test-utr").value || "").trim()) || ("UTR" + Date.now().toString().slice(-8));
+          db.webhookLogs.unshift({ time: new Date().toLocaleTimeString("en-IN"), event: "MOBIKWIK_UPI_CREDITED", amount: amt, utr: utr, status: "VERIFIED" });
+          saveDB();
+          renderSection(9);
+          alert("Webhook event logged for " + LOCKED_UPI);
+        });
+      }
+
+      var saveCredBtn = document.getElementById("save-cred-btn");
+      if (saveCredBtn) {
+        saveCredBtn.addEventListener("click", function() {
+          var oldP = (document.getElementById("chg-old-pass").value || "").trim();
+          var newN = (document.getElementById("chg-new-num").value || "").trim();
+          var newP = (document.getElementById("chg-new-pass").value || "").trim();
+          var creds = getAuthCreds();
+          if (oldP !== creds.password) return alert("Purana password galat hai!");
+          if (!newN || !newP) return alert("Number aur Password dono bharein!");
+          setAuthCreds(newN, newP);
+          renderSection(21);
+          alert("Number aur Password save ho gaya!");
+        });
+      }
+
+      var lockBtn = document.getElementById("lock-now-btn");
+      if (lockBtn) {
+        lockBtn.addEventListener("click", function() {
+          var gate = document.getElementById("zamjo-pass-gate");
+          if (gate) gate.style.display = "flex";
+        });
+      }
     }
 
     function renderSection(id) {
@@ -1008,112 +573,57 @@
             '<div class="kpi-box"><div class="kpi-label">Active Products</div><div class="kpi-val">' + m.totalProducts + '</div></div>' +
           '</div>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">' +
-            '<button type="button" class="btn-blue" onclick="openSec(2)">+ Add Product (Multi-Img)</button>' +
-            '<button type="button" class="btn-orange" onclick="openSec(5)">⚡ Orders & Delivery Date</button>' +
-            '<button type="button" class="btn-green" onclick="openSec(8)">🏆 Top Buyers</button>' +
-            '<button type="button" class="btn-dark" onclick="openSec(21)">🔐 Change Password</button>' +
+            '<button type="button" class="btn-blue" data-open-sec="2">+ Add Product</button>' +
+            '<button type="button" class="btn-orange" data-open-sec="5">⚡ Orders & Delivery Date</button>' +
+            '<button type="button" class="btn-green" data-open-sec="8">🏆 Top Buyers</button>' +
+            '<button type="button" class="btn-dark" data-open-sec="21">🔐 Change Password</button>' +
           '</div>' +
           '<h4 style="margin:0 0 8px;">Recent Orders</h4>' +
-          (db.orders.slice(0, 5).map(function(o) { return renderOrderCard(o); }).join("") || '<div class="muted">Abhi koi order nahi hai.</div>');
-        return;
-      }
-
-      if (id === 2) {
+          (db.orders.slice(0, 5).map(renderOrderCard).join("") || '<div class="muted">Abhi koi order nahi hai.</div>');
+      } else if (id === 2) {
         box.innerHTML =
           '<div style="margin-bottom:16px;">' +
-            '<div class="grid-2">' +
-              '<div><label>Product Name *</label><input id="prd-title" placeholder="e.g. Wireless Earbuds Pro" /></div>' +
-              '<div><label>Target Storefront Section</label><select id="prd-sec">' + sectionSelectOptions("Trending Deals") + '</select></div>' +
-            '</div>' +
-            '<div class="grid-3">' +
-              '<div><label>Base Cost (₹)</label><input id="prd-cost" type="number" value="150" /></div>' +
-              '<div><label>Selling Price (₹) *</label><input id="prd-price" type="number" value="299" /></div>' +
-              '<div><label>Stock Quantity *</label><input id="prd-stock" type="number" value="15" /></div>' +
-            '</div>' +
-            '<div class="grid-2">' +
-              '<div><label>Delivery Fee (₹)</label><input id="prd-del" type="number" value="' + db.settings.defaultDelivery + '" /></div>' +
-              '<div><label>Packaging Fee (₹)</label><input id="prd-pkg" type="number" value="' + db.settings.defaultPackaging + '" /></div>' +
-            '</div>' +
-            '<div class="grid-2">' +
-              '<div><label>Multiple Image URLs</label><textarea id="prd-imgs" rows="2" placeholder="https://img1.jpg, https://img2.jpg"></textarea></div>' +
-              '<div><label>Multiple Photos From Phone</label><input id="prd-img-files" type="file" accept="image/*" multiple /></div>' +
-            '</div>' +
-            '<label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><input id="prd-sale" type="checkbox" style="width:auto;margin:0;" />Limited Stock Sale deal</label>' +
-            '<button type="button" class="btn-blue" style="width:100%;padding:12px;" onclick="handleAddProduct()">Save Product & Publish</button>' +
+            '<div class="grid-2"><div><label>Product Name *</label><input id="prd-title" placeholder="e.g. Earbuds" /></div><div><label>Target Section</label><select id="prd-sec">' + sectionSelectOptions("Trending Deals") + '</select></div></div>' +
+            '<div class="grid-3"><div><label>Base Cost (₹)</label><input id="prd-cost" type="number" value="150" /></div><div><label>Selling Price (₹) *</label><input id="prd-price" type="number" value="299" /></div><div><label>Stock *</label><input id="prd-stock" type="number" value="15" /></div></div>' +
+            '<div class="grid-2"><div><label>Delivery Fee (₹)</label><input id="prd-del" type="number" value="' + db.settings.defaultDelivery + '" /></div><div><label>Packaging Fee (₹)</label><input id="prd-pkg" type="number" value="' + db.settings.defaultPackaging + '" /></div></div>' +
+            '<div class="grid-2"><div><label>Multiple Image URLs</label><textarea id="prd-imgs" rows="2" placeholder="https://img1.jpg, https://img2.jpg"></textarea></div><div><label>Multiple Photos From Phone</label><input id="prd-img-files" type="file" accept="image/*" multiple /></div></div>' +
+            '<label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><input id="prd-sale" type="checkbox" style="width:auto;margin:0;" />Limited Stock Sale</label>' +
+            '<button type="button" id="save-prd-btn" class="btn-blue" style="width:100%;padding:12px;">Save Product & Publish</button>' +
           '</div>' +
           '<h4 style="margin:0 0 8px;">All Products (' + db.products.length + ')</h4>' +
           (db.products.map(function(p) {
             var imgs = Array.isArray(p.images) ? p.images : [];
-            var thumbs = imgs.length
-              ? '<div class="thumb-strip">' + imgs.map(function(u) { return '<img src="' + u + '" class="thumb-img" alt="img" onerror="this.style.display='none'" />'; }).join("") + '</div>'
-              : '';
-            return '<div class="row-item"><div><strong>' + p.title + '</strong> <span class="badge-pill">' + p.section + '</span> ' + (p.isSale ? '<span class="badge-pill sale">SALE</span>' : '') + ' <span class="badge-pill">' + imgs.length + ' Photos</span><div class="muted">Price: ₹' + p.price + ' | Delivery: ₹' + p.deliveryFee + ' | Packaging: ₹' + p.packagingFee + ' | Stock: <strong>' + p.stock + '</strong></div>' + thumbs + '</div><div style="display:flex;gap:6px;"><button type="button" class="btn-light" onclick="adjustStock('' + p.id + '', 5)">+5 Stock</button><button type="button" class="btn-red" onclick="deleteProduct('' + p.id + '')">Delete</button></div></div>';
+            var thumbs = imgs.length ? '<div class="thumb-strip">' + imgs.map(function(u) { return '<img src="' + u + '" class="thumb-img" alt="img" />'; }).join("") + '</div>' : '';
+            return '<div class="row-item"><div><strong>' + p.title + '</strong> <span class="badge-pill">' + p.section + '</span> <span class="badge-pill">' + imgs.length + ' Photos</span><div class="muted">₹' + p.price + ' | Del ₹' + p.deliveryFee + ' | Pkg ₹' + p.packagingFee + ' | Stock: <strong>' + p.stock + '</strong></div>' + thumbs + '</div><div style="display:flex;gap:6px;"><button type="button" class="btn-light" data-prd-restock="' + p.id + '">+5 Stock</button><button type="button" class="btn-red" data-prd-del="' + p.id + '">Delete</button></div></div>';
           }).join("") || '<div class="muted">Abhi koi product add nahi hai.</div>');
-        return;
-      }
-
-      if (id === 3) {
-        box.innerHTML =
-          (db.products.map(function(p) {
-            return '<div class="row-item"><div><strong>' + p.title + '</strong><div class="muted">₹' + p.price + ' • Stock: ' + p.stock + '</div></div><div style="min-width:210px;"><select style="margin:0;" onchange="updateProductSection('' + p.id + '', this.value)">' + sectionSelectOptions(p.section) + '</select></div></div>';
-          }).join("") || '<div class="muted">Pehle Section 2 mein products add karein.</div>');
-        return;
-      }
-
-      if (id === 4) {
+      } else if (id === 3) {
+        box.innerHTML = db.products.map(function(p) {
+          return '<div class="row-item"><div><strong>' + p.title + '</strong><div class="muted">₹' + p.price + ' • Stock: ' + p.stock + '</div></div><div style="min-width:210px;"><select style="margin:0;" data-prd-sec="' + p.id + '">' + sectionSelectOptions(p.section) + '</select></div></div>';
+        }).join("") || '<div class="muted">Pehle Section 2 mein product add karein.</div>';
+      } else if (id === 4) {
         var saleList = db.products.filter(function(p) { return p.isSale || Number(p.stock) <= 10; });
-        box.innerHTML =
-          '<div class="kpi-grid"><div class="kpi-box orange"><div class="kpi-label">Active Sale Items</div><div class="kpi-val">' + saleList.length + '</div></div><div class="kpi-box"><div class="kpi-label">Total Stock Left</div><div class="kpi-val">' + m.totalStock + '</div></div></div>' +
-          (saleList.map(function(p) {
-            return '<div class="row-item"><div><strong>' + p.title + '</strong> <span class="badge-pill sale">LIMITED STOCK: ' + p.stock + ' LEFT</span><div class="muted">Sale Price: ₹' + p.price + ' • Section: ' + p.section + '</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-light" onclick="adjustStock('' + p.id + '', -1)">-1 Sold</button><button type="button" class="btn-green" onclick="adjustStock('' + p.id + '', 5)">+5 Restock</button></div></div>';
-          }).join("") || '<div class="muted">Koi limited stock sale product nahi hai.</div>');
-        return;
-      }
-
-      if (id === 5) {
-        var prdOpts = db.products.map(function(p) {
-          return '<option value="' + p.id + '">' + p.title + ' — ₹' + p.price + ' (Stock: ' + p.stock + ')</option>';
-        }).join("");
-        box.innerHTML =
+        box.innerHTML = saleList.map(function(p) {
+          return '<div class="row-item"><div><strong>' + p.title + '</strong> <span class="badge-pill sale">STOCK LEFT: ' + p.stock + '</span><div class="muted">₹' + p.price + ' • ' + p.section + '</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-light" data-prd-sold="' + p.id + '">-1</button><button type="button" class="btn-green" data-prd-restock="' + p.id + '">+5</button></div></div>';
+        }).join("") || '<div class="muted">Koi sale item nahi hai.</div>';
+      } else if (id === 5 || id === 6) {
+        var prdOpts = db.products.map(function(p) { return '<option value="' + p.id + '">' + p.title + ' — ₹' + p.price + '</option>'; }).join("");
+        var formHtml = id === 5 ? (
           '<div style="margin-bottom:16px;">' +
-            '<div class="grid-3">' +
-              '<div><label>Customer Name *</label><input id="ord-name" placeholder="Buyer Name" /></div>' +
-              '<div><label>Phone Number *</label><input id="ord-phone" placeholder="10-digit mobile" /></div>' +
-              '<div><label>Delivery Address</label><input id="ord-addr" placeholder="Full address & pincode" /></div>' +
-            '</div>' +
-            '<div class="grid-3">' +
-              '<div><label>Select Product</label><select id="ord-prd"><option value="">-- Custom Item --</option>' + prdOpts + '</select></div>' +
-              '<div><label>Or Custom Item Name</label><input id="ord-custom-item" placeholder="Custom product name" /></div>' +
-              '<div><label>Custom Price (₹)</label><input id="ord-custom-price" type="number" value="299" /></div>' +
-            '</div>' +
-            '<div class="grid-3">' +
-              '<div><label>Quantity</label><input id="ord-qty" type="number" value="1" min="1" /></div>' +
-              '<div><label>Status (Shipped / Not Shipped)</label><select id="ord-status"><option value="Not Shipped">Not Shipped</option><option value="Packed">Packed</option><option value="Shipped">Shipped</option><option value="Delivered">Delivered</option></select></div>' +
-              '<div><label>Delivery Date</label><input id="ord-del-date" type="date" value="' + getDefaultDeliveryDate(4) + '" /></div>' +
-            '</div>' +
+            '<div class="grid-3"><div><label>Customer Name *</label><input id="ord-name" /></div><div><label>Phone *</label><input id="ord-phone" /></div><div><label>Address</label><input id="ord-addr" /></div></div>' +
+            '<div class="grid-3"><div><label>Select Product</label><select id="ord-prd"><option value="">-- Custom --</option>' + prdOpts + '</select></div><div><label>Custom Item</label><input id="ord-custom-item" /></div><div><label>Price (₹)</label><input id="ord-custom-price" type="number" value="299" /></div></div>' +
+            '<div class="grid-3"><div><label>Qty</label><input id="ord-qty" type="number" value="1" min="1" /></div><div><label>Status</label><select id="ord-status"><option value="Not Shipped">Not Shipped</option><option value="Shipped">Shipped</option><option value="Delivered">Delivered</option></select></div><div><label>Delivery Date</label><input id="ord-del-date" type="date" value="' + getDefaultDeliveryDate(4) + '" /></div></div>' +
             '<label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><input id="ord-late" type="checkbox" style="width:auto;margin:0;" />Mark Late</label>' +
-            '<button type="button" class="btn-orange" style="width:100%;padding:12px;" onclick="handleFastOrder()">⚡ Create & Track Order</button>' +
-          '</div>' +
-          '<h4 style="margin:0 0 8px;">All Orders (' + db.orders.length + ') • Shipped: ' + m.shippedCount + ' • Late: ' + m.lateCount + '</h4>' +
-          (db.orders.map(function(o) { return renderOrderCard(o); }).join("") || '<div class="muted">Abhi koi order nahi hai.</div>');
-        return;
-      }
-
-      if (id === 6) {
-        var activeShip = db.orders.filter(function(o) { return o.status !== "Cancelled"; });
-        box.innerHTML = activeShip.map(function(o) { return renderOrderCard(o); }).join("") || '<div class="muted">Shipping queue khali hai.</div>';
-        return;
-      }
-
-      if (id === 7) {
+            '<button type="button" id="create-fast-ord-btn" class="btn-orange" style="width:100%;padding:12px;">⚡ Create & Track Order</button>' +
+          '</div>'
+        ) : "";
+        var listSource = id === 6 ? db.orders.filter(function(o) { return o.status !== "Cancelled"; }) : db.orders;
+        box.innerHTML = formHtml + (listSource.map(renderOrderCard).join("") || '<div class="muted">Abhi koi order nahi hai.</div>');
+      } else if (id === 7) {
         var cancelled = db.orders.filter(function(o) { return o.status === "Cancelled"; });
         box.innerHTML = cancelled.map(function(o) {
-          return '<div class="row-item"><div><strong>' + o.id + '</strong> — ' + o.buyerName + ' (' + o.phone + ') <span class="badge-pill red">CANCELLED</span><div class="muted">Amount: ₹' + o.totalAmount + ' • Reason: ' + (o.cancelReason || "Cancelled") + '</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-green" onclick="changeOrderStatus('' + o.id + '','Not Shipped')">Re-Activate</button><button type="button" class="btn-red" onclick="deleteOrder('' + o.id + '')">Delete</button></div></div>';
+          return '<div class="row-item"><div><strong>' + o.id + '</strong> — ' + o.buyerName + ' (' + o.phone + ') <span class="badge-pill red">CANCELLED</span></div><button type="button" class="btn-red" data-ord-del="' + o.id + '">Delete</button></div>';
         }).join("") || '<div class="muted">Koi cancelled order nahi hai.</div>';
-        return;
-      }
-
-      if (id === 8) {
+      } else if (id === 8) {
         var map = {};
         db.orders.filter(function(o) { return o.status !== "Cancelled"; }).forEach(function(o) {
           var key = o.phone && o.phone !== "N/A" ? o.phone : o.buyerName;
@@ -1122,191 +632,120 @@
           map[key].count += 1;
         });
         var ranked = Object.values(map).sort(function(a, b) { return b.spent - a.spent; });
-
+        box.innerHTML = ranked.map(function(b, idx) {
+          var u = db.users.find(function(x) { return x.phone === b.phone || x.name === b.name; }) || {};
+          var k = encodeURIComponent(b.key);
+          return '<div class="row-item"><div><strong>#' + (idx + 1) + ' ' + b.name + '</strong> (' + b.phone + ') <span class="badge-pill green">₹' + b.spent + '</span><div class="muted">Gift: <strong>' + (u.gift || "None") + '</strong> | Coupon: <strong>' + (u.coupon || "None") + '</strong></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><input id="tb-gift-' + k + '" placeholder="Gift" value="' + (u.gift || "") + '" style="width:140px;margin:0;" /><input id="tb-coup-' + k + '" placeholder="Coupon" value="' + (u.coupon || "") + '" style="width:130px;margin:0;" /><button type="button" class="btn-orange" data-tb-save="' + b.key + '">Give Reward</button></div></div>';
+        }).join("") || '<div class="muted">Order aane par Top Buyer yahan dikhega.</div>';
+      } else if (id === 9) {
         box.innerHTML =
-          (ranked.map(function(b, idx) {
-            var u = db.users.find(function(x) { return x.phone === b.phone || x.name === b.name; }) || {};
-            var k = encodeURIComponent(b.key);
-            var safeKey = b.key.replace(/'/g, "\'");
-            return '<div class="row-item"><div><strong>#' + (idx + 1) + ' ' + b.name + '</strong> (' + b.phone + ') <span class="badge-pill green">₹' + b.spent + ' • ' + b.count + ' Orders</span><div class="muted">Gift: <strong>' + (u.gift || "None") + '</strong> | Coupon: <strong>' + (u.coupon || "None") + '</strong></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><input id="tb-gift-' + k + '" placeholder="Gift name" value="' + (u.gift || "") + '" style="width:160px;margin:0;" /><input id="tb-coup-' + k + '" placeholder="Coupon code" value="' + (u.coupon || "") + '" style="width:135px;margin:0;" /><button type="button" class="btn-orange" onclick="saveTopBuyerReward('' + safeKey + '')">Give Reward</button></div></div>';
-          }).join("") || '<div class="muted">Abhi koi buyer order nahi aaya hai.</div>');
-        return;
-      }
-
-      if (id === 9) {
-        box.innerHTML =
-          '<div class="grid-2" style="margin-bottom:12px;">' +
-            '<div><label>Locked UPI</label><input value="' + LOCKED_UPI + '" readonly style="font-weight:800;background:#eef4ff;" /></div>' +
-            '<div><label>Webhook Secret</label><input id="wh-sec-val" value="' + db.settings.webhookSecret + '" /></div>' +
-          '</div>' +
+          '<div class="grid-2"><div><label>Locked UPI</label><input value="' + LOCKED_UPI + '" readonly /></div><div><label>Webhook Secret</label><input value="' + db.settings.webhookSecret + '" /></div></div>' +
           '<div class="webhook-box" style="margin-bottom:12px;">' + API_BASE + '/api/webhooks/mobikwik</div>' +
-          '<div class="grid-3">' +
-            '<div><label>Amount (₹)</label><input id="wh-test-amt" type="number" value="299" /></div>' +
-            '<div><label>UTR</label><input id="wh-test-utr" placeholder="Auto" /></div>' +
-            '<div style="display:flex;align-items:end;padding-bottom:10px;"><button type="button" class="btn-green" style="width:100%;" onclick="testWebhookNow()">⚡ Test Webhook</button></div>' +
-          '</div>' +
-          db.webhookLogs.map(function(w) {
-            return '<div class="row-item"><div><strong>' + w.event + '</strong> • ₹' + w.amount + ' • UTR: ' + w.utr + '</div><span class="badge-pill green">' + w.status + ' (' + w.time + ')</span></div>';
-          }).join("");
-        return;
-      }
-
-      if (id === 10) {
-        box.innerHTML =
-          '<div class="grid-3">' +
-            '<div><label>Delivery Fee (₹)</label><input id="set-del" type="number" value="' + db.settings.defaultDelivery + '" /></div>' +
-            '<div><label>Packaging Fee (₹)</label><input id="set-pkg" type="number" value="' + db.settings.defaultPackaging + '" /></div>' +
-            '<div><label>Free Delivery Above (₹)</label><input id="set-free" type="number" value="' + db.settings.freeDeliveryAbove + '" /></div>' +
-          '</div>' +
-          '<button type="button" class="btn-blue" onclick="saveFeeRulesFromInputs()">Save Fee Rules</button>';
-        return;
-      }
-
-      if (id === 11) {
-        box.innerHTML = db.products.map(function(p) {
-          return '<div class="row-item"><div><strong>' + p.title + '</strong> (' + p.section + ')<div class="muted">Stock: <strong>' + p.stock + '</strong></div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-light" onclick="adjustStock('' + p.id + '', -1)">-1</button><button type="button" class="btn-blue" onclick="adjustStock('' + p.id + '', 1)">+1</button><button type="button" class="btn-green" onclick="adjustStock('' + p.id + '', 10)">+10</button></div></div>';
-        }).join("") || '<div class="muted">No products in inventory.</div>';
-        return;
-      }
-
-      if (id === 12) {
-        box.innerHTML =
-          '<div style="margin-bottom:14px;">' +
-            '<div class="grid-3">' +
-              '<div><label>Name *</label><input id="usr-name" /></div>' +
-              '<div><label>Phone *</label><input id="usr-phone" /></div>' +
-              '<div><label>Address</label><input id="usr-addr" /></div>' +
-            '</div>' +
-            '<button type="button" class="btn-blue" onclick="handleAddUser()">+ Add Customer</button>' +
-          '</div>' +
-          '<h4 style="margin:0 0 8px;">Total Users: ' + m.totalUsers + '</h4>' +
-          (db.users.map(function(u) {
-            return '<div class="row-item"><div><strong>' + u.name + '</strong> • ' + u.phone + '<div class="muted">Address: ' + u.address + ' • Gift: ' + (u.gift || "-") + ' • Coupon: ' + (u.coupon || "-") + '</div></div><button type="button" class="btn-red" onclick="deleteUser('' + u.id + '')">Remove</button></div>';
-          }).join("") || '<div class="muted">No users added yet.</div>');
-        return;
-      }
-
-      if (id === 13) {
-        box.innerHTML =
-          '<div class="grid-2" style="margin-bottom:12px;">' +
-            '<div><label>Coupon Code</label><input id="new-cp-code" /></div>' +
-            '<div><label>Offer</label><input id="new-cp-disc" /></div>' +
-          '</div>' +
-          '<button type="button" class="btn-blue" style="margin-bottom:14px;" onclick="createNewCoupon()">Create Coupon</button>' +
-          (db.coupons.map(function(c, i) {
-            return '<div class="row-item"><div><strong>' + c.code + '</strong> — ' + c.discount + ' <span class="muted">(' + c.assignedTo + ')</span></div><button type="button" class="btn-red" onclick="deleteCouponAt(' + i + ')">Delete</button></div>';
-          }).join("") || '<div class="muted">No coupons created yet.</div>');
-        return;
-      }
-
-      if (id === 14) {
-        box.innerHTML =
-          '<label>Banner Title</label><input id="ban-title" value="' + db.settings.bannerTitle + '" />' +
-          '<label>Banner Sub</label><input id="ban-sub" value="' + db.settings.bannerSub + '" />' +
-          '<button type="button" class="btn-blue" onclick="saveBannerFromInputs()">Save Banner</button>';
-        return;
-      }
-
-      if (id === 15) {
-        box.innerHTML =
-          '<div class="grid-2">' +
-            '<div><label>Base Cost (₹)</label><input id="calc-cost" type="number" value="150" oninput="calcMargin()" /></div>' +
-            '<div><label>Selling Price (₹)</label><input id="calc-sell" type="number" value="299" oninput="calcMargin()" /></div>' +
-            '<div><label>Delivery Fee (₹)</label><input id="calc-del" type="number" value="40" oninput="calcMargin()" /></div>' +
-            '<div><label>Packaging Fee (₹)</label><input id="calc-pkg" type="number" value="10" oninput="calcMargin()" /></div>' +
-          '</div>' +
-          '<div class="kpi-box green" id="calc-res">Net Profit per Order: ₹149 | Customer Pays: ₹349</div>';
-        return;
-      }
-
-      if (id === 17) {
-        box.innerHTML = '<button type="button" class="btn-green" onclick="exportOrdersCSV()">⬇ Download Orders CSV</button>';
-        return;
-      }
-
-      if (id === 20) {
-        box.innerHTML =
-          '<div class="row-item"><div><strong>Store Status</strong><div class="muted">' + (db.settings.storeOpen ? "OPEN" : "MAINTENANCE") + '</div></div><button type="button" class="btn-orange" onclick="toggleStoreOpen()">Toggle</button></div>' +
-          '<div class="row-item"><div>1. UPI Locked</div><span class="badge-pill green">' + LOCKED_UPI + ' ✓</span></div>' +
-          '<div class="row-item"><div>2. Products & Multi-Images</div><span class="badge-pill green">' + m.totalProducts + ' ✓</span></div>' +
-          '<div class="row-item"><div>3. Shipped / Late / Delivery Date</div><span class="badge-pill green">Active ✓</span></div>';
-        return;
-      }
-
-      if (id === 21) {
+          '<div class="grid-3"><div><label>Amount (₹)</label><input id="wh-test-amt" type="number" value="299" /></div><div><label>UTR</label><input id="wh-test-utr" placeholder="Auto" /></div><div style="display:flex;align-items:end;padding-bottom:10px;"><button type="button" id="wh-test-btn" class="btn-green" style="width:100%;">⚡ Test Webhook</button></div></div>' +
+          db.webhookLogs.map(function(w) { return '<div class="row-item"><div><strong>' + w.event + '</strong> • ₹' + w.amount + ' • UTR: ' + w.utr + '</div><span class="badge-pill green">' + w.status + '</span></div>'; }).join("");
+      } else if (id === 21) {
         var creds = getAuthCreds();
         box.innerHTML =
-          '<div class="row-item" style="margin-bottom:14px;">' +
-            '<div><strong>Number:</strong> <code>' + creds.number + '</code></div>' +
-            '<button type="button" class="btn-red" onclick="lockPanelNow()">Lock Panel Now</button>' +
-          '</div>' +
-          '<div class="grid-3">' +
-            '<div><label>Old Password</label><input id="chg-old-pass" type="password" value="' + creds.password + '" /></div>' +
-            '<div><label>Number</label><input id="chg-new-num" type="tel" value="' + creds.number + '" /></div>' +
-            '<div><label>Password</label><input id="chg-new-pass" type="password" value="' + creds.password + '" /></div>' +
-          '</div>' +
-          '<button type="button" class="btn-blue" onclick="handleUpdateCredentials()">Save Number & Password</button>';
-        return;
+          '<div class="row-item" style="margin-bottom:14px;"><div><strong>Number:</strong> <code>' + creds.number + '</code></div><button type="button" id="lock-now-btn" class="btn-red">Lock Panel Now</button></div>' +
+          '<div class="grid-3"><div><label>Old Password</label><input id="chg-old-pass" type="password" value="' + creds.password + '" /></div><div><label>Number</label><input id="chg-new-num" type="tel" value="' + creds.number + '" /></div><div><label>Password</label><input id="chg-new-pass" type="password" value="' + creds.password + '" /></div></div>' +
+          '<button type="button" id="save-cred-btn" class="btn-blue">Save Number & Password</button>';
+      } else {
+        box.innerHTML = '<div class="row-item"><div><strong>Active</strong><div class="muted">UPI: ' + LOCKED_UPI + ' • Orders: ' + m.totalOrders + ' • Users: ' + m.totalUsers + '</div></div><button type="button" class="btn-blue" data-open-sec="1">Dashboard</button></div>';
       }
 
-      box.innerHTML =
-        '<div class="row-item">' +
-          '<div><strong>Active</strong><div class="muted">UPI: ' + LOCKED_UPI + ' • Orders: ' + m.totalOrders + ' • Users: ' + m.totalUsers + '</div></div>' +
-          '<button type="button" class="btn-blue" onclick="syncBackend(true)">Sync</button>' +
-        '</div>';
+      wireSectionControls(id);
     }
 
-    function saveFeeRulesFromInputs() {
-      db.settings.defaultDelivery = Number(document.getElementById("set-del").value || 0);
-      db.settings.defaultPackaging = Number(document.getElementById("set-pkg").value || 0);
-      db.settings.freeDeliveryAbove = Number(document.getElementById("set-free").value || 0);
-      saveDB();
-      alert("Fee rules saved!");
-    }
-
-    function saveBannerFromInputs() {
-      db.settings.bannerTitle = document.getElementById("ban-title").value || "";
-      db.settings.bannerSub = document.getElementById("ban-sub").value || "";
-      saveDB();
-      alert("Banner saved!");
-    }
-
-    function toggleStoreOpen() {
-      db.settings.storeOpen = !db.settings.storeOpen;
-      saveDB();
-      renderSection(20);
-    }
-
-    function deleteCouponAt(idx) {
-      db.coupons.splice(idx, 1);
-      saveDB();
-      renderSection(13);
-    }
-
-    function createNewCoupon() {
-      var c = (document.getElementById("new-cp-code").value || "").trim();
-      var d = (document.getElementById("new-cp-disc").value || "").trim();
-      if (c) {
-        db.coupons.unshift({ code: c, discount: d || "Special Offer", assignedTo: "All / Top Buyer", active: true });
-        saveDB();
-        renderSection(13);
+    function startApp() {
+      var gateBtn = document.getElementById("zamjo-gate-btn");
+      if (gateBtn && !gateBtn.__bound) {
+        gateBtn.__bound = true;
+        gateBtn.addEventListener("click", unlockSellerHub);
       }
-    }
 
-    function calcMargin() {
-      var c = Number(document.getElementById("calc-cost") ? document.getElementById("calc-cost").value : 0);
-      var s = Number(document.getElementById("calc-sell") ? document.getElementById("calc-sell").value : 0);
-      var d = Number(document.getElementById("calc-del") ? document.getElementById("calc-del").value : 0);
-      var p = Number(document.getElementById("calc-pkg") ? document.getElementById("calc-pkg").value : 0);
-      var el = document.getElementById("calc-res");
-      if (el) el.textContent = "Net Profit per Order: ₹" + (s - c) + " | Customer Pays: ₹" + (s + d + p);
-    }
+      var numEl = document.getElementById("zamjo-gate-num");
+      var passEl = document.getElementById("zamjo-gate-pass");
+      [numEl, passEl].forEach(function(inp) {
+        if (inp && !inp.__bound) {
+          inp.__bound = true;
+          inp.addEventListener("keydown", function(ev) {
+            if (ev.key === "Enter") { ev.preventDefault(); unlockSellerHub(); }
+          });
+        }
+      });
 
-    document.addEventListener("DOMContentLoaded", function() {
-      initScaffold();
+      var menuBtn = document.getElementById("menu-toggle-btn");
+      if (menuBtn && !menuBtn.__bound) {
+        menuBtn.__bound = true;
+        menuBtn.addEventListener("click", function() { toggleDrawer(); });
+      }
+
+      var closeBtn = document.getElementById("drawer-close-btn");
+      var bg = document.getElementById("drawerBg");
+      if (closeBtn && !closeBtn.__bound) {
+        closeBtn.__bound = true;
+        closeBtn.addEventListener("click", function() { toggleDrawer(false); });
+      }
+      if (bg && !bg.__bound) {
+        bg.__bound = true;
+        bg.addEventListener("click", function() { toggleDrawer(false); });
+      }
+
+      var storeBtn = document.getElementById("top-store-btn");
+      if (storeBtn && !storeBtn.__bound) {
+        storeBtn.__bound = true;
+        storeBtn.addEventListener("click", function() { window.open(API_BASE, "_blank"); });
+      }
+
+      var syncBtn = document.getElementById("top-sync-btn");
+      if (syncBtn && !syncBtn.__bound) {
+        syncBtn.__bound = true;
+        syncBtn.addEventListener("click", function() { renderSection(db.activeSec); alert("Synced!"); });
+      }
+
+      var drawerList = document.getElementById("drawerList");
+      var quickStrip = document.getElementById("quickStrip");
+      var container = document.getElementById("sectionsContainer");
+      if (drawerList && quickStrip && container && !container.dataset.ready) {
+        container.dataset.ready = "1";
+        [1, 2, 4, 5, 6, 7, 8, 9, 21].forEach(function(qid) {
+          var s = SECTIONS_21.find(function(x) { return x.id === qid; });
+          if (!s) return;
+          var chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "quick-chip" + (qid === 1 ? " active" : "");
+          chip.id = "chip-" + qid;
+          chip.textContent = s.title;
+          chip.addEventListener("click", function() { openSec(qid); });
+          quickStrip.appendChild(chip);
+        });
+
+        SECTIONS_21.forEach(function(s) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "nav-btn" + (s.id === 1 ? " active" : "");
+          btn.id = "nav-" + s.id;
+          btn.innerHTML = '<span>' + s.title + '</span><span>›</span>';
+          btn.addEventListener("click", function() { openSec(s.id); });
+          drawerList.appendChild(btn);
+
+          var sec = document.createElement("section");
+          sec.className = "sec" + (s.id === 1 ? " active" : "");
+          sec.id = "sec-" + s.id;
+          sec.innerHTML = '<div class="card"><div class="sec-header"><h2>' + s.title + '</h2><div class="muted">' + s.sub + '</div></div><div id="sec-body-' + s.id + '"></div></div>';
+          container.appendChild(sec);
+        });
+      }
+
       renderSection(1);
-      syncBackend(false);
-    });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", startApp);
+    } else {
+      startApp();
+    }
+  })();
   </script>
 </body>
 </html>
