@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZAMJO Seller Hub — Connected Backend + First-User SuperCoin & Deals</title>
+  <title>ZAMJO Seller Hub</title>
   <style>
     :root {
       --fk-blue: #2874f0;
@@ -90,16 +90,14 @@
     .badge-pill.green { background: #e6f6ec; color: var(--fk-green); }
     .badge-pill.red { background: #ffeaea; color: var(--fk-red); }
     .badge-pill.late { background: #fff4cc; color: #9a5b00; }
-    .badge-pill.coin { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
     .thumb-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
     .thumb-img { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; border: 1px solid #d4d9e2; }
     .quick-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; }
     .quick-chip { white-space: nowrap; background: #fff; border: 1px solid #d4d9e2; color: var(--fk-dark); padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
     .quick-chip.active { background: var(--fk-blue); color: #fff; border-color: var(--fk-blue); }
     .webhook-box { background: #172337; color: #e2e8f0; padding: 12px; border-radius: 8px; font-family: monospace; font-size: 12px; word-break: break-all; }
-    .conn-bar { background: #e6f6ec; color: #166534; border: 1px solid #bbf7d0; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .conn-bar { background: #e6f6ec; color: #166534; border: 1px solid #bbf7d0; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
     .conn-bar.err { background: #ffeaea; color: #991b1b; border-color: #fecaca; }
-    .preview-box { background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px; padding: 12px; margin-top: 10px; }
   </style>
 </head>
 <body>
@@ -112,27 +110,27 @@
         <label for="zamjo-gate-pass">Password</label>
         <input id="zamjo-gate-pass" type="password" value="******" />
         <div id="zamjo-gate-err" style="display:none;color:#ff4343;font-size:12px;margin-bottom:10px;font-weight:700;">Number ya Password galat hai!</div>
-        <button type="button" id="zamjo-gate-btn" class="btn-blue" style="width:100%;padding:12px;font-size:15px;">Login to Seller Hub</button>
+        <button type="button" id="zamjo-gate-btn" onclick="window.unlockSellerHub()" class="btn-blue" style="width:100%;padding:12px;font-size:15px;">Login to Seller Hub</button>
       </div>
     </div>
   </div>
 
   <header class="topbar">
     <div style="display:flex;align-items:center;gap:10px;">
-      <button type="button" id="menu-toggle-btn" class="btn-light" style="padding:7px 11px;font-size:16px;">☰</button>
+      <button type="button" id="menu-toggle-btn" onclick="window.toggleDrawer()" class="btn-light" style="padding:7px 11px;font-size:16px;">☰</button>
       <div class="brand">ZAMJO <span class="brand-tag">LIVE BACKEND • 21 SECTIONS</span></div>
     </div>
     <div style="display:flex;gap:8px;">
-      <button type="button" id="top-sync-btn" class="btn-yellow">↻ Sync Live</button>
-      <button type="button" id="top-store-btn" class="btn-orange">Store ↗</button>
+      <button type="button" id="top-sync-btn" onclick="window.syncAllFromBackend(true)" class="btn-yellow">↻ Sync Live</button>
+      <button type="button" id="top-store-btn" onclick="window.open('https://zamjo-platform.onrender.com','_blank')" class="btn-orange">Store ↗</button>
     </div>
   </header>
 
-  <div class="drawer-backdrop" id="drawerBg"></div>
+  <div class="drawer-backdrop" id="drawerBg" onclick="window.toggleDrawer(false)"></div>
   <aside class="drawer" id="drawer">
     <div class="drawer-head">
       <strong>ALL 21 SELLER SECTIONS</strong>
-      <button type="button" id="drawer-close-btn" class="btn-red" style="padding:5px 10px;">✕</button>
+      <button type="button" id="drawer-close-btn" onclick="window.toggleDrawer(false)" class="btn-red" style="padding:5px 10px;">✕</button>
     </div>
     <div class="drawer-list" id="drawerList"></div>
   </aside>
@@ -144,7 +142,6 @@
   </main>
 
   <script>
-  (function() {
     var API_BASE = "https://zamjo-platform.onrender.com";
     var LOCKED_UPI = "9873958438@mbk";
 
@@ -163,7 +160,7 @@
       localStorage.setItem("zamjo_fk_creds_v10", JSON.stringify({ number: number, password: password }));
     }
 
-    function unlockSellerHub() {
+    window.unlockSellerHub = function() {
       var numEl = document.getElementById("zamjo-gate-num");
       var passEl = document.getElementById("zamjo-gate-pass");
       var errEl = document.getElementById("zamjo-gate-err");
@@ -174,47 +171,39 @@
       if (enteredNum === creds.number && enteredPass === creds.password) {
         if (errEl) errEl.style.display = "none";
         if (gateEl) gateEl.style.display = "none";
-        syncAllFromBackend(false);
+        window.syncAllFromBackend(false);
       } else if (errEl) {
         errEl.style.display = "block";
       }
-    }
+    };
 
     var SECTIONS_21 = [
-      { id: 1,  title: "1. Business Overview Dashboard", sub: "Live Users, Live Orders, Revenue, First-User SuperCoin & Late/Shipped Alerts" },
-      { id: 2,  title: "2. Add & Manage Products", sub: "Multi-photo upload, First-User Only Deal toggle, Special First-Order Price, Min Qty, Fees & Section" },
-      { id: 3,  title: "3. Section & Storefront Placement", sub: "Assign products directly into storefront sections (including First Order Special Deals)" },
+      { id: 1,  title: "1. Business Overview Dashboard", sub: "Live Users, Live Orders, Revenue, Net Profit, Shipped & Late Alerts" },
+      { id: 2,  title: "2. Add & Manage Products", sub: "Multi-photo upload, Delivery Fee, Packaging Fee, Stock, Min Qty & Section" },
+      { id: 3,  title: "3. Section & Storefront Placement", sub: "Assign any live product directly into storefront sections" },
       { id: 4,  title: "4. Flash & Limited Stock Sale", sub: "Manage budget sale deals & exact remaining stock count" },
-      { id: 5,  title: "5. Order Management (Live Orders)", sub: "Customer orders + 1-click Shipped, Delivered, SuperCoin Credit, Delivery Date & Delete" },
+      { id: 5,  title: "5. Order Management (Live Orders)", sub: "All customer orders + 1-click Shipped, Delivered, Late, Delivery Date & Delete" },
       { id: 6,  title: "6. Shipping & Courier Tracking", sub: "Assign courier partner, AWB tracking number & delivery date" },
       { id: 7,  title: "7. Cancellation & Refund Manager", sub: "Manage cancelled orders & stock restore" },
       { id: 8,  title: "8. Top Buyers & Gifts / Coupons", sub: "Auto-ranked highest buyers — assign personal gifts or coupons" },
       { id: 9,  title: "9. MobiKwik UPI & Payment Webhook", sub: "Locked UPI 9873958438@mbk, live webhook endpoint & payment logs" },
       { id: 10, title: "10. Delivery & Packaging Fee Settings", sub: "Default delivery fee, packaging fee & free-delivery threshold" },
       { id: 11, title: "11. Inventory & Low Stock Control", sub: "Quickly update stock quantities (+10 / -1)" },
-      { id: 12, title: "12. Registered Users & SuperCoin Wallet", sub: "View New Users (0 orders) vs Repeat Users, SuperCoin balance & manual coin bonus" },
-      { id: 13, title: "13. First-User SuperCoin & Exclusive Deals", sub: "Set First Order SuperCoin reward (e.g. 25 coins) & curated saste products visible ONLY to new users" },
-      { id: 14, title: "14. Storefront Hero Banner & Ticker", sub: "Update launch announcement banner & first-order SuperCoin banner" },
-      { id: 15, title: "15. Profit & Margin Calculator", sub: "Calculate profit after base cost, delivery, packaging & SuperCoin value" },
+      { id: 12, title: "12. Registered Users & Customers", sub: "Live customer list synced from orders & users" },
+      { id: 13, title: "13. Coupon & Promo Code Manager", sub: "Create active discount coupons" },
+      { id: 14, title: "14. Storefront Hero Banner & Ticker", sub: "Update launch announcement banner" },
+      { id: 15, title: "15. Profit & Margin Calculator", sub: "Calculate profit after base cost, delivery & packaging fee" },
       { id: 16, title: "16. Return & Replacement Requests", sub: "Manage return/replacement requests" },
       { id: 17, title: "17. Sales & Order Reports (CSV)", sub: "Download orders CSV report" },
-      { id: 18, title: "18. Anti-Spam & First-User Fraud Guard", sub: "Prevent same phone number from claiming First-User deal or SuperCoin twice" },
-      { id: 19, title: "19. Backend & Webhook Health", sub: "Live Render backend connection & First-User API payload sync" },
+      { id: 18, title: "18. Anti-Spam & Order Protection", sub: "Security filter status" },
+      { id: 19, title: "19. Backend & Webhook Health", sub: "Live Render backend connection status" },
       { id: 20, title: "20. 12:00 AM Launch Control", sub: "Final launch verification" },
       { id: 21, title: "21. Change Number & Password", sub: "Change Admin Number & Password anytime" }
     ];
 
     var STORE_SECTIONS = [
-      "First Order Special Deals (New Users Only)",
-      "Trending Deals",
-      "Flash Sale (Limited Stock)",
-      "Under ₹199 Store",
-      "Under ₹499 Best Sellers",
-      "Daily Essentials",
-      "Electronics & Gadgets",
-      "Fashion & Accessories",
-      "Home & Kitchen",
-      "New Launch Specials"
+      "Trending Deals", "Flash Sale (Limited Stock)", "Under ₹199 Store", "Under ₹499 Best Sellers",
+      "Daily Essentials", "Electronics & Gadgets", "Fashion & Accessories", "Home & Kitchen", "New Launch Specials"
     ];
 
     function loadJSON(key, fallback) {
@@ -228,19 +217,9 @@
       coupons: loadJSON("zamjo_fk_coupons_v10", []),
       webhookLogs: loadJSON("zamjo_fk_wh_logs_v10", [{ time: "Ready", event: "WEBHOOK_READY", amount: 0, utr: "9873958438@mbk", status: "LISTENING" }]),
       settings: loadJSON("zamjo_fk_settings_v10", {
-        defaultDelivery: 40,
-        defaultPackaging: 10,
-        freeDeliveryAbove: 499,
-        bannerTitle: "ZAMJO GRAND LAUNCH SALE IS LIVE!",
-        bannerSub: "Fast Dispatch • Prepaid UPI • Get 25 SuperCoins on First Order",
-        storeOpen: true,
-        webhookSecret: "zamjo_mbk_live_2026",
-        firstUserEnabled: true,
-        firstOrderSuperCoins: 25,
-        coinValueInRupees: 1,
-        maxCoinsUsableNextOrder: 25,
-        firstUserBannerText: "🎁 Welcome Gift: Get 25 SuperCoins + Unlock ₹19/₹49 First-Order Steal Deals!",
-        onePerPhoneLock: true
+        defaultDelivery: 40, defaultPackaging: 10, freeDeliveryAbove: 499,
+        bannerTitle: "ZAMJO GRAND LAUNCH SALE IS LIVE!", bannerSub: "Fast Dispatch • Prepaid UPI • Top Buyers Get Exclusive Gifts",
+        storeOpen: true, webhookSecret: "zamjo_mbk_live_2026"
       }),
       activeSec: 1
     };
@@ -266,16 +245,21 @@
       };
     }
 
-    async function apiTry(paths, options) {
-      for (var i = 0; i < paths.length; i++) {
-        try {
-          var res = await fetch(API_BASE + paths[i], options);
-          if (res && res.ok) {
-            return await res.json().catch(function() { return { ok: true }; });
-          }
-        } catch (e) {}
+    function apiTry(paths, options) {
+      var idx = 0;
+      function next() {
+        if (idx >= paths.length) return Promise.resolve(null);
+        var path = paths[idx++];
+        return fetch(API_BASE + path, options)
+          .then(function(res) {
+            if (res && res.ok) {
+              return res.json().catch(function() { return { ok: true }; });
+            }
+            return next();
+          })
+          .catch(function() { return next(); });
       }
-      return null;
+      return next();
     }
 
     function normalizeProduct(raw, idx) {
@@ -285,21 +269,17 @@
         try { imgs = JSON.parse(raw.images); } catch (e) { imgs = raw.images.split(",").map(function(s) { return s.trim(); }).filter(Boolean); }
       }
       if (!imgs.length && (raw.image_url || raw.image)) imgs = [raw.image_url || raw.image];
-      var sec = raw.section || raw.category || "Trending Deals";
-      var isFirstOnly = Boolean(raw.first_user_only || raw.firstUserOnly || sec === "First Order Special Deals (New Users Only)");
       return {
         id: String(raw.id || raw._id || ("PRD-" + idx)),
         title: raw.title || raw.name || "ZAMJO Product",
         baseCost: Number(raw.base_cost || raw.baseCost || 0),
         price: Number(raw.price || raw.selling_price || 0),
-        firstUserPrice: Number(raw.first_user_price || raw.firstUserPrice || raw.price || 0),
         deliveryFee: Number(raw.delivery_fee !== undefined ? raw.delivery_fee : (raw.deliveryFee || 0)),
         packagingFee: Number(raw.packaging_fee !== undefined ? raw.packaging_fee : (raw.packagingFee || 0)),
         stock: Number(raw.stock !== undefined ? raw.stock : 10),
         minQty: Math.max(1, Number(raw.min_qty || raw.minQty || raw.moq || 1)),
-        section: sec,
+        section: raw.section || raw.category || "Trending Deals",
         isSale: Boolean(raw.is_sale || raw.isSale),
-        firstUserOnly: isFirstOnly,
         images: imgs
       };
     }
@@ -323,114 +303,69 @@
         status: raw.status || "Pending",
         deliveryDate: raw.deliveryDate || raw.delivery_date || raw.expected_delivery || getDefaultDeliveryDate(4),
         isLateManual: Boolean(raw.isLateManual || raw.is_late),
-        isFirstOrder: Boolean(raw.isFirstOrder || raw.is_first_order),
-        superCoinsEarned: Number(raw.superCoinsEarned || raw.supercoins_earned || 0),
         courier: raw.courier || raw.courier_name || "Delhivery",
         awb: raw.awb || raw.tracking_id || ("AWB" + String(raw.id || idx).slice(-5))
       };
     }
 
-    function getUserOrderCount(phone) {
-      if (!phone || phone === "N/A") return 0;
-      return db.orders.filter(function(o) { return o.phone === phone && o.status !== "Cancelled"; }).length;
-    }
-
-    function creditSuperCoinsToUser(phone, name, coins, reason) {
-      if (!phone || phone === "N/A" || !coins) return;
-      var u = db.users.find(function(x) { return x.phone === phone; });
-      if (!u) {
-        u = { id: "USR-" + Date.now().toString().slice(-5), name: name || "Customer", phone: phone, address: "-", gift: "", coupon: "", superCoins: 0 };
-        db.users.unshift(u);
-      }
-      u.superCoins = Number(u.superCoins || 0) + Number(coins || 0);
-      u.lastCoinNote = reason || ("+" + coins + " SuperCoins");
-    }
-
-    async function syncFirstUserConfigToBackend() {
-      var firstUserProducts = db.products.filter(function(p) { return p.firstUserOnly; }).map(function(p) {
-        return {
-          id: p.id,
-          title: p.title,
-          regularPrice: p.price,
-          firstUserPrice: p.firstUserPrice || p.price,
-          stock: p.stock,
-          image: (p.images && p.images[0]) || ""
-        };
-      });
-      var payload = {
-        first_user_enabled: Boolean(db.settings.firstUserEnabled),
-        first_order_supercoins: Number(db.settings.firstOrderSuperCoins || 0),
-        coin_value_rupees: Number(db.settings.coinValueInRupees || 1),
-        max_coins_next_order: Number(db.settings.maxCoinsUsableNextOrder || 25),
-        first_user_banner: db.settings.firstUserBannerText || "",
-        one_per_phone_lock: Boolean(db.settings.onePerPhoneLock),
-        first_user_products: firstUserProducts
-      };
-      await apiTry(["/api/admin/first-user-config", "/api/admin/settings", "/api/settings/first-user"], {
-        method: "POST",
-        headers: getAdminHeaders(),
-        body: JSON.stringify(payload)
-      });
-    }
-
-    async function syncAllFromBackend(showToast) {
+    window.syncAllFromBackend = function(showToast) {
       var bar = document.getElementById("connStatusBar");
       if (bar) {
         bar.className = "conn-bar";
-        bar.textContent = "Syncing live products, orders & first-user rules with Render...";
+        bar.textContent = "Syncing live products, orders & users from Render backend...";
       }
+      var opts = { headers: getAdminHeaders() };
+      Promise.all([
+        apiTry(["/api/products", "/api/admin/products"], opts),
+        apiTry(["/api/admin/orders", "/api/orders"], opts),
+        apiTry(["/api/admin/users", "/api/users"], opts)
+      ]).then(function(results) {
+        var prodData = results[0];
+        var ordData = results[1];
+        var usrData = results[2];
+        var connected = Boolean(prodData || ordData || usrData);
 
-      var prodData = await apiTry(["/api/products", "/api/admin/products"], { headers: getAdminHeaders() });
-      var ordData = await apiTry(["/api/admin/orders", "/api/orders"], { headers: getAdminHeaders() });
-      var usrData = await apiTry(["/api/admin/users", "/api/users"], { headers: getAdminHeaders() });
-
-      var connected = Boolean(prodData || ordData || usrData);
-
-      if (prodData) {
-        var pList = Array.isArray(prodData) ? prodData : (prodData.products || prodData.data || []);
-        if (pList.length) {
-          db.products = pList.map(normalizeProduct);
+        if (prodData) {
+          var pList = Array.isArray(prodData) ? prodData : (prodData.products || prodData.data || []);
+          if (pList.length) db.products = pList.map(normalizeProduct);
         }
-      }
-
-      if (ordData) {
-        var oList = Array.isArray(ordData) ? ordData : (ordData.orders || ordData.data || []);
-        if (oList.length) {
-          db.orders = oList.map(normalizeOrder);
+        if (ordData) {
+          var oList = Array.isArray(ordData) ? ordData : (ordData.orders || ordData.data || []);
+          if (oList.length) db.orders = oList.map(normalizeOrder);
         }
-      }
-
-      if (usrData) {
-        var uList = Array.isArray(usrData) ? usrData : (usrData.users || usrData.data || []);
-        if (uList.length) {
-          db.users = uList.map(function(u, i) {
-            return {
-              id: String(u.id || ("USR-" + i)),
-              name: u.name || u.full_name || "Customer",
-              phone: u.phone || u.mobile || "N/A",
-              address: u.address || "-",
-              gift: u.gift || "",
-              coupon: u.coupon || "",
-              superCoins: Number(u.superCoins || u.super_coins || 0)
-            };
-          });
+        if (usrData) {
+          var uList = Array.isArray(usrData) ? usrData : (usrData.users || usrData.data || []);
+          if (uList.length) {
+            db.users = uList.map(function(u, i) {
+              return {
+                id: String(u.id || ("USR-" + i)),
+                name: u.name || u.full_name || "Customer",
+                phone: u.phone || u.mobile || "N/A",
+                address: u.address || "-",
+                gift: u.gift || "",
+                coupon: u.coupon || ""
+              };
+            });
+          }
         }
-      }
 
-      saveDB();
-      renderSection(db.activeSec);
+        saveDB();
+        renderSection(db.activeSec);
 
-      if (bar) {
-        if (connected) {
-          bar.className = "conn-bar";
-          bar.innerHTML = "<span>● Connected to Render</span><span>Products: " + db.products.length + " | Orders: " + db.orders.length + " | 1st-Order Bonus: " + db.settings.firstOrderSuperCoins + " Coins</span>";
-        } else {
-          bar.className = "conn-bar err";
-          bar.textContent = "Backend waking up on Render — tap Sync Live in 10s (Local mode active)";
+        if (bar) {
+          if (connected) {
+            bar.className = "conn-bar";
+            bar.innerHTML = "<span>● Connected to Render Backend</span><span>Products: " + db.products.length + " | Orders: " + db.orders.length + "</span>";
+          } else {
+            bar.className = "conn-bar err";
+            bar.textContent = "Backend waking up on Render — tap Sync Live in 10s";
+          }
         }
-      }
-      if (showToast) alert(connected ? "Live Backend Synced! Orders: " + db.orders.length + ", Products: " + db.products.length : "Render server abhi start ho raha hai, 10 second baad dubara Sync dabayein.");
-    }
+        if (showToast) {
+          alert(connected ? ("Synced! Orders: " + db.orders.length + ", Products: " + db.products.length) : "Render server wake ho raha hai, 10s baad Sync dabayein.");
+        }
+      });
+    };
 
     function getDefaultDeliveryDate(daysAhead) {
       var d = new Date();
@@ -449,16 +384,16 @@
       return Boolean(o && (o.status === "Shipped" || o.status === "Delivered"));
     }
 
-    function toggleDrawer(force) {
+    window.toggleDrawer = function(force) {
       var d = document.getElementById("drawer");
       var bg = document.getElementById("drawerBg");
       if (!d) return;
       var open = typeof force === "boolean" ? force : !d.classList.contains("open");
       d.classList.toggle("open", open);
       if (bg) bg.classList.toggle("open", open);
-    }
+    };
 
-    function openSec(id) {
+    window.openSec = function(id) {
       var num = Number(id) || 1;
       db.activeSec = num;
       document.querySelectorAll(".sec").forEach(function(s) { s.classList.remove("active"); });
@@ -471,28 +406,28 @@
       if (navEl) navEl.classList.add("active");
       if (chipEl) chipEl.classList.add("active");
       renderSection(num);
-      toggleDrawer(false);
-    }
+      window.toggleDrawer(false);
+    };
 
     function getMetrics() {
       var validOrders = db.orders.filter(function(o) { return o.status !== "Cancelled"; });
       var cancelledOrders = db.orders.filter(function(o) { return o.status === "Cancelled"; });
       var lateOrders = db.orders.filter(function(o) { return isOrderLate(o); });
       var shippedOrders = db.orders.filter(function(o) { return isOrderShipped(o); });
-      var firstUserDeals = db.products.filter(function(p) { return p.firstUserOnly; });
       var totalRevenue = validOrders.reduce(function(sum, o) { return sum + Number(o.totalAmount || 0); }, 0);
+      var totalProfit = validOrders.reduce(function(sum, o) { return sum + Number(o.netProfit || 0); }, 0);
       var uniquePhones = new Set(db.users.map(function(u) { return u.phone; }).concat(db.orders.map(function(o) { return o.phone; })).filter(Boolean));
-      var totalCoinsIssued = db.users.reduce(function(sum, u) { return sum + Number(u.superCoins || 0); }, 0);
+      var totalStock = db.products.reduce(function(sum, p) { return sum + Number(p.stock || 0); }, 0);
       return {
         totalUsers: Math.max(db.users.length, uniquePhones.size),
         totalOrders: db.orders.length,
         cancelledCount: cancelledOrders.length,
         lateCount: lateOrders.length,
         shippedCount: shippedOrders.length,
-        firstUserDealsCount: firstUserDeals.length,
-        totalCoinsIssued: totalCoinsIssued,
         totalRevenue: totalRevenue,
-        totalProducts: db.products.length
+        totalProfit: totalProfit,
+        totalProducts: db.products.length,
+        totalStock: totalStock
       };
     }
 
@@ -532,30 +467,21 @@
       }));
     }
 
-    async function pushOrderStatusToBackend(o) {
+    function pushOrderStatusToBackend(o) {
       var payload = {
         status: o.status,
         delivery_date: o.deliveryDate,
         deliveryDate: o.deliveryDate,
         courier: o.courier,
         awb: o.awb,
-        is_late: Boolean(o.isLateManual),
-        supercoins_earned: Number(o.superCoinsEarned || 0)
+        is_late: Boolean(o.isLateManual)
       };
-      await apiTry([
+      return apiTry([
         "/api/admin/orders/" + encodeURIComponent(o.id),
         "/api/orders/" + encodeURIComponent(o.id),
         "/api/admin/orders/" + encodeURIComponent(o.id) + "/status"
       ], {
         method: "PUT",
-        headers: getAdminHeaders(),
-        body: JSON.stringify(payload)
-      });
-      await apiTry([
-        "/api/admin/orders/" + encodeURIComponent(o.id),
-        "/api/orders/" + encodeURIComponent(o.id)
-      ], {
-        method: "PATCH",
         headers: getAdminHeaders(),
         body: JSON.stringify(payload)
       });
@@ -569,11 +495,10 @@
         ? '<span class="badge-pill green">DELIVERED ✓</span>'
         : (shipped ? '<span class="badge-pill green">SHIPPED ✓</span>' : (o.status === "Cancelled" ? '<span class="badge-pill red">CANCELLED</span>' : '<span class="badge-pill">NOT SHIPPED</span>'));
       var lateBadge = late ? '<span class="badge-pill late">⚠ LATE ORDER</span>' : '<span class="badge-pill green">ON TIME</span>';
-      var firstBadge = o.isFirstOrder ? '<span class="badge-pill coin">1ST ORDER (+' + (o.superCoinsEarned || db.settings.firstOrderSuperCoins) + ' Coins)</span>' : '';
       return (
         '<div class="row-item">' +
           '<div>' +
-            '<strong>' + o.id + '</strong> • ' + o.buyerName + ' (' + o.phone + ') ' + shipBadge + ' ' + lateBadge + ' ' + firstBadge +
+            '<strong>' + o.id + '</strong> • ' + o.buyerName + ' (' + o.phone + ') ' + shipBadge + ' ' + lateBadge +
             '<div class="muted">' + o.itemTitle + ' × ' + o.qty + ' • Total: <strong>₹' + o.totalAmount + '</strong> (Del ₹' + o.deliveryFee + ' + Pkg ₹' + o.packagingFee + ')</div>' +
             '<div class="muted">Status: <strong>' + o.status + '</strong> • Delivery Date: <strong>' + (o.deliveryDate || "TBD") + '</strong> • Courier: ' + o.courier + ' (' + o.awb + ')</div>' +
             '<div class="muted">Address: ' + o.address + '</div>' +
@@ -596,88 +521,77 @@
       if (!box) return;
 
       box.querySelectorAll("[data-open-sec]").forEach(function(b) {
-        b.addEventListener("click", function() { openSec(b.getAttribute("data-open-sec")); });
+        b.addEventListener("click", function() { window.openSec(b.getAttribute("data-open-sec")); });
       });
 
       var addPrdBtn = document.getElementById("save-prd-btn");
       if (addPrdBtn) {
-        addPrdBtn.addEventListener("click", async function() {
+        addPrdBtn.addEventListener("click", function() {
           var title = (document.getElementById("prd-title").value || "").trim();
           if (!title) return alert("Product Name likhein!");
           addPrdBtn.disabled = true;
-          addPrdBtn.textContent = "Uploading & Publishing...";
-          var rawUrls = (document.getElementById("prd-imgs").value || "").split(/[
-,]+/).map(function(u) { return u.trim(); }).filter(Boolean);
-          var fileInput = document.getElementById("prd-img-files");
-          var uploadedImgs = (fileInput && fileInput.files && fileInput.files.length) ? (await compressImageFiles(fileInput.files)).filter(Boolean) : [];
-          var images = rawUrls.concat(uploadedImgs);
+          addPrdBtn.textContent = "Uploading & Saving...";
 
-          var regularPrice = Number(document.getElementById("prd-price").value || 0);
-          var firstOnly = Boolean(document.getElementById("prd-first-only").checked);
-          var firstPriceInput = Number(document.getElementById("prd-first-price").value || 0);
-          var sectionVal = firstOnly ? "First Order Special Deals (New Users Only)" : document.getElementById("prd-sec").value;
-
-          var prod = {
-            id: "PRD-" + Date.now().toString().slice(-6),
-            title: title,
-            baseCost: Number(document.getElementById("prd-cost").value || 0),
-            price: regularPrice,
-            firstUserPrice: firstPriceInput > 0 ? firstPriceInput : regularPrice,
-            deliveryFee: Number(document.getElementById("prd-del").value || 0),
-            packagingFee: Number(document.getElementById("prd-pkg").value || 0),
-            stock: Number(document.getElementById("prd-stock").value || 0),
-            minQty: Math.max(1, Number(document.getElementById("prd-minq").value || 1)),
-            section: sectionVal,
-            isSale: Boolean(document.getElementById("prd-sale").checked),
-            firstUserOnly: firstOnly,
-            images: images
-          };
-
-          db.products.unshift(prod);
-          saveDB();
-
-          await apiTry(["/api/admin/products", "/api/products"], {
-            method: "POST",
-            headers: getAdminHeaders(),
-            body: JSON.stringify({
-              title: prod.title,
-              name: prod.title,
-              price: prod.price,
-              first_user_price: prod.firstUserPrice,
-              first_user_only: prod.firstUserOnly,
-              base_cost: prod.baseCost,
-              delivery_fee: prod.deliveryFee,
-              packaging_fee: prod.packagingFee,
-              stock: prod.stock,
-              min_qty: prod.minQty,
-              moq: prod.minQty,
-              section: prod.section,
-              category: prod.section,
-              is_sale: prod.isSale,
-              images: prod.images,
-              image_url: prod.images[0] || ""
-            })
+          var urlLines = (document.getElementById("prd-imgs").value || "").split("
+");
+          var rawUrls = [];
+          urlLines.forEach(function(line) {
+            line.split(",").forEach(function(part) {
+              var clean = part.trim();
+              if (clean) rawUrls.push(clean);
+            });
           });
-          await syncFirstUserConfigToBackend();
 
-          renderSection(2);
-          alert("Product (" + images.length + " photos) publish ho gaya!" + (firstOnly ? " (Sirf First-Time New Users ko dikhega)" : ""));
+          var fileInput = document.getElementById("prd-img-files");
+          var filesPromise = (fileInput && fileInput.files && fileInput.files.length)
+            ? compressImageFiles(fileInput.files)
+            : Promise.resolve([]);
+
+          filesPromise.then(function(uploadedImgs) {
+            var images = rawUrls.concat(uploadedImgs.filter(Boolean));
+            var prod = {
+              id: "PRD-" + Date.now().toString().slice(-6),
+              title: title,
+              baseCost: Number(document.getElementById("prd-cost").value || 0),
+              price: Number(document.getElementById("prd-price").value || 0),
+              deliveryFee: Number(document.getElementById("prd-del").value || 0),
+              packagingFee: Number(document.getElementById("prd-pkg").value || 0),
+              stock: Number(document.getElementById("prd-stock").value || 0),
+              minQty: Math.max(1, Number(document.getElementById("prd-minq").value || 1)),
+              section: document.getElementById("prd-sec").value,
+              isSale: Boolean(document.getElementById("prd-sale").checked),
+              images: images
+            };
+
+            db.products.unshift(prod);
+            saveDB();
+
+            apiTry(["/api/admin/products", "/api/products"], {
+              method: "POST",
+              headers: getAdminHeaders(),
+              body: JSON.stringify({
+                title: prod.title,
+                name: prod.title,
+                price: prod.price,
+                base_cost: prod.baseCost,
+                delivery_fee: prod.deliveryFee,
+                packaging_fee: prod.packagingFee,
+                stock: prod.stock,
+                min_qty: prod.minQty,
+                moq: prod.minQty,
+                section: prod.section,
+                category: prod.section,
+                is_sale: prod.isSale,
+                images: prod.images,
+                image_url: prod.images[0] || ""
+              })
+            }).finally(function() {
+              renderSection(2);
+              alert("Product (" + images.length + " photos, Min Qty: " + prod.minQty + ") live publish ho gaya!");
+            });
+          });
         });
       }
-
-      box.querySelectorAll("[data-prd-toggle-first]").forEach(function(b) {
-        b.addEventListener("click", async function() {
-          var pid = b.getAttribute("data-prd-toggle-first");
-          var p = db.products.find(function(x) { return x.id === pid; });
-          if (!p) return;
-          p.firstUserOnly = !Boolean(p.firstUserOnly);
-          if (p.firstUserOnly) p.section = "First Order Special Deals (New Users Only)";
-          else if (p.section === "First Order Special Deals (New Users Only)") p.section = "Trending Deals";
-          saveDB();
-          await syncFirstUserConfigToBackend();
-          renderSection(id);
-        });
-      });
 
       box.querySelectorAll("[data-prd-restock]").forEach(function(b) {
         b.addEventListener("click", function() {
@@ -696,96 +610,49 @@
       });
 
       box.querySelectorAll("[data-prd-del]").forEach(function(b) {
-        b.addEventListener("click", async function() {
+        b.addEventListener("click", function() {
           var pid = b.getAttribute("data-prd-del");
           db.products = db.products.filter(function(x) { return x.id !== pid; });
           saveDB();
-          await apiTry(["/api/admin/products/" + encodeURIComponent(pid), "/api/products/" + encodeURIComponent(pid)], {
+          renderSection(id);
+          apiTry(["/api/admin/products/" + encodeURIComponent(pid), "/api/products/" + encodeURIComponent(pid)], {
             method: "DELETE",
             headers: getAdminHeaders()
           });
-          await syncFirstUserConfigToBackend();
-          renderSection(id);
         });
       });
 
       box.querySelectorAll("[data-prd-sec]").forEach(function(sel) {
-        sel.addEventListener("change", async function() {
+        sel.addEventListener("change", function() {
           var pid = sel.getAttribute("data-prd-sec");
           var p = db.products.find(function(x) { return x.id === pid; });
-          if (p) {
-            p.section = sel.value;
-            p.firstUserOnly = (sel.value === "First Order Special Deals (New Users Only)");
-            saveDB();
-            await syncFirstUserConfigToBackend();
-            renderSection(id);
-          }
-        });
-      });
-
-      var saveFirstRuleBtn = document.getElementById("save-first-user-rules-btn");
-      if (saveFirstRuleBtn) {
-        saveFirstRuleBtn.addEventListener("click", async function() {
-          db.settings.firstUserEnabled = Boolean(document.getElementById("fu-enabled").checked);
-          db.settings.firstOrderSuperCoins = Math.max(0, Number(document.getElementById("fu-coins").value || 0));
-          db.settings.coinValueInRupees = Math.max(1, Number(document.getElementById("fu-coin-val").value || 1));
-          db.settings.maxCoinsUsableNextOrder = Math.max(0, Number(document.getElementById("fu-max-use").value || 25));
-          db.settings.firstUserBannerText = (document.getElementById("fu-banner").value || "").trim();
-          db.settings.onePerPhoneLock = Boolean(document.getElementById("fu-phone-lock").checked);
-          saveDB();
-          await syncFirstUserConfigToBackend();
-          renderSection(13);
-          alert("First-User SuperCoin (" + db.settings.firstOrderSuperCoins + " coins) & Exclusive Deals rules save aur sync ho gaye!");
-        });
-      }
-
-      box.querySelectorAll("[data-user-add-coins]").forEach(function(b) {
-        b.addEventListener("click", function() {
-          var phone = b.getAttribute("data-user-add-coins");
-          var amt = Number(prompt("Kitne SuperCoins add karne hain?", String(db.settings.firstOrderSuperCoins || 25)) || 0);
-          if (amt > 0) {
-            creditSuperCoinsToUser(phone, "Customer", amt, "Manual Admin Bonus");
-            saveDB();
-            renderSection(12);
-          }
+          if (p) { p.section = sel.value; saveDB(); renderSection(id); }
         });
       });
 
       var fastOrdBtn = document.getElementById("create-fast-ord-btn");
       if (fastOrdBtn) {
-        fastOrdBtn.addEventListener("click", async function() {
+        fastOrdBtn.addEventListener("click", function() {
           var buyerName = (document.getElementById("ord-name").value || "").trim();
           var phone = (document.getElementById("ord-phone").value || "").trim();
           if (!buyerName || !phone) return alert("Customer Name aur Phone Number bharein!");
           var address = (document.getElementById("ord-addr").value || "").trim();
           var productId = document.getElementById("ord-prd").value;
           var prd = db.products.find(function(p) { return p.id === productId; });
-          var existingCount = getUserOrderCount(phone);
-          var isFirstOrder = (existingCount === 0);
-
-          if (prd && prd.firstUserOnly && !isFirstOrder && db.settings.onePerPhoneLock) {
-            return alert("Ye product sirf First-Time New User ke liye hai! Is number (" + phone + ") par pehle se " + existingCount + " order ho chuka hai.");
-          }
-
           var minRequired = prd ? Math.max(1, Number(prd.minQty || 1)) : 1;
           var qty = Math.max(minRequired, Number(document.getElementById("ord-qty").value || minRequired));
           var status = document.getElementById("ord-status").value;
           var deliveryDate = document.getElementById("ord-del-date").value || getDefaultDeliveryDate(4);
           var isLateManual = Boolean(document.getElementById("ord-late").checked);
           var itemTitle = prd ? prd.title : ((document.getElementById("ord-custom-item").value || "").trim() || "ZAMJO Product");
-          var itemPrice = prd ? Number(isFirstOrder && prd.firstUserPrice ? prd.firstUserPrice : prd.price) : Number(document.getElementById("ord-custom-price").value || 0);
+          var itemPrice = prd ? Number(prd.price) : Number(document.getElementById("ord-custom-price").value || 0);
           var delFee = prd ? Number(prd.deliveryFee) : Number(db.settings.defaultDelivery || 0);
           var pkgFee = prd ? Number(prd.packagingFee) : Number(db.settings.defaultPackaging || 0);
           var cost = prd ? Number(prd.baseCost) : 0;
           if (prd) prd.stock = Math.max(0, Number(prd.stock || 0) - qty);
-
-          var coinsEarned = (isFirstOrder && db.settings.firstUserEnabled) ? Number(db.settings.firstOrderSuperCoins || 0) : 0;
-          if (coinsEarned > 0) {
-            creditSuperCoinsToUser(phone, buyerName, coinsEarned, "First Order Bonus");
-          } else if (!db.users.some(function(u) { return u.phone === phone; })) {
-            db.users.unshift({ id: "USR-" + Date.now().toString().slice(-5), name: buyerName, phone: phone, address: address || "-", gift: "", coupon: "", superCoins: 0 });
+          if (!db.users.some(function(u) { return u.phone === phone; })) {
+            db.users.unshift({ id: "USR-" + Date.now().toString().slice(-5), name: buyerName, phone: phone, address: address || "-", gift: "", coupon: "" });
           }
-
           var ord = {
             id: "ZMJ-" + Date.now().toString().slice(-6),
             buyerName: buyerName, phone: phone, address: address || "-",
@@ -794,48 +661,46 @@
             deliveryFee: delFee, packagingFee: pkgFee,
             netProfit: (itemPrice - cost) * qty,
             status: status, deliveryDate: deliveryDate, isLateManual: isLateManual,
-            isFirstOrder: isFirstOrder,
-            superCoinsEarned: coinsEarned,
             courier: "Delhivery", awb: "AWB" + Math.floor(100000 + Math.random() * 900000)
           };
           db.orders.unshift(ord);
           saveDB();
-          await apiTry(["/api/admin/orders", "/api/orders"], {
+          renderSection(5);
+          apiTry(["/api/admin/orders", "/api/orders"], {
             method: "POST",
             headers: getAdminHeaders(),
             body: JSON.stringify(ord)
           });
-          renderSection(5);
-          alert("Order add ho gaya!" + (coinsEarned > 0 ? (" New User ko " + coinsEarned + " SuperCoins credit ho gaye!") : ""));
+          alert("Order add & sync ho gaya! (Qty: " + qty + ", Delivery: " + deliveryDate + ")");
         });
       }
 
       box.querySelectorAll("[data-ord-ship]").forEach(function(b) {
-        b.addEventListener("click", async function() {
+        b.addEventListener("click", function() {
           var o = db.orders.find(function(x) { return x.id === b.getAttribute("data-ord-ship"); });
           if (!o) return;
           o.status = "Shipped";
           o.isLateManual = false;
           saveDB();
           renderSection(id);
-          await pushOrderStatusToBackend(o);
+          pushOrderStatusToBackend(o);
         });
       });
 
       box.querySelectorAll("[data-ord-deliv]").forEach(function(b) {
-        b.addEventListener("click", async function() {
+        b.addEventListener("click", function() {
           var o = db.orders.find(function(x) { return x.id === b.getAttribute("data-ord-deliv"); });
           if (!o) return;
           o.status = "Delivered";
           o.isLateManual = false;
           saveDB();
           renderSection(id);
-          await pushOrderStatusToBackend(o);
+          pushOrderStatusToBackend(o);
         });
       });
 
       box.querySelectorAll("[data-ord-awb]").forEach(function(b) {
-        b.addEventListener("click", async function() {
+        b.addEventListener("click", function() {
           var o = db.orders.find(function(x) { return x.id === b.getAttribute("data-ord-awb"); });
           if (!o) return;
           var c = prompt("Courier:", o.courier || "Delhivery");
@@ -850,12 +715,12 @@
           o.isLateManual = false;
           saveDB();
           renderSection(id);
-          await pushOrderStatusToBackend(o);
+          pushOrderStatusToBackend(o);
         });
       });
 
       box.querySelectorAll("[data-ord-date]").forEach(function(b) {
-        b.addEventListener("click", async function() {
+        b.addEventListener("click", function() {
           var o = db.orders.find(function(x) { return x.id === b.getAttribute("data-ord-date"); });
           if (!o) return;
           var d = prompt("Delivery Date (YYYY-MM-DD):", o.deliveryDate || getDefaultDeliveryDate(4));
@@ -863,40 +728,40 @@
             o.deliveryDate = d.trim();
             saveDB();
             renderSection(id);
-            await pushOrderStatusToBackend(o);
+            pushOrderStatusToBackend(o);
           }
         });
       });
 
       box.querySelectorAll("[data-ord-late]").forEach(function(b) {
-        b.addEventListener("click", async function() {
+        b.addEventListener("click", function() {
           var o = db.orders.find(function(x) { return x.id === b.getAttribute("data-ord-late"); });
           if (!o) return;
           o.isLateManual = !Boolean(o.isLateManual);
           saveDB();
           renderSection(id);
-          await pushOrderStatusToBackend(o);
+          pushOrderStatusToBackend(o);
         });
       });
 
       box.querySelectorAll("[data-ord-cancel]").forEach(function(b) {
-        b.addEventListener("click", async function() {
+        b.addEventListener("click", function() {
           var o = db.orders.find(function(x) { return x.id === b.getAttribute("data-ord-cancel"); });
           if (!o) return;
           o.status = "Cancelled";
           saveDB();
           renderSection(id);
-          await pushOrderStatusToBackend(o);
+          pushOrderStatusToBackend(o);
         });
       });
 
       box.querySelectorAll("[data-ord-del]").forEach(function(b) {
-        b.addEventListener("click", async function() {
+        b.addEventListener("click", function() {
           var oid = b.getAttribute("data-ord-del");
           db.orders = db.orders.filter(function(x) { return x.id !== oid; });
           saveDB();
           renderSection(id);
-          await apiTry(["/api/admin/orders/" + encodeURIComponent(oid), "/api/orders/" + encodeURIComponent(oid)], {
+          apiTry(["/api/admin/orders/" + encodeURIComponent(oid), "/api/orders/" + encodeURIComponent(oid)], {
             method: "DELETE",
             headers: getAdminHeaders()
           });
@@ -912,7 +777,7 @@
           var giftVal = gEl ? gEl.value.trim() : "";
           var coupVal = cEl ? cEl.value.trim() : "";
           var u = db.users.find(function(x) { return x.phone === key || x.name === key; });
-          if (!u) { u = { id: "USR-" + Date.now().toString().slice(-5), name: key, phone: key, address: "-", gift: giftVal, coupon: coupVal, superCoins: 0 }; db.users.unshift(u); }
+          if (!u) { u = { id: "USR-" + Date.now().toString().slice(-5), name: key, phone: key, address: "-", gift: giftVal, coupon: coupVal }; db.users.unshift(u); }
           else { u.gift = giftVal; u.coupon = coupVal; }
           if (coupVal && !db.coupons.some(function(c) { return c.code === coupVal; })) {
             db.coupons.unshift({ code: coupVal, discount: "Top Buyer Gift", assignedTo: u.name });
@@ -925,17 +790,17 @@
 
       var whBtn = document.getElementById("wh-test-btn");
       if (whBtn) {
-        whBtn.addEventListener("click", async function() {
+        whBtn.addEventListener("click", function() {
           var amt = Number(document.getElementById("wh-test-amt").value || 299);
           var utr = ((document.getElementById("wh-test-utr").value || "").trim()) || ("UTR" + Date.now().toString().slice(-8));
           db.webhookLogs.unshift({ time: new Date().toLocaleTimeString("en-IN"), event: "MOBIKWIK_UPI_CREDITED", amount: amt, utr: utr, status: "VERIFIED" });
           saveDB();
-          await apiTry(["/api/webhooks/mobikwik", "/api/mobikwik/webhook"], {
+          renderSection(9);
+          apiTry(["/api/webhooks/mobikwik", "/api/mobikwik/webhook"], {
             method: "POST",
             headers: getAdminHeaders(),
             body: JSON.stringify({ upi: LOCKED_UPI, amount: amt, utr: utr })
           });
-          renderSection(9);
           alert("Webhook event logged for " + LOCKED_UPI);
         });
       }
@@ -976,40 +841,36 @@
             '<div class="kpi-box orange"><div class="kpi-label">Total Orders</div><div class="kpi-val">' + m.totalOrders + '</div></div>' +
             '<div class="kpi-box green"><div class="kpi-label">Total Revenue</div><div class="kpi-val">₹' + m.totalRevenue + '</div></div>' +
             '<div class="kpi-box green"><div class="kpi-label">Shipped Orders</div><div class="kpi-val">' + m.shippedCount + '</div></div>' +
-            '<div class="kpi-box orange"><div class="kpi-label">1st-User Deals</div><div class="kpi-val">' + m.firstUserDealsCount + '</div></div>' +
-            '<div class="kpi-box"><div class="kpi-label">SuperCoins Issued</div><div class="kpi-val">' + m.totalCoinsIssued + '</div></div>' +
+            '<div class="kpi-box red"><div class="kpi-label">Late Orders</div><div class="kpi-val">' + m.lateCount + '</div></div>' +
+            '<div class="kpi-box"><div class="kpi-label">Active Products</div><div class="kpi-val">' + m.totalProducts + '</div></div>' +
           '</div>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">' +
-            '<button type="button" class="btn-yellow" data-open-sec="13">🪙 First-User SuperCoin & Deals</button>' +
-            '<button type="button" class="btn-blue" data-open-sec="2">+ Add Product</button>' +
-            '<button type="button" class="btn-orange" data-open-sec="5">⚡ Live Orders</button>' +
+            '<button type="button" class="btn-blue" data-open-sec="2">+ Add Product (Multi-Photo + Min Qty)</button>' +
+            '<button type="button" class="btn-orange" data-open-sec="5">⚡ Live Orders (1-Click Ship/Delivered)</button>' +
             '<button type="button" class="btn-green" data-open-sec="8">🏆 Top Buyers</button>' +
+            '<button type="button" class="btn-dark" data-open-sec="21">🔐 Change Password</button>' +
           '</div>' +
           '<h4 style="margin:0 0 8px;">Recent Live Orders</h4>' +
           (db.orders.slice(0, 6).map(renderOrderCard).join("") || '<div class="muted">Abhi koi order nahi hai. Upar "Sync Live" dabayein ya storefront se order test karein.</div>');
       } else if (id === 2) {
         box.innerHTML =
           '<div style="margin-bottom:16px;">' +
-            '<div class="grid-2"><div><label>Product Name *</label><input id="prd-title" placeholder="e.g. Steel Water Bottle 1L" /></div><div><label>Target Section</label><select id="prd-sec">' + sectionSelectOptions("Trending Deals") + '</select></div></div>' +
-            '<div class="grid-3"><div><label>Base Cost (₹)</label><input id="prd-cost" type="number" value="40" /></div><div><label>Normal Selling Price (₹) *</label><input id="prd-price" type="number" value="199" /></div><div><label>1st-Order Special Price (₹)</label><input id="prd-first-price" type="number" value="49" /></div></div>' +
-            '<div class="grid-3"><div><label>Total Stock *</label><input id="prd-stock" type="number" value="25" /></div><div><label>Min Order Qty *</label><input id="prd-minq" type="number" value="1" min="1" /></div><div><label>Delivery + Packaging (₹)</label><div style="display:flex;gap:6px;"><input id="prd-del" type="number" value="' + db.settings.defaultDelivery + '" title="Delivery" /><input id="prd-pkg" type="number" value="' + db.settings.defaultPackaging + '" title="Packaging" /></div></div></div>' +
+            '<div class="grid-2"><div><label>Product Name *</label><input id="prd-title" placeholder="e.g. Earbuds" /></div><div><label>Target Section</label><select id="prd-sec">' + sectionSelectOptions("Trending Deals") + '</select></div></div>' +
+            '<div class="grid-3"><div><label>Base Cost (₹)</label><input id="prd-cost" type="number" value="150" /></div><div><label>Selling Price (₹) *</label><input id="prd-price" type="number" value="299" /></div><div><label>Total Stock *</label><input id="prd-stock" type="number" value="20" /></div></div>' +
+            '<div class="grid-3"><div><label>Minimum Order Qty *</label><input id="prd-minq" type="number" value="1" min="1" /></div><div><label>Delivery Fee (₹)</label><input id="prd-del" type="number" value="' + db.settings.defaultDelivery + '" /></div><div><label>Packaging Fee (₹)</label><input id="prd-pkg" type="number" value="' + db.settings.defaultPackaging + '" /></div></div>' +
             '<div class="grid-2"><div><label>Multiple Image URLs</label><textarea id="prd-imgs" rows="2" placeholder="https://img1.jpg, https://img2.jpg"></textarea></div><div><label>Multiple Photos From Phone</label><input id="prd-img-files" type="file" accept="image/*" multiple /></div></div>' +
-            '<div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;">' +
-              '<label style="display:flex;align-items:center;gap:6px;"><input id="prd-first-only" type="checkbox" style="width:auto;margin:0;" />🎁 Sirf First-Time New User ko saste mein dikhayein (Repeat user ko hide)</label>' +
-              '<label style="display:flex;align-items:center;gap:6px;"><input id="prd-sale" type="checkbox" style="width:auto;margin:0;" />Limited Stock Sale</label>' +
-            '</div>' +
+            '<label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><input id="prd-sale" type="checkbox" style="width:auto;margin:0;" />Limited Stock Sale</label>' +
             '<button type="button" id="save-prd-btn" class="btn-blue" style="width:100%;padding:12px;">Save Product & Sync Live</button>' +
           '</div>' +
           '<h4 style="margin:0 0 8px;">Live Products (' + db.products.length + ')</h4>' +
           (db.products.map(function(p) {
             var imgs = Array.isArray(p.images) ? p.images : [];
             var thumbs = imgs.length ? '<div class="thumb-strip">' + imgs.map(function(u) { return '<img src="' + u + '" class="thumb-img" alt="img" />'; }).join("") + '</div>' : '';
-            var firstBadge = p.firstUserOnly ? '<span class="badge-pill coin">1ST USER ONLY: ₹' + (p.firstUserPrice || p.price) + '</span>' : '';
-            return '<div class="row-item"><div><strong>' + p.title + '</strong> <span class="badge-pill">' + p.section + '</span> ' + firstBadge + ' <span class="badge-pill">Min Qty: ' + (p.minQty || 1) + '</span><div class="muted">Normal: ₹' + p.price + ' | Del ₹' + p.deliveryFee + ' | Pkg ₹' + p.packagingFee + ' | Stock: <strong>' + p.stock + '</strong></div>' + thumbs + '</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn-yellow" data-prd-toggle-first="' + p.id + '">' + (p.firstUserOnly ? 'Make Public' : 'Make 1st-User Only') + '</button><button type="button" class="btn-light" data-prd-restock="' + p.id + '">+5 Stock</button><button type="button" class="btn-red" data-prd-del="' + p.id + '">Delete</button></div></div>';
+            return '<div class="row-item"><div><strong>' + p.title + '</strong> <span class="badge-pill">' + p.section + '</span> <span class="badge-pill">Min Qty: ' + (p.minQty || 1) + '</span> <span class="badge-pill">' + imgs.length + ' Photos</span><div class="muted">₹' + p.price + ' | Del ₹' + p.deliveryFee + ' | Pkg ₹' + p.packagingFee + ' | Stock: <strong>' + p.stock + '</strong></div>' + thumbs + '</div><div style="display:flex;gap:6px;"><button type="button" class="btn-light" data-prd-restock="' + p.id + '">+5 Stock</button><button type="button" class="btn-red" data-prd-del="' + p.id + '">Delete</button></div></div>';
           }).join("") || '<div class="muted">Abhi koi product nahi hai.</div>');
       } else if (id === 3) {
         box.innerHTML = db.products.map(function(p) {
-          return '<div class="row-item"><div><strong>' + p.title + '</strong><div class="muted">₹' + p.price + ' • Stock: ' + p.stock + '</div></div><div style="min-width:230px;"><select style="margin:0;" data-prd-sec="' + p.id + '">' + sectionSelectOptions(p.section) + '</select></div></div>';
+          return '<div class="row-item"><div><strong>' + p.title + '</strong><div class="muted">₹' + p.price + ' • Stock: ' + p.stock + ' • Min Qty: ' + (p.minQty || 1) + '</div></div><div style="min-width:210px;"><select style="margin:0;" data-prd-sec="' + p.id + '">' + sectionSelectOptions(p.section) + '</select></div></div>';
         }).join("") || '<div class="muted">Pehle Section 2 mein product add karein.</div>';
       } else if (id === 4) {
         var saleList = db.products.filter(function(p) { return p.isSale || Number(p.stock) <= 10; });
@@ -1017,14 +878,14 @@
           return '<div class="row-item"><div><strong>' + p.title + '</strong> <span class="badge-pill sale">STOCK LEFT: ' + p.stock + '</span><div class="muted">₹' + p.price + ' • ' + p.section + '</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-light" data-prd-sold="' + p.id + '">-1</button><button type="button" class="btn-green" data-prd-restock="' + p.id + '">+5</button></div></div>';
         }).join("") || '<div class="muted">Koi sale item nahi hai.</div>';
       } else if (id === 5 || id === 6) {
-        var prdOpts = db.products.map(function(p) { return '<option value="' + p.id + '">' + p.title + ' — ₹' + p.price + (p.firstUserOnly ? ' [1st-User: ₹' + p.firstUserPrice + ']' : '') + '</option>'; }).join("");
+        var prdOpts = db.products.map(function(p) { return '<option value="' + p.id + '">' + p.title + ' — ₹' + p.price + ' (Min Qty: ' + (p.minQty || 1) + ')</option>'; }).join("");
         var formHtml = id === 5 ? (
           '<div style="margin-bottom:16px;">' +
             '<div class="grid-3"><div><label>Customer Name *</label><input id="ord-name" /></div><div><label>Phone *</label><input id="ord-phone" /></div><div><label>Address</label><input id="ord-addr" /></div></div>' +
             '<div class="grid-3"><div><label>Select Product</label><select id="ord-prd"><option value="">-- Custom --</option>' + prdOpts + '</select></div><div><label>Custom Item</label><input id="ord-custom-item" /></div><div><label>Price (₹)</label><input id="ord-custom-price" type="number" value="299" /></div></div>' +
             '<div class="grid-3"><div><label>Qty</label><input id="ord-qty" type="number" value="1" min="1" /></div><div><label>Status</label><select id="ord-status"><option value="Not Shipped">Not Shipped</option><option value="Shipped">Shipped</option><option value="Delivered">Delivered</option></select></div><div><label>Delivery Date</label><input id="ord-del-date" type="date" value="' + getDefaultDeliveryDate(4) + '" /></div></div>' +
             '<label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><input id="ord-late" type="checkbox" style="width:auto;margin:0;" />Mark Late</label>' +
-            '<button type="button" id="create-fast-ord-btn" class="btn-orange" style="width:100%;padding:12px;">⚡ Create & Sync Order (Auto First-User Check + SuperCoin)</button>' +
+            '<button type="button" id="create-fast-ord-btn" class="btn-orange" style="width:100%;padding:12px;">⚡ Create & Sync Order</button>' +
           '</div>'
         ) : "";
         var listSource = id === 6 ? db.orders.filter(function(o) { return o.status !== "Cancelled"; }) : db.orders;
@@ -1046,7 +907,7 @@
         box.innerHTML = ranked.map(function(b, idx) {
           var u = db.users.find(function(x) { return x.phone === b.phone || x.name === b.name; }) || {};
           var k = encodeURIComponent(b.key);
-          return '<div class="row-item"><div><strong>#' + (idx + 1) + ' ' + b.name + '</strong> (' + b.phone + ') <span class="badge-pill green">₹' + b.spent + '</span> <span class="badge-pill coin">' + (u.superCoins || 0) + ' Coins</span><div class="muted">Gift: <strong>' + (u.gift || "None") + '</strong> | Coupon: <strong>' + (u.coupon || "None") + '</strong></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><input id="tb-gift-' + k + '" placeholder="Gift" value="' + (u.gift || "") + '" style="width:140px;margin:0;" /><input id="tb-coup-' + k + '" placeholder="Coupon" value="' + (u.coupon || "") + '" style="width:130px;margin:0;" /><button type="button" class="btn-orange" data-tb-save="' + b.key + '">Give Reward</button></div></div>';
+          return '<div class="row-item"><div><strong>#' + (idx + 1) + ' ' + b.name + '</strong> (' + b.phone + ') <span class="badge-pill green">₹' + b.spent + '</span><div class="muted">Gift: <strong>' + (u.gift || "None") + '</strong> | Coupon: <strong>' + (u.coupon || "None") + '</strong></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><input id="tb-gift-' + k + '" placeholder="Gift" value="' + (u.gift || "") + '" style="width:140px;margin:0;" /><input id="tb-coup-' + k + '" placeholder="Coupon" value="' + (u.coupon || "") + '" style="width:130px;margin:0;" /><button type="button" class="btn-orange" data-tb-save="' + b.key + '">Give Reward</button></div></div>';
         }).join("") || '<div class="muted">Order aane par Top Buyer yahan dikhega.</div>';
       } else if (id === 9) {
         box.innerHTML =
@@ -1054,39 +915,6 @@
           '<div class="webhook-box" style="margin-bottom:12px;">' + API_BASE + '/api/webhooks/mobikwik</div>' +
           '<div class="grid-3"><div><label>Amount (₹)</label><input id="wh-test-amt" type="number" value="299" /></div><div><label>UTR</label><input id="wh-test-utr" placeholder="Auto" /></div><div style="display:flex;align-items:end;padding-bottom:10px;"><button type="button" id="wh-test-btn" class="btn-green" style="width:100%;">⚡ Test Webhook</button></div></div>' +
           db.webhookLogs.map(function(w) { return '<div class="row-item"><div><strong>' + w.event + '</strong> • ₹' + w.amount + ' • UTR: ' + w.utr + '</div><span class="badge-pill green">' + w.status + '</span></div>'; }).join("");
-      } else if (id === 12) {
-        box.innerHTML =
-          '<h4 style="margin:0 0 8px;">Customers & SuperCoin Wallet (' + db.users.length + ')</h4>' +
-          (db.users.map(function(u) {
-            var ordCnt = getUserOrderCount(u.phone);
-            var tag = ordCnt === 0 ? '<span class="badge-pill green">NEW USER (Eligible for 1st-Order Deals)</span>' : '<span class="badge-pill">REPEAT USER (' + ordCnt + ' Orders)</span>';
-            return '<div class="row-item"><div><strong>' + u.name + '</strong> • ' + u.phone + ' ' + tag + ' <span class="badge-pill coin">🪙 ' + (u.superCoins || 0) + ' SuperCoins</span><div class="muted">Address: ' + u.address + '</div></div><button type="button" class="btn-yellow" data-user-add-coins="' + u.phone + '">+ Add SuperCoins</button></div>';
-          }).join("") || '<div class="muted">Abhi koi user register nahi hua hai.</div>');
-      } else if (id === 13) {
-        var firstProducts = db.products.filter(function(p) { return p.firstUserOnly; });
-        box.innerHTML =
-          '<div style="margin-bottom:16px;">' +
-            '<label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><input id="fu-enabled" type="checkbox" ' + (db.settings.firstUserEnabled ? 'checked' : '') + ' style="width:auto;margin:0;" />Enable First-User SuperCoin & Exclusive Saste Products System</label>' +
-            '<div class="grid-3">' +
-              '<div><label>First Order SuperCoins Reward</label><input id="fu-coins" type="number" value="' + db.settings.firstOrderSuperCoins + '" /></div>' +
-              '<div><label>1 SuperCoin Value (₹)</label><input id="fu-coin-val" type="number" value="' + db.settings.coinValueInRupees + '" /></div>' +
-              '<div><label>Max Coins Usable on 2nd Order</label><input id="fu-max-use" type="number" value="' + db.settings.maxCoinsUsableNextOrder + '" /></div>' +
-            '</div>' +
-            '<label>New User Welcome Banner Text</label>' +
-            '<input id="fu-banner" value="' + db.settings.firstUserBannerText + '" />' +
-            '<label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><input id="fu-phone-lock" type="checkbox" ' + (db.settings.onePerPhoneLock ? 'checked' : '') + ' style="width:auto;margin:0;" />Anti-Fraud Lock: 1 Phone Number = Sirf 1 baar First-User Deal & SuperCoin</label>' +
-            '<button type="button" id="save-first-user-rules-btn" class="btn-blue" style="width:100%;padding:12px;">Save First-User SuperCoin & Storefront Rules</button>' +
-          '</div>' +
-          '<h4 style="margin:0 0 8px;">Products Visible ONLY to First-Time New Users (' + firstProducts.length + ')</h4>' +
-          '<p class="muted">Ye products (jaise sasti Water Bottle) sirf un users ko dikhenge jinka order count 0 hai. Order complete hote hi unke account se ye section hide ho jayega aur ' + db.settings.firstOrderSuperCoins + ' SuperCoins wallet mein add ho jayenge.</p>' +
-          (firstProducts.map(function(p) {
-            return '<div class="row-item"><div><strong>' + p.title + '</strong> <span class="badge-pill coin">1ST USER PRICE: ₹' + (p.firstUserPrice || p.price) + '</span> <span class="muted">(Normal: ₹' + p.price + ')</span><div class="muted">Stock Left: <strong>' + p.stock + '</strong></div></div><button type="button" class="btn-light" data-prd-toggle-first="' + p.id + '">Remove from 1st-User Only</button></div>';
-          }).join("") || '<div class="muted">Abhi koi 1st-User Exclusive product nahi hai. Section 2 mein product add karte waqt "Sirf First-Time New User" tick karein.</div>') +
-          '<div class="preview-box">' +
-            '<strong>Storefront Logic Preview (New User vs Repeat User):</strong>' +
-            '<div class="muted" style="margin-top:4px;">• <strong>New User (0 Orders):</strong> Banner dikhega ("' + db.settings.firstUserBannerText + '") + ' + firstProducts.length + ' saste products unlock rahenge + order par <strong>' + db.settings.firstOrderSuperCoins + ' SuperCoins</strong> milenge.</div>' +
-            '<div class="muted" style="margin-top:4px;">• <strong>Repeat User (1+ Orders):</strong> First-user saste products automatic hide ho jayenge aur earned SuperCoins next order par discount ke liye use honge.</div>' +
-          '</div>';
       } else if (id === 21) {
         var creds = getAuthCreds();
         box.innerHTML =
@@ -1094,7 +922,7 @@
           '<div class="grid-3"><div><label>Old Password</label><input id="chg-old-pass" type="password" value="' + creds.password + '" /></div><div><label>Number</label><input id="chg-new-num" type="tel" value="' + creds.number + '" /></div><div><label>Password</label><input id="chg-new-pass" type="password" value="' + creds.password + '" /></div></div>' +
           '<button type="button" id="save-cred-btn" class="btn-blue">Save Number & Password</button>';
       } else {
-        box.innerHTML = '<div class="row-item"><div><strong>Live Connected</strong><div class="muted">UPI: ' + LOCKED_UPI + ' • Orders: ' + m.totalOrders + ' • 1st-Order SuperCoins: ' + db.settings.firstOrderSuperCoins + '</div></div><button type="button" class="btn-blue" data-open-sec="13">Manage 1st-User Deals</button></div>';
+        box.innerHTML = '<div class="row-item"><div><strong>Live Connected</strong><div class="muted">UPI: ' + LOCKED_UPI + ' • Orders: ' + m.totalOrders + ' • Users: ' + m.totalUsers + '</div></div><button type="button" class="btn-blue" data-open-sec="1">Dashboard</button></div>';
       }
 
       wireSectionControls(id);
@@ -1104,7 +932,7 @@
       var gateBtn = document.getElementById("zamjo-gate-btn");
       if (gateBtn && !gateBtn.__bound) {
         gateBtn.__bound = true;
-        gateBtn.addEventListener("click", unlockSellerHub);
+        gateBtn.addEventListener("click", window.unlockSellerHub);
       }
 
       var numEl = document.getElementById("zamjo-gate-num");
@@ -1113,46 +941,17 @@
         if (inp && !inp.__bound) {
           inp.__bound = true;
           inp.addEventListener("keydown", function(ev) {
-            if (ev.key === "Enter") { ev.preventDefault(); unlockSellerHub(); }
+            if (ev.key === "Enter") { ev.preventDefault(); window.unlockSellerHub(); }
           });
         }
       });
-
-      var menuBtn = document.getElementById("menu-toggle-btn");
-      if (menuBtn && !menuBtn.__bound) {
-        menuBtn.__bound = true;
-        menuBtn.addEventListener("click", function() { toggleDrawer(); });
-      }
-
-      var closeBtn = document.getElementById("drawer-close-btn");
-      var bg = document.getElementById("drawerBg");
-      if (closeBtn && !closeBtn.__bound) {
-        closeBtn.__bound = true;
-        closeBtn.addEventListener("click", function() { toggleDrawer(false); });
-      }
-      if (bg && !bg.__bound) {
-        bg.__bound = true;
-        bg.addEventListener("click", function() { toggleDrawer(false); });
-      }
-
-      var storeBtn = document.getElementById("top-store-btn");
-      if (storeBtn && !storeBtn.__bound) {
-        storeBtn.__bound = true;
-        storeBtn.addEventListener("click", function() { window.open(API_BASE, "_blank"); });
-      }
-
-      var syncBtn = document.getElementById("top-sync-btn");
-      if (syncBtn && !syncBtn.__bound) {
-        syncBtn.__bound = true;
-        syncBtn.addEventListener("click", function() { syncAllFromBackend(true); });
-      }
 
       var drawerList = document.getElementById("drawerList");
       var quickStrip = document.getElementById("quickStrip");
       var container = document.getElementById("sectionsContainer");
       if (drawerList && quickStrip && container && !container.dataset.ready) {
         container.dataset.ready = "1";
-        [1, 13, 2, 5, 8, 12, 9, 21].forEach(function(qid) {
+        [1, 2, 4, 5, 6, 7, 8, 9, 21].forEach(function(qid) {
           var s = SECTIONS_21.find(function(x) { return x.id === qid; });
           if (!s) return;
           var chip = document.createElement("button");
@@ -1160,7 +959,7 @@
           chip.className = "quick-chip" + (qid === 1 ? " active" : "");
           chip.id = "chip-" + qid;
           chip.textContent = s.title;
-          chip.addEventListener("click", function() { openSec(qid); });
+          chip.addEventListener("click", function() { window.openSec(qid); });
           quickStrip.appendChild(chip);
         });
 
@@ -1170,7 +969,7 @@
           btn.className = "nav-btn" + (s.id === 1 ? " active" : "");
           btn.id = "nav-" + s.id;
           btn.innerHTML = '<span>' + s.title + '</span><span>›</span>';
-          btn.addEventListener("click", function() { openSec(s.id); });
+          btn.addEventListener("click", function() { window.openSec(s.id); });
           drawerList.appendChild(btn);
 
           var sec = document.createElement("section");
@@ -1189,7 +988,6 @@
     } else {
       startApp();
     }
-  })();
   </script>
 </body>
 </html>
