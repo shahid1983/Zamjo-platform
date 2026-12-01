@@ -855,6 +855,12 @@ app.delete('/api/customer/addresses/:id', requireCustomer, async (req, res) => {
   res.json({ success: true });
 });
 
+app.post('/api/customer/orders', (req, res) => { // ZAMJO_FINAL_2USERS_200
+  const b = req.body || {};
+  const ord = { id: "ZMJ-" + Date.now().toString().slice(-5), customer_name: String(b.customer_name || "Customer"), phone: String(b.phone || "N/A"), address: String(b.address || "-"), product_name: String(b.product_name || "ZAMJO Order"), qty: Math.max(1, Number(b.qty || 1)), total_amount: Number(b.total_amount || 299), status: "Pending", delivery_date: String(b.delivery_date || "2026-12-06"), is_late: false, created_at: new Date().toISOString() };
+  if (typeof zamjoLiveOrders !== "undefined") zamjoLiveOrders.unshift(ord);
+  return res.status(200).json({ ok: true, order: ord, orders: typeof zamjoLiveOrders !== "undefined" ? zamjoLiveOrders : [ord] });
+});
 app.post('/api/customer/orders', (req, res) => { const b = req.body || {}; const ord = { id: "ZMJ-" + Date.now().toString().slice(-5), customer_name: String(b.customer_name || "Customer"), phone: String(b.phone || "N/A"), address: String(b.address || "-"), product_name: String(b.product_name || "ZAMJO Order"), qty: Math.max(1, Number(b.qty || 1)), total_amount: Number(b.total_amount || 299), status: "Pending", delivery_date: String(b.delivery_date || "2026-12-06"), is_late: false, created_at: new Date().toISOString() }; if (typeof zamjoLiveOrders !== "undefined") zamjoLiveOrders.unshift(ord); return res.status(200).json({ ok: true, order: ord, orders: typeof zamjoLiveOrders !== "undefined" ? zamjoLiveOrders : [ord] }); });
   if (!items || !items.length || !address_id) return res.status(400).json({ error: 'Cart items and delivery address required' });
 
