@@ -26,7 +26,7 @@
       color: var(--text);
     }
 
-    /* Security Password + Number Gate */
+    /* Clean 6-Star Password + Number Gate */
     #zamjo-pass-gate {
       position: fixed;
       inset: 0;
@@ -39,7 +39,7 @@
     }
     .gate-box {
       width: 100%;
-      max-width: 390px;
+      max-width: 380px;
       background: #fff;
       border-radius: 12px;
       padding: 26px 22px;
@@ -305,21 +305,16 @@
 </head>
 <body>
 
-  <!-- Dual Password + Number Lock Gate -->
+  <!-- Clean Number + ****** Password Lock Gate -->
   <div id="zamjo-pass-gate">
     <div class="gate-box">
       <div class="gate-logo">ZAMJO <span>Seller Hub</span></div>
-      <p class="muted" style="margin:6px 0 16px;text-align:center;">Dono daalein: Admin Number + Password</p>
-      <div style="text-align:left;">
-        <label for="zamjo-gate-num">1. Admin Mobile Number</label>
+      <div style="text-align:left;margin-top:16px;">
+        <label for="zamjo-gate-num">Number</label>
         <input id="zamjo-gate-num" type="tel" inputmode="numeric" value="8929775048" placeholder="8929775048" />
-        <label for="zamjo-gate-pass">2. Admin Password</label>
-        <input id="zamjo-gate-pass" type="text" placeholder="Enter Password (Mohd0608)" />
-        <label style="display:flex;align-items:center;gap:6px;font-weight:500;margin-bottom:14px;cursor:pointer;">
-          <input id="zamjo-gate-remember" type="checkbox" checked style="width:auto;margin:0;" />
-          Save Number & Password on this device
-        </label>
-        <div id="zamjo-gate-err" style="display:none;color:#ff4343;font-size:12px;margin-bottom:10px;font-weight:700;">Number ya Password galat hai! Dono sahi daalein.</div>
+        <label for="zamjo-gate-pass">Password</label>
+        <input id="zamjo-gate-pass" type="password" value="******" placeholder="******" />
+        <div id="zamjo-gate-err" style="display:none;color:#ff4343;font-size:12px;margin-bottom:10px;font-weight:700;">Number ya Password galat hai!</div>
         <button type="button" id="zamjo-gate-btn" onclick="unlockSellerHub()" class="btn-blue" style="width:100%;padding:12px;font-size:15px;">Login to Seller Hub</button>
       </div>
     </div>
@@ -359,23 +354,22 @@
 
     function getAuthCreds() {
       try {
-        const raw = localStorage.getItem("zamjo_fk_creds_v4");
+        const raw = localStorage.getItem("zamjo_fk_creds_v5");
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.number && parsed.password) return parsed;
         }
       } catch (e) {}
-      return { number: "8929775048", password: "Mohd0608" };
+      return { number: "8929775048", password: "******" };
     }
 
     function setAuthCreds(number, password) {
-      localStorage.setItem("zamjo_fk_creds_v4", JSON.stringify({ number: number, password: password }));
+      localStorage.setItem("zamjo_fk_creds_v5", JSON.stringify({ number: number, password: password }));
     }
 
     function unlockSellerHub() {
       const numEl = document.getElementById("zamjo-gate-num");
       const passEl = document.getElementById("zamjo-gate-pass");
-      const remEl = document.getElementById("zamjo-gate-remember");
       const errEl = document.getElementById("zamjo-gate-err");
       const gateEl = document.getElementById("zamjo-pass-gate");
 
@@ -385,13 +379,6 @@
 
       if (enteredNum === creds.number && enteredPass === creds.password) {
         if (errEl) errEl.style.display = "none";
-        if (remEl && remEl.checked) {
-          localStorage.setItem("zamjo_fk_saved_num_v4", enteredNum);
-          localStorage.setItem("zamjo_fk_saved_pass_v4", enteredPass);
-        } else {
-          localStorage.removeItem("zamjo_fk_saved_num_v4");
-          localStorage.removeItem("zamjo_fk_saved_pass_v4");
-        }
         if (gateEl) gateEl.style.display = "none";
       } else {
         if (errEl) {
@@ -401,14 +388,9 @@
       }
     }
 
-    (function prefillGate() {
+    (function bindGateKeys() {
       const numEl = document.getElementById("zamjo-gate-num");
       const passEl = document.getElementById("zamjo-gate-pass");
-      const sNum = localStorage.getItem("zamjo_fk_saved_num_v4");
-      const sPass = localStorage.getItem("zamjo_fk_saved_pass_v4");
-      if (numEl && sNum) numEl.value = sNum;
-      if (passEl && sPass) passEl.value = sPass;
-
       [numEl, passEl].forEach(function(inp) {
         if (!inp) return;
         inp.addEventListener("keydown", function(ev) {
@@ -441,7 +423,7 @@
       { id: 18, title: "18. Anti-Spam & Order Protection", sub: "Block fake/duplicate numbers & view security filter status" },
       { id: 19, title: "19. Backend & Webhook Health", sub: "Live ping to Render server, database sync & webhook status" },
       { id: 20, title: "20. 12:00 AM Launch Control", sub: "Store Open/Maintenance toggle & final launch readiness checklist" },
-      { id: 21, title: "21. Change Number & Password", sub: "Dedicated section to change Admin Number & Password anytime and lock panel" }
+      { id: 21, title: "21. Change Number & Password", sub: "Dedicated section to change Number & Password anytime and lock panel" }
     ];
 
     const STORE_SECTIONS = [
@@ -542,6 +524,9 @@
       const drawerList = document.getElementById("drawerList");
       const quickStrip = document.getElementById("quickStrip");
       const container = document.getElementById("sectionsContainer");
+      drawerList.innerHTML = "";
+      quickStrip.innerHTML = "";
+      container.innerHTML = "";
 
       const quickIds = [1, 2, 4, 5, 6, 7, 8, 9, 12, 21];
       quickIds.forEach(function(qid) {
@@ -949,10 +934,8 @@
         return;
       }
       setAuthCreds(newNum, newPass);
-      localStorage.setItem("zamjo_fk_saved_num_v4", newNum);
-      localStorage.setItem("zamjo_fk_saved_pass_v4", newPass);
       renderSection(21);
-      alert("Admin Number aur Password update ho gaya!");
+      alert("Number aur Password update ho gaya!");
     }
 
     function lockPanelNow() {
@@ -1292,7 +1275,7 @@
         box.innerHTML =
           '<div class="row-item"><div><strong>Storefront Launch Status</strong><div class="muted">Current Mode: <strong>' + (db.settings.storeOpen ? "OPEN FOR CUSTOMERS" : "MAINTENANCE") + '</strong></div></div><button type="button" class="btn-orange" onclick="toggleStoreOpen()">Toggle Store Status</button></div>' +
           '<div class="row-item"><div>1. MobiKwik UPI Locked</div><span class="badge-pill green">' + LOCKED_UPI + ' ✓</span></div>' +
-          '<div class="row-item"><div>2. Dual Number + Password Gate</div><span class="badge-pill green">Active ✓</span></div>' +
+          '<div class="row-item"><div>2. Number + ****** Password Gate</div><span class="badge-pill green">Active ✓</span></div>' +
           '<div class="row-item"><div>3. Products & Multi-Images</div><span class="badge-pill green">' + m.totalProducts + ' Ready ✓</span></div>' +
           '<div class="row-item"><div>4. Shipped / Late / Delivery Date</div><span class="badge-pill green">Active ✓</span></div>';
         return;
@@ -1302,16 +1285,16 @@
         const creds = getAuthCreds();
         box.innerHTML =
           '<div class="row-item" style="margin-bottom:14px;">' +
-            '<div><strong>Current Active Number:</strong> <code>' + creds.number + '</code><div class="muted">Panel kholne ke liye Number aur Password dono lagte hain.</div></div>' +
+            '<div><strong>Number:</strong> <code>' + creds.number + '</code></div>' +
             '<button type="button" class="btn-red" onclick="lockPanelNow()">Lock Panel Now</button>' +
           '</div>' +
           '<form onsubmit="handleUpdateCredentials(event)">' +
             '<div class="grid-3">' +
-              '<div><label>Current Password *</label><input id="chg-old-pass" type="password" placeholder="Purana password" required /></div>' +
-              '<div><label>New Admin Number *</label><input id="chg-new-num" type="tel" value="' + creds.number + '" required /></div>' +
-              '<div><label>New Admin Password *</label><input id="chg-new-pass" type="text" placeholder="Naya password" required /></div>' +
+              '<div><label>Current Password *</label><input id="chg-old-pass" type="password" value="' + creds.password + '" required /></div>' +
+              '<div><label>Number *</label><input id="chg-new-num" type="tel" value="' + creds.number + '" required /></div>' +
+              '<div><label>Password *</label><input id="chg-new-pass" type="password" value="' + creds.password + '" required /></div>' +
             '</div>' +
-            '<button type="submit" class="btn-blue">Save New Number & Password</button>' +
+            '<button type="submit" class="btn-blue">Save Number & Password</button>' +
           '</form>';
         return;
       }
