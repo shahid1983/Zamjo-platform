@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZAMJO Seller Hub — Complete Flipkart-Style Admin Panel</title>
+  <title>ZAMJO Seller Hub</title>
   <style>
     :root {
       --fk-blue: #2874f0;
@@ -26,7 +26,6 @@
       color: var(--text);
     }
 
-    /* Clean 6-Star Password + Number Gate */
     #zamjo-pass-gate {
       position: fixed;
       inset: 0;
@@ -50,11 +49,9 @@
       font-size: 24px;
       font-weight: 900;
       color: var(--fk-blue);
-      letter-spacing: -0.5px;
     }
     .gate-logo span { color: var(--fk-orange); }
 
-    /* Top Navbar */
     .topbar {
       position: sticky;
       top: 0;
@@ -84,7 +81,6 @@
       border-radius: 4px;
     }
 
-    /* Inputs & Buttons */
     input, select, textarea {
       width: 100%;
       padding: 10px 12px;
@@ -95,11 +91,6 @@
       color: var(--text);
       margin-bottom: 10px;
       font-family: inherit;
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--fk-blue);
-      box-shadow: 0 0 0 2px rgba(40,116,240,0.15);
     }
     label {
       display: block;
@@ -118,7 +109,6 @@
       cursor: pointer;
       font-family: inherit;
     }
-    button:active { opacity: 0.85; }
     .btn-blue { background: var(--fk-blue); color: #fff; }
     .btn-orange { background: var(--fk-orange); color: #fff; }
     .btn-yellow { background: var(--fk-yellow); color: #172337; }
@@ -127,7 +117,6 @@
     .btn-light { background: #fff; color: var(--fk-blue); border: 1px solid #d4d9e2; }
     .btn-dark { background: var(--fk-dark); color: #fff; }
 
-    /* Drawer Sidebar */
     .drawer-backdrop {
       display: none;
       position: fixed;
@@ -183,12 +172,7 @@
       font-weight: 800;
     }
 
-    /* Main Content & Cards */
-    .main {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 14px;
-    }
+    .main { max-width: 1080px; margin: 0 auto; padding: 14px; }
     .sec { display: none; }
     .sec.active { display: block; }
     .card {
@@ -197,7 +181,6 @@
       border-radius: 8px;
       padding: 16px;
       margin-bottom: 14px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
     .sec-header {
       border-left: 4px solid var(--fk-blue);
@@ -207,7 +190,6 @@
     .sec-header h2 { margin: 0 0 4px; font-size: 18px; color: var(--fk-dark); }
     .muted { color: var(--muted); font-size: 12.5px; }
 
-    /* KPI Grid */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
@@ -256,19 +238,8 @@
     .badge-pill.red { background: #ffeaea; color: var(--fk-red); }
     .badge-pill.late { background: #fff4cc; color: #9a5b00; }
 
-    .thumb-strip {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 6px;
-    }
-    .thumb-img {
-      width: 48px;
-      height: 48px;
-      object-fit: cover;
-      border-radius: 6px;
-      border: 1px solid #d4d9e2;
-    }
+    .thumb-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .thumb-img { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; border: 1px solid #d4d9e2; }
 
     .quick-strip {
       display: flex;
@@ -287,11 +258,7 @@
       font-size: 12px;
       font-weight: 700;
     }
-    .quick-chip.active {
-      background: var(--fk-blue);
-      color: #fff;
-      border-color: var(--fk-blue);
-    }
+    .quick-chip.active { background: var(--fk-blue); color: #fff; border-color: var(--fk-blue); }
     .webhook-box {
       background: #172337;
       color: #e2e8f0;
@@ -305,34 +272,31 @@
 </head>
 <body>
 
-  <!-- Clean Number + ****** Password Lock Gate -->
   <div id="zamjo-pass-gate">
     <div class="gate-box">
       <div class="gate-logo">ZAMJO <span>Seller Hub</span></div>
       <div style="text-align:left;margin-top:16px;">
         <label for="zamjo-gate-num">Number</label>
-        <input id="zamjo-gate-num" type="tel" inputmode="numeric" value="8929775048" placeholder="8929775048" />
+        <input id="zamjo-gate-num" type="tel" inputmode="numeric" value="8929775048" />
         <label for="zamjo-gate-pass">Password</label>
-        <input id="zamjo-gate-pass" type="password" value="******" placeholder="******" />
+        <input id="zamjo-gate-pass" type="password" value="******" />
         <div id="zamjo-gate-err" style="display:none;color:#ff4343;font-size:12px;margin-bottom:10px;font-weight:700;">Number ya Password galat hai!</div>
         <button type="button" id="zamjo-gate-btn" onclick="unlockSellerHub()" class="btn-blue" style="width:100%;padding:12px;font-size:15px;">Login to Seller Hub</button>
       </div>
     </div>
   </div>
 
-  <!-- Top Navbar -->
   <header class="topbar">
     <div style="display:flex;align-items:center;gap:10px;">
-      <button type="button" class="btn-light" style="padding:7px 11px;font-size:16px;" onclick="toggleDrawer()">☰</button>
+      <button type="button" id="menu-toggle-btn" class="btn-light" style="padding:7px 11px;font-size:16px;" onclick="toggleDrawer()">☰</button>
       <div class="brand">ZAMJO <span class="brand-tag">SELLER HUB • 21 SECTIONS</span></div>
     </div>
     <div style="display:flex;gap:8px;">
-      <button type="button" class="btn-yellow" onclick="syncBackend(true)">↻ Sync</button>
-      <button type="button" class="btn-orange" onclick="window.open('https://zamjo-platform.onrender.com','_blank')">Store ↗</button>
+      <button type="button" id="top-sync-btn" class="btn-yellow" onclick="syncBackend(true)">↻ Sync</button>
+      <button type="button" id="top-store-btn" class="btn-orange" onclick="openStoreTab()">Store ↗</button>
     </div>
   </header>
 
-  <!-- Sidebar Drawer -->
   <div class="drawer-backdrop" id="drawerBg" onclick="toggleDrawer(false)"></div>
   <aside class="drawer" id="drawer">
     <div class="drawer-head">
@@ -342,21 +306,20 @@
     <div class="drawer-list" id="drawerList"></div>
   </aside>
 
-  <!-- Main Workspace -->
   <main class="main">
     <div class="quick-strip" id="quickStrip"></div>
     <div id="sectionsContainer"></div>
   </main>
 
   <script>
-    const API_BASE = "https://zamjo-platform.onrender.com";
-    const LOCKED_UPI = "9873958438@mbk";
+    var API_BASE = "https://zamjo-platform.onrender.com";
+    var LOCKED_UPI = "9873958438@mbk";
 
     function getAuthCreds() {
       try {
-        const raw = localStorage.getItem("zamjo_fk_creds_v5");
+        var raw = localStorage.getItem("zamjo_fk_creds_v6");
         if (raw) {
-          const parsed = JSON.parse(raw);
+          var parsed = JSON.parse(raw);
           if (parsed && parsed.number && parsed.password) return parsed;
         }
       } catch (e) {}
@@ -364,45 +327,35 @@
     }
 
     function setAuthCreds(number, password) {
-      localStorage.setItem("zamjo_fk_creds_v5", JSON.stringify({ number: number, password: password }));
+      localStorage.setItem("zamjo_fk_creds_v6", JSON.stringify({ number: number, password: password }));
     }
 
     function unlockSellerHub() {
-      const numEl = document.getElementById("zamjo-gate-num");
-      const passEl = document.getElementById("zamjo-gate-pass");
-      const errEl = document.getElementById("zamjo-gate-err");
-      const gateEl = document.getElementById("zamjo-pass-gate");
+      var numEl = document.getElementById("zamjo-gate-num");
+      var passEl = document.getElementById("zamjo-gate-pass");
+      var errEl = document.getElementById("zamjo-gate-err");
+      var gateEl = document.getElementById("zamjo-pass-gate");
 
-      const enteredNum = (numEl ? numEl.value : "").trim();
-      const enteredPass = (passEl ? passEl.value : "").trim();
-      const creds = getAuthCreds();
+      var enteredNum = numEl ? String(numEl.value || "").trim() : "";
+      var enteredPass = passEl ? String(passEl.value || "").trim() : "";
+      var creds = getAuthCreds();
 
       if (enteredNum === creds.number && enteredPass === creds.password) {
         if (errEl) errEl.style.display = "none";
         if (gateEl) gateEl.style.display = "none";
       } else {
         if (errEl) {
-          errEl.textContent = "Galat Number ya Password! Sahi details daalein.";
+          errEl.textContent = "Galat Number ya Password!";
           errEl.style.display = "block";
         }
       }
     }
 
-    (function bindGateKeys() {
-      const numEl = document.getElementById("zamjo-gate-num");
-      const passEl = document.getElementById("zamjo-gate-pass");
-      [numEl, passEl].forEach(function(inp) {
-        if (!inp) return;
-        inp.addEventListener("keydown", function(ev) {
-          if (ev.key === "Enter") {
-            ev.preventDefault();
-            unlockSellerHub();
-          }
-        });
-      });
-    })();
+    function openStoreTab() {
+      window.open(API_BASE, "_blank");
+    }
 
-    const SECTIONS_21 = [
+    var SECTIONS_21 = [
       { id: 1,  title: "1. Business Overview Dashboard", sub: "Total Users, Total Orders, Total Revenue, Net Profit, Late/Shipped Alerts" },
       { id: 2,  title: "2. Add & Manage Products", sub: "Multiple photos/URLs, Delivery Fee, Packaging Fee, Stock, Sale tag & direct Section selector" },
       { id: 3,  title: "3. Section & Storefront Placement", sub: "Move or assign any product straight into storefront sections without typing categories" },
@@ -426,7 +379,7 @@
       { id: 21, title: "21. Change Number & Password", sub: "Dedicated section to change Number & Password anytime and lock panel" }
     ];
 
-    const STORE_SECTIONS = [
+    var STORE_SECTIONS = [
       "Trending Deals",
       "Flash Sale (Limited Stock)",
       "Under ₹199 Store",
@@ -440,22 +393,22 @@
 
     function loadJSON(key, fallback) {
       try {
-        const raw = localStorage.getItem(key);
+        var raw = localStorage.getItem(key);
         return raw ? JSON.parse(raw) : fallback;
       } catch (e) {
         return fallback;
       }
     }
 
-    const db = {
-      products: loadJSON("zamjo_fk_products_v5", []),
-      orders: loadJSON("zamjo_fk_orders_v5", []),
-      users: loadJSON("zamjo_fk_users_v5", []),
-      coupons: loadJSON("zamjo_fk_coupons_v5", []),
-      webhookLogs: loadJSON("zamjo_fk_wh_logs_v5", [
+    var db = {
+      products: loadJSON("zamjo_fk_products_v6", []),
+      orders: loadJSON("zamjo_fk_orders_v6", []),
+      users: loadJSON("zamjo_fk_users_v6", []),
+      coupons: loadJSON("zamjo_fk_coupons_v6", []),
+      webhookLogs: loadJSON("zamjo_fk_wh_logs_v6", [
         { time: "Ready", event: "WEBHOOK_READY", amount: 0, utr: "9873958438@mbk", status: "LISTENING" }
       ]),
-      settings: loadJSON("zamjo_fk_settings_v5", {
+      settings: loadJSON("zamjo_fk_settings_v6", {
         defaultDelivery: 40,
         defaultPackaging: 10,
         freeDeliveryAbove: 499,
@@ -468,16 +421,16 @@
     };
 
     function saveDB() {
-      localStorage.setItem("zamjo_fk_products_v5", JSON.stringify(db.products));
-      localStorage.setItem("zamjo_fk_orders_v5", JSON.stringify(db.orders));
-      localStorage.setItem("zamjo_fk_users_v5", JSON.stringify(db.users));
-      localStorage.setItem("zamjo_fk_coupons_v5", JSON.stringify(db.coupons));
-      localStorage.setItem("zamjo_fk_wh_logs_v5", JSON.stringify(db.webhookLogs));
-      localStorage.setItem("zamjo_fk_settings_v5", JSON.stringify(db.settings));
+      localStorage.setItem("zamjo_fk_products_v6", JSON.stringify(db.products));
+      localStorage.setItem("zamjo_fk_orders_v6", JSON.stringify(db.orders));
+      localStorage.setItem("zamjo_fk_users_v6", JSON.stringify(db.users));
+      localStorage.setItem("zamjo_fk_coupons_v6", JSON.stringify(db.coupons));
+      localStorage.setItem("zamjo_fk_wh_logs_v6", JSON.stringify(db.webhookLogs));
+      localStorage.setItem("zamjo_fk_settings_v6", JSON.stringify(db.settings));
     }
 
     function getDefaultDeliveryDate(daysAhead) {
-      const d = new Date();
+      var d = new Date();
       d.setDate(d.getDate() + (Number(daysAhead) || 4));
       return d.toISOString().split("T")[0];
     }
@@ -486,32 +439,33 @@
       if (!o || o.status === "Cancelled" || o.status === "Delivered") return false;
       if (o.isLateManual) return true;
       if (!o.deliveryDate) return false;
-      const todayStr = new Date().toISOString().split("T")[0];
+      var todayStr = new Date().toISOString().split("T")[0];
       return String(o.deliveryDate) < todayStr;
     }
 
     function isOrderShipped(o) {
-      return o && (o.status === "Shipped" || o.status === "Delivered");
+      return Boolean(o && (o.status === "Shipped" || o.status === "Delivered"));
     }
 
     function toggleDrawer(force) {
-      const d = document.getElementById("drawer");
-      const bg = document.getElementById("drawerBg");
-      const open = typeof force === "boolean" ? force : !d.classList.contains("open");
+      var d = document.getElementById("drawer");
+      var bg = document.getElementById("drawerBg");
+      if (!d) return;
+      var open = typeof force === "boolean" ? force : !d.classList.contains("open");
       d.classList.toggle("open", open);
-      bg.classList.toggle("open", open);
+      if (bg) bg.classList.toggle("open", open);
     }
 
     function openSec(id) {
-      const num = Number(id) || 1;
+      var num = Number(id) || 1;
       db.activeSec = num;
       document.querySelectorAll(".sec").forEach(function(s) { s.classList.remove("active"); });
       document.querySelectorAll(".nav-btn").forEach(function(b) { b.classList.remove("active"); });
       document.querySelectorAll(".quick-chip").forEach(function(c) { c.classList.remove("active"); });
 
-      const secEl = document.getElementById("sec-" + num);
-      const navEl = document.getElementById("nav-" + num);
-      const chipEl = document.getElementById("chip-" + num);
+      var secEl = document.getElementById("sec-" + num);
+      var navEl = document.getElementById("nav-" + num);
+      var chipEl = document.getElementById("chip-" + num);
       if (secEl) secEl.classList.add("active");
       if (navEl) navEl.classList.add("active");
       if (chipEl) chipEl.classList.add("active");
@@ -521,35 +475,36 @@
     }
 
     function initScaffold() {
-      const drawerList = document.getElementById("drawerList");
-      const quickStrip = document.getElementById("quickStrip");
-      const container = document.getElementById("sectionsContainer");
+      var drawerList = document.getElementById("drawerList");
+      var quickStrip = document.getElementById("quickStrip");
+      var container = document.getElementById("sectionsContainer");
       drawerList.innerHTML = "";
       quickStrip.innerHTML = "";
       container.innerHTML = "";
 
-      const quickIds = [1, 2, 4, 5, 6, 7, 8, 9, 12, 21];
+      var quickIds = [1, 2, 4, 5, 6, 7, 8, 9, 12, 21];
       quickIds.forEach(function(qid) {
-        const s = SECTIONS_21.find(function(x) { return x.id === qid; });
-        const chip = document.createElement("button");
+        var s = SECTIONS_21.find(function(x) { return x.id === qid; });
+        if (!s) return;
+        var chip = document.createElement("button");
         chip.type = "button";
         chip.className = "quick-chip" + (qid === 1 ? " active" : "");
         chip.id = "chip-" + qid;
         chip.textContent = s.title;
-        chip.onclick = function() { openSec(qid); };
+        chip.addEventListener("click", function() { openSec(qid); });
         quickStrip.appendChild(chip);
       });
 
       SECTIONS_21.forEach(function(s) {
-        const btn = document.createElement("button");
+        var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "nav-btn" + (s.id === 1 ? " active" : "");
         btn.id = "nav-" + s.id;
         btn.innerHTML = "<span>" + s.title + "</span><span style='color:#9ca3af;'>›</span>";
-        btn.onclick = function() { openSec(s.id); };
+        btn.addEventListener("click", function() { openSec(s.id); });
         drawerList.appendChild(btn);
 
-        const sec = document.createElement("section");
+        var sec = document.createElement("section");
         sec.className = "sec" + (s.id === 1 ? " active" : "");
         sec.id = "sec-" + s.id;
         sec.innerHTML = '<div class="card"><div class="sec-header"><h2>' + s.title + '</h2><div class="muted">' + s.sub + '</div></div><div id="sec-body-' + s.id + '"></div></div>';
@@ -558,17 +513,17 @@
     }
 
     function getMetrics() {
-      const validOrders = db.orders.filter(function(o) { return o.status !== "Cancelled"; });
-      const cancelledOrders = db.orders.filter(function(o) { return o.status === "Cancelled"; });
-      const lateOrders = db.orders.filter(function(o) { return isOrderLate(o); });
-      const shippedOrders = db.orders.filter(function(o) { return isOrderShipped(o); });
-      const totalRevenue = validOrders.reduce(function(sum, o) { return sum + Number(o.totalAmount || 0); }, 0);
-      const totalProfit = validOrders.reduce(function(sum, o) { return sum + Number(o.netProfit || 0); }, 0);
-      const uniquePhones = new Set(
+      var validOrders = db.orders.filter(function(o) { return o.status !== "Cancelled"; });
+      var cancelledOrders = db.orders.filter(function(o) { return o.status === "Cancelled"; });
+      var lateOrders = db.orders.filter(function(o) { return isOrderLate(o); });
+      var shippedOrders = db.orders.filter(function(o) { return isOrderShipped(o); });
+      var totalRevenue = validOrders.reduce(function(sum, o) { return sum + Number(o.totalAmount || 0); }, 0);
+      var totalProfit = validOrders.reduce(function(sum, o) { return sum + Number(o.netProfit || 0); }, 0);
+      var uniquePhones = new Set(
         db.users.map(function(u) { return u.phone; }).concat(db.orders.map(function(o) { return o.phone; })).filter(Boolean)
       );
-      const totalUsers = Math.max(db.users.length, uniquePhones.size);
-      const totalStock = db.products.reduce(function(sum, p) { return sum + Number(p.stock || 0); }, 0);
+      var totalUsers = Math.max(db.users.length, uniquePhones.size);
+      var totalStock = db.products.reduce(function(sum, p) { return sum + Number(p.stock || 0); }, 0);
 
       return {
         totalUsers: totalUsers,
@@ -586,15 +541,15 @@
 
     function sectionSelectOptions(selected) {
       return STORE_SECTIONS.map(function(sec) {
-        return '<option value="' + sec + '" ' + (sec === selected ? 'selected' : '') + '>' + sec + '</option>';
+        return '<option value="' + sec + '"' + (sec === selected ? ' selected' : '') + '>' + sec + '</option>';
       }).join("");
     }
 
     function readFilesAsDataUrls(fileList) {
-      const files = Array.from(fileList || []);
+      var files = Array.from(fileList || []);
       return Promise.all(files.map(function(file) {
         return new Promise(function(resolve) {
-          const reader = new FileReader();
+          var reader = new FileReader();
           reader.onload = function(ev) { resolve(String(ev.target.result || "")); };
           reader.onerror = function() { resolve(""); };
           reader.readAsDataURL(file);
@@ -602,33 +557,36 @@
       }));
     }
 
-    async function handleAddProduct(e) {
-      e.preventDefault();
-      const title = document.getElementById("prd-title").value.trim();
-      const baseCost = Number(document.getElementById("prd-cost").value || 0);
-      const price = Number(document.getElementById("prd-price").value || 0);
-      const deliveryFee = Number(document.getElementById("prd-del").value || 0);
-      const packagingFee = Number(document.getElementById("prd-pkg").value || 0);
-      const stock = Number(document.getElementById("prd-stock").value || 0);
-      const section = document.getElementById("prd-sec").value;
-      const isSale = document.getElementById("prd-sale").checked;
+    async function handleAddProduct() {
+      var titleEl = document.getElementById("prd-title");
+      var title = titleEl ? titleEl.value.trim() : "";
+      if (!title) {
+        alert("Product Name likhein!");
+        return;
+      }
 
-      const rawUrls = (document.getElementById("prd-imgs").value || "")
+      var baseCost = Number(document.getElementById("prd-cost").value || 0);
+      var price = Number(document.getElementById("prd-price").value || 0);
+      var deliveryFee = Number(document.getElementById("prd-del").value || 0);
+      var packagingFee = Number(document.getElementById("prd-pkg").value || 0);
+      var stock = Number(document.getElementById("prd-stock").value || 0);
+      var section = document.getElementById("prd-sec").value;
+      var isSale = Boolean(document.getElementById("prd-sale").checked);
+
+      var rawUrls = (document.getElementById("prd-imgs").value || "")
         .split(/[
 ,]+/)
         .map(function(u) { return u.trim(); })
         .filter(Boolean);
 
-      const fileInput = document.getElementById("prd-img-files");
-      const uploadedImgs = (fileInput && fileInput.files && fileInput.files.length)
+      var fileInput = document.getElementById("prd-img-files");
+      var uploadedImgs = (fileInput && fileInput.files && fileInput.files.length)
         ? (await readFilesAsDataUrls(fileInput.files)).filter(Boolean)
         : [];
 
-      const images = rawUrls.concat(uploadedImgs);
+      var images = rawUrls.concat(uploadedImgs);
 
-      if (!title) return;
-
-      const prod = {
+      var prod = {
         id: "PRD-" + Date.now().toString().slice(-6),
         title: title,
         baseCost: baseCost,
@@ -665,11 +623,11 @@
       }).catch(function() {});
 
       renderSection(2);
-      alert("Product with " + images.length + " image(s) added!");
+      alert("Product (" + images.length + " photos) add ho gaya!");
     }
 
     function updateProductSection(id, newSec) {
-      const p = db.products.find(function(x) { return x.id === id; });
+      var p = db.products.find(function(x) { return x.id === id; });
       if (p) {
         p.section = newSec;
         saveDB();
@@ -678,7 +636,7 @@
     }
 
     function adjustStock(id, delta) {
-      const p = db.products.find(function(x) { return x.id === id; });
+      var p = db.products.find(function(x) { return x.id === id; });
       if (p) {
         p.stock = Math.max(0, Number(p.stock || 0) + delta);
         saveDB();
@@ -694,51 +652,55 @@
       renderSection(db.activeSec);
     }
 
-    async function handleFastOrder(e) {
-      e.preventDefault();
-      const buyerName = document.getElementById("ord-name").value.trim();
-      const phone = document.getElementById("ord-phone").value.trim();
-      const address = document.getElementById("ord-addr").value.trim();
-      const productId = document.getElementById("ord-prd").value;
-      const qty = Math.max(1, Number(document.getElementById("ord-qty").value || 1));
-      const status = document.getElementById("ord-status").value;
-      const deliveryDate = document.getElementById("ord-del-date").value || getDefaultDeliveryDate(4);
-      const isLateManual = document.getElementById("ord-late").checked;
+    function handleFastOrder() {
+      var buyerName = (document.getElementById("ord-name").value || "").trim();
+      var phone = (document.getElementById("ord-phone").value || "").trim();
+      if (!buyerName || !phone) {
+        alert("Customer Name aur Phone Number bharein!");
+        return;
+      }
 
-      const prd = db.products.find(function(p) { return p.id === productId; });
-      const itemTitle = prd ? prd.title : (document.getElementById("ord-custom-item").value.trim() || "ZAMJO Product");
-      const itemPrice = prd ? Number(prd.price) : Number(document.getElementById("ord-custom-price").value || 0);
-      const delFee = prd ? Number(prd.deliveryFee) : Number(db.settings.defaultDelivery || 0);
-      const pkgFee = prd ? Number(prd.packagingFee) : Number(db.settings.defaultPackaging || 0);
-      const cost = prd ? Number(prd.baseCost) : 0;
+      var address = (document.getElementById("ord-addr").value || "").trim();
+      var productId = document.getElementById("ord-prd").value;
+      var qty = Math.max(1, Number(document.getElementById("ord-qty").value || 1));
+      var status = document.getElementById("ord-status").value;
+      var deliveryDate = document.getElementById("ord-del-date").value || getDefaultDeliveryDate(4);
+      var isLateManual = Boolean(document.getElementById("ord-late").checked);
 
-      const totalAmount = (itemPrice * qty) + delFee + pkgFee;
-      const netProfit = (itemPrice - cost) * qty;
+      var prd = db.products.find(function(p) { return p.id === productId; });
+      var itemTitle = prd ? prd.title : ((document.getElementById("ord-custom-item").value || "").trim() || "ZAMJO Product");
+      var itemPrice = prd ? Number(prd.price) : Number(document.getElementById("ord-custom-price").value || 0);
+      var delFee = prd ? Number(prd.deliveryFee) : Number(db.settings.defaultDelivery || 0);
+      var pkgFee = prd ? Number(prd.packagingFee) : Number(db.settings.defaultPackaging || 0);
+      var cost = prd ? Number(prd.baseCost) : 0;
+
+      var totalAmount = (itemPrice * qty) + delFee + pkgFee;
+      var netProfit = (itemPrice - cost) * qty;
 
       if (prd) {
         prd.stock = Math.max(0, Number(prd.stock || 0) - qty);
       }
 
-      let user = db.users.find(function(u) { return u.phone === phone && phone; });
-      if (!user && (buyerName || phone)) {
+      var user = db.users.find(function(u) { return u.phone === phone; });
+      if (!user) {
         user = {
           id: "USR-" + Date.now().toString().slice(-5),
-          name: buyerName || "Customer",
-          phone: phone || "N/A",
+          name: buyerName,
+          phone: phone,
           address: address || "-",
           gift: "",
           coupon: "",
           blocked: false
         };
         db.users.unshift(user);
-      } else if (user && address) {
+      } else if (address) {
         user.address = address;
       }
 
-      const order = {
+      var order = {
         id: "ZMJ-" + Date.now().toString().slice(-6),
-        buyerName: buyerName || "Customer",
-        phone: phone || "N/A",
+        buyerName: buyerName,
+        phone: phone,
         address: address || "-",
         itemTitle: itemTitle,
         qty: qty,
@@ -769,10 +731,10 @@
     }
 
     function changeOrderStatus(id, status) {
-      const o = db.orders.find(function(x) { return x.id === id; });
+      var o = db.orders.find(function(x) { return x.id === id; });
       if (!o) return;
       if (status === "Cancelled" && o.status !== "Cancelled") {
-        const reason = prompt("Cancel reason likhein:", "Customer requested cancellation") || "Cancelled by Admin";
+        var reason = prompt("Cancel reason likhein:", "Customer requested cancellation") || "Cancelled by Admin";
         o.cancelReason = reason;
       }
       if (status === "Shipped" || status === "Delivered") {
@@ -784,7 +746,7 @@
     }
 
     function toggleOrderLate(id) {
-      const o = db.orders.find(function(x) { return x.id === id; });
+      var o = db.orders.find(function(x) { return x.id === id; });
       if (!o) return;
       o.isLateManual = !Boolean(o.isLateManual);
       saveDB();
@@ -792,9 +754,9 @@
     }
 
     function editDeliveryDate(id) {
-      const o = db.orders.find(function(x) { return x.id === id; });
+      var o = db.orders.find(function(x) { return x.id === id; });
       if (!o) return;
-      const nextDate = prompt("New Expected Delivery Date (YYYY-MM-DD):", o.deliveryDate || getDefaultDeliveryDate(4));
+      var nextDate = prompt("New Expected Delivery Date (YYYY-MM-DD):", o.deliveryDate || getDefaultDeliveryDate(4));
       if (!nextDate) return;
       o.deliveryDate = nextDate.trim();
       saveDB();
@@ -802,13 +764,13 @@
     }
 
     function updateShippingInfo(id) {
-      const o = db.orders.find(function(x) { return x.id === id; });
+      var o = db.orders.find(function(x) { return x.id === id; });
       if (!o) return;
-      const courier = prompt("Courier Partner Name:", o.courier || "Delhivery");
+      var courier = prompt("Courier Partner Name:", o.courier || "Delhivery");
       if (courier === null) return;
-      const awb = prompt("Tracking / AWB Number:", o.awb || "");
+      var awb = prompt("Tracking / AWB Number:", o.awb || "");
       if (awb === null) return;
-      const delDate = prompt("Delivery Date (YYYY-MM-DD):", o.deliveryDate || getDefaultDeliveryDate(3));
+      var delDate = prompt("Delivery Date (YYYY-MM-DD):", o.deliveryDate || getDefaultDeliveryDate(3));
       if (delDate && delDate.trim()) o.deliveryDate = delDate.trim();
       o.courier = courier.trim() || o.courier;
       o.awb = awb.trim() || o.awb;
@@ -826,12 +788,12 @@
     }
 
     function renderOrderCard(o) {
-      const shipped = isOrderShipped(o);
-      const late = isOrderLate(o);
-      const shipBadge = shipped
+      var shipped = isOrderShipped(o);
+      var late = isOrderLate(o);
+      var shipBadge = shipped
         ? '<span class="badge-pill green">SHIPPED ✓</span>'
         : (o.status === "Cancelled" ? '<span class="badge-pill red">CANCELLED</span>' : '<span class="badge-pill">NOT SHIPPED</span>');
-      const lateBadge = late
+      var lateBadge = late
         ? '<span class="badge-pill late">⚠ LATE ORDER</span>'
         : '<span class="badge-pill green">ON TIME</span>';
 
@@ -855,12 +817,14 @@
       );
     }
 
-    function handleAddUser(e) {
-      e.preventDefault();
-      const name = document.getElementById("usr-name").value.trim();
-      const phone = document.getElementById("usr-phone").value.trim();
-      const address = document.getElementById("usr-addr").value.trim();
-      if (!name || !phone) return;
+    function handleAddUser() {
+      var name = (document.getElementById("usr-name").value || "").trim();
+      var phone = (document.getElementById("usr-phone").value || "").trim();
+      var address = (document.getElementById("usr-addr").value || "").trim();
+      if (!name || !phone) {
+        alert("Name aur Phone bharein!");
+        return;
+      }
 
       db.users.unshift({
         id: "USR-" + Date.now().toString().slice(-5),
@@ -883,11 +847,11 @@
     }
 
     function saveTopBuyerReward(phoneOrName) {
-      const key = encodeURIComponent(phoneOrName);
-      const giftVal = (document.getElementById("tb-gift-" + key) ? document.getElementById("tb-gift-" + key).value : "").trim();
-      const coupVal = (document.getElementById("tb-coup-" + key) ? document.getElementById("tb-coup-" + key).value : "").trim();
+      var key = encodeURIComponent(phoneOrName);
+      var giftVal = (document.getElementById("tb-gift-" + key) ? document.getElementById("tb-gift-" + key).value : "").trim();
+      var coupVal = (document.getElementById("tb-coup-" + key) ? document.getElementById("tb-coup-" + key).value : "").trim();
 
-      let user = db.users.find(function(u) { return u.phone === phoneOrName || u.name === phoneOrName; });
+      var user = db.users.find(function(u) { return u.phone === phoneOrName || u.name === phoneOrName; });
       if (!user) {
         user = {
           id: "USR-" + Date.now().toString().slice(-5),
@@ -918,19 +882,18 @@
       alert("Top Buyer ke liye Gift / Coupon save ho gaya!");
     }
 
-    function handleUpdateCredentials(e) {
-      e.preventDefault();
-      const oldPass = document.getElementById("chg-old-pass").value.trim();
-      const newNum = document.getElementById("chg-new-num").value.trim();
-      const newPass = document.getElementById("chg-new-pass").value.trim();
-      const creds = getAuthCreds();
+    function handleUpdateCredentials() {
+      var oldPass = (document.getElementById("chg-old-pass").value || "").trim();
+      var newNum = (document.getElementById("chg-new-num").value || "").trim();
+      var newPass = (document.getElementById("chg-new-pass").value || "").trim();
+      var creds = getAuthCreds();
 
       if (oldPass !== creds.password) {
         alert("Purana password galat hai!");
         return;
       }
       if (!newNum || !newPass) {
-        alert("Naya Number aur Naya Password dono bharein!");
+        alert("Number aur Password dono bharein!");
         return;
       }
       setAuthCreds(newNum, newPass);
@@ -939,13 +902,13 @@
     }
 
     function lockPanelNow() {
-      const gate = document.getElementById("zamjo-pass-gate");
+      var gate = document.getElementById("zamjo-pass-gate");
       if (gate) gate.style.display = "flex";
     }
 
-    async function testWebhookNow() {
-      const amount = Number(document.getElementById("wh-test-amt") ? document.getElementById("wh-test-amt").value : 299);
-      const utr = ((document.getElementById("wh-test-utr") ? document.getElementById("wh-test-utr").value : "") || ("UTR" + Date.now().toString().slice(-8))).trim();
+    function testWebhookNow() {
+      var amount = Number(document.getElementById("wh-test-amt") ? document.getElementById("wh-test-amt").value : 299);
+      var utr = ((document.getElementById("wh-test-utr") ? document.getElementById("wh-test-utr").value : "") || ("UTR" + Date.now().toString().slice(-8))).trim();
 
       db.webhookLogs.unshift({
         time: new Date().toLocaleTimeString("en-IN"),
@@ -957,32 +920,30 @@
       });
       saveDB();
 
-      try {
-        await fetch(API_BASE + "/api/webhooks/mobikwik", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            upi: LOCKED_UPI,
-            amount: amount,
-            utr: utr,
-            secret: db.settings.webhookSecret
-          })
-        });
-      } catch (e) {}
+      fetch(API_BASE + "/api/webhooks/mobikwik", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          upi: LOCKED_UPI,
+          amount: amount,
+          utr: utr,
+          secret: db.settings.webhookSecret
+        })
+      }).catch(function() {});
 
       renderSection(9);
       alert("Webhook test event logged for " + LOCKED_UPI);
     }
 
-    async function syncBackend(showToast) {
-      try {
-        const res = await fetch(API_BASE + "/api/products");
-        if (res.ok) {
-          const data = await res.json();
-          const list = Array.isArray(data) ? data : (data.products || []);
+    function syncBackend(showToast) {
+      fetch(API_BASE + "/api/products")
+        .then(function(res) { return res.ok ? res.json() : null; })
+        .then(function(data) {
+          if (!data) return;
+          var list = Array.isArray(data) ? data : (data.products || []);
           if (list.length && db.products.length === 0) {
             db.products = list.map(function(item, idx) {
-              const imgs = Array.isArray(item.images) ? item.images : (item.image_url ? [item.image_url] : []);
+              var imgs = Array.isArray(item.images) ? item.images : (item.image_url ? [item.image_url] : []);
               return {
                 id: String(item.id || ("PRD-" + idx)),
                 title: item.title || item.name || "Product",
@@ -998,14 +959,16 @@
             });
             saveDB();
           }
-        }
-      } catch (e) {}
-      renderSection(db.activeSec);
-      if (showToast) alert("Synced with ZAMJO Server!");
+        })
+        .catch(function() {})
+        .finally(function() {
+          renderSection(db.activeSec);
+          if (showToast) alert("Synced!");
+        });
     }
 
     function exportOrdersCSV() {
-      const rows = [
+      var rows = [
         ["OrderID", "Buyer", "Phone", "Item", "Qty", "Total", "DeliveryFee", "PackagingFee", "Profit", "Status", "Shipped", "Late", "DeliveryDate", "Courier", "AWB"]
       ];
       db.orders.forEach(function(o) {
@@ -1016,23 +979,23 @@
           o.deliveryDate || "", o.courier, o.awb
         ]);
       });
-      const csv = rows.map(function(r) {
+      var csv = rows.map(function(r) {
         return r.map(function(v) {
           return '"' + String(v !== undefined && v !== null ? v : "").replace(/"/g, '""') + '"';
         }).join(",");
       }).join("
 ");
-      const blob = new Blob([csv], { type: "text/csv" });
-      const a = document.createElement("a");
+      var blob = new Blob([csv], { type: "text/csv" });
+      var a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "zamjo-orders-report.csv";
       a.click();
     }
 
     function renderSection(id) {
-      const box = document.getElementById("sec-body-" + id);
+      var box = document.getElementById("sec-body-" + id);
       if (!box) return;
-      const m = getMetrics();
+      var m = getMetrics();
 
       if (id === 1) {
         box.innerHTML =
@@ -1051,39 +1014,37 @@
             '<button type="button" class="btn-dark" onclick="openSec(21)">🔐 Change Password</button>' +
           '</div>' +
           '<h4 style="margin:0 0 8px;">Recent Orders</h4>' +
-          (db.orders.slice(0, 5).map(function(o) {
-            return renderOrderCard(o);
-          }).join("") || '<div class="muted">Abhi koi order nahi hai.</div>');
+          (db.orders.slice(0, 5).map(function(o) { return renderOrderCard(o); }).join("") || '<div class="muted">Abhi koi order nahi hai.</div>');
         return;
       }
 
       if (id === 2) {
         box.innerHTML =
-          '<form onsubmit="handleAddProduct(event)" style="margin-bottom:16px;">' +
+          '<div style="margin-bottom:16px;">' +
             '<div class="grid-2">' +
-              '<div><label>Product Name *</label><input id="prd-title" placeholder="e.g. Wireless Earbuds Pro" required /></div>' +
+              '<div><label>Product Name *</label><input id="prd-title" placeholder="e.g. Wireless Earbuds Pro" /></div>' +
               '<div><label>Target Storefront Section</label><select id="prd-sec">' + sectionSelectOptions("Trending Deals") + '</select></div>' +
             '</div>' +
             '<div class="grid-3">' +
-              '<div><label>Base Cost (₹)</label><input id="prd-cost" type="number" value="150" required /></div>' +
-              '<div><label>Selling Price (₹) *</label><input id="prd-price" type="number" value="299" required /></div>' +
-              '<div><label>Stock Quantity *</label><input id="prd-stock" type="number" value="15" required /></div>' +
+              '<div><label>Base Cost (₹)</label><input id="prd-cost" type="number" value="150" /></div>' +
+              '<div><label>Selling Price (₹) *</label><input id="prd-price" type="number" value="299" /></div>' +
+              '<div><label>Stock Quantity *</label><input id="prd-stock" type="number" value="15" /></div>' +
             '</div>' +
             '<div class="grid-2">' +
               '<div><label>Delivery Fee (₹)</label><input id="prd-del" type="number" value="' + db.settings.defaultDelivery + '" /></div>' +
               '<div><label>Packaging Fee (₹)</label><input id="prd-pkg" type="number" value="' + db.settings.defaultPackaging + '" /></div>' +
             '</div>' +
             '<div class="grid-2">' +
-              '<div><label>Multiple Image URLs (comma ya new line se multiple daalein)</label><textarea id="prd-imgs" rows="2" placeholder="https://img1.jpg, https://img2.jpg"></textarea></div>' +
-              '<div><label>Ya Phone Se Multiple Photos Chunein</label><input id="prd-img-files" type="file" accept="image/*" multiple /></div>' +
+              '<div><label>Multiple Image URLs</label><textarea id="prd-imgs" rows="2" placeholder="https://img1.jpg, https://img2.jpg"></textarea></div>' +
+              '<div><label>Multiple Photos From Phone</label><input id="prd-img-files" type="file" accept="image/*" multiple /></div>' +
             '</div>' +
-            '<label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><input id="prd-sale" type="checkbox" style="width:auto;margin:0;" />Limited Stock Sale deal mein show karein</label>' +
-            '<button type="submit" class="btn-blue" style="width:100%;padding:12px;">Save Product & Publish</button>' +
-          '</form>' +
+            '<label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><input id="prd-sale" type="checkbox" style="width:auto;margin:0;" />Limited Stock Sale deal</label>' +
+            '<button type="button" class="btn-blue" style="width:100%;padding:12px;" onclick="handleAddProduct()">Save Product & Publish</button>' +
+          '</div>' +
           '<h4 style="margin:0 0 8px;">All Products (' + db.products.length + ')</h4>' +
           (db.products.map(function(p) {
-            const imgs = Array.isArray(p.images) ? p.images : [];
-            const thumbs = imgs.length
+            var imgs = Array.isArray(p.images) ? p.images : [];
+            var thumbs = imgs.length
               ? '<div class="thumb-strip">' + imgs.map(function(u) { return '<img src="' + u + '" class="thumb-img" alt="img" onerror="this.style.display='none'" />'; }).join("") + '</div>'
               : '';
             return '<div class="row-item"><div><strong>' + p.title + '</strong> <span class="badge-pill">' + p.section + '</span> ' + (p.isSale ? '<span class="badge-pill sale">SALE</span>' : '') + ' <span class="badge-pill">' + imgs.length + ' Photos</span><div class="muted">Price: ₹' + p.price + ' | Delivery: ₹' + p.deliveryFee + ' | Packaging: ₹' + p.packagingFee + ' | Stock: <strong>' + p.stock + '</strong></div>' + thumbs + '</div><div style="display:flex;gap:6px;"><button type="button" class="btn-light" onclick="adjustStock('' + p.id + '', 5)">+5 Stock</button><button type="button" class="btn-red" onclick="deleteProduct('' + p.id + '')">Delete</button></div></div>';
@@ -1093,7 +1054,6 @@
 
       if (id === 3) {
         box.innerHTML =
-          '<p class="muted">Har product ka storefront section yahan se ek click mein badlein:</p>' +
           (db.products.map(function(p) {
             return '<div class="row-item"><div><strong>' + p.title + '</strong><div class="muted">₹' + p.price + ' • Stock: ' + p.stock + '</div></div><div style="min-width:210px;"><select style="margin:0;" onchange="updateProductSection('' + p.id + '', this.value)">' + sectionSelectOptions(p.section) + '</select></div></div>';
           }).join("") || '<div class="muted">Pehle Section 2 mein products add karein.</div>');
@@ -1101,7 +1061,7 @@
       }
 
       if (id === 4) {
-        const saleList = db.products.filter(function(p) { return p.isSale || Number(p.stock) <= 10; });
+        var saleList = db.products.filter(function(p) { return p.isSale || Number(p.stock) <= 10; });
         box.innerHTML =
           '<div class="kpi-grid"><div class="kpi-box orange"><div class="kpi-label">Active Sale Items</div><div class="kpi-val">' + saleList.length + '</div></div><div class="kpi-box"><div class="kpi-label">Total Stock Left</div><div class="kpi-val">' + m.totalStock + '</div></div></div>' +
           (saleList.map(function(p) {
@@ -1111,14 +1071,14 @@
       }
 
       if (id === 5) {
-        const prdOpts = db.products.map(function(p) {
+        var prdOpts = db.products.map(function(p) {
           return '<option value="' + p.id + '">' + p.title + ' — ₹' + p.price + ' (Stock: ' + p.stock + ')</option>';
         }).join("");
         box.innerHTML =
-          '<form onsubmit="handleFastOrder(event)" style="margin-bottom:16px;">' +
+          '<div style="margin-bottom:16px;">' +
             '<div class="grid-3">' +
-              '<div><label>Customer Name *</label><input id="ord-name" placeholder="Buyer Name" required /></div>' +
-              '<div><label>Phone Number *</label><input id="ord-phone" placeholder="10-digit mobile" required /></div>' +
+              '<div><label>Customer Name *</label><input id="ord-name" placeholder="Buyer Name" /></div>' +
+              '<div><label>Phone Number *</label><input id="ord-phone" placeholder="10-digit mobile" /></div>' +
               '<div><label>Delivery Address</label><input id="ord-addr" placeholder="Full address & pincode" /></div>' +
             '</div>' +
             '<div class="grid-3">' +
@@ -1128,25 +1088,25 @@
             '</div>' +
             '<div class="grid-3">' +
               '<div><label>Quantity</label><input id="ord-qty" type="number" value="1" min="1" /></div>' +
-              '<div><label>Initial Status (Shipped / Not Shipped)</label><select id="ord-status"><option value="Not Shipped">Not Shipped (Pending Dispatch)</option><option value="Packed">Packed</option><option value="Shipped">Shipped</option><option value="Delivered">Delivered</option></select></div>' +
-              '<div><label>Delivery Date Kya Rahegi</label><input id="ord-del-date" type="date" value="' + getDefaultDeliveryDate(4) + '" /></div>' +
+              '<div><label>Status (Shipped / Not Shipped)</label><select id="ord-status"><option value="Not Shipped">Not Shipped</option><option value="Packed">Packed</option><option value="Shipped">Shipped</option><option value="Delivered">Delivered</option></select></div>' +
+              '<div><label>Delivery Date</label><input id="ord-del-date" type="date" value="' + getDefaultDeliveryDate(4) + '" /></div>' +
             '</div>' +
-            '<label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><input id="ord-late" type="checkbox" style="width:auto;margin:0;" />Is order ko Late mark karein</label>' +
-            '<button type="submit" class="btn-orange" style="width:100%;padding:12px;">⚡ Create & Track Order</button>' +
-          '</form>' +
+            '<label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><input id="ord-late" type="checkbox" style="width:auto;margin:0;" />Mark Late</label>' +
+            '<button type="button" class="btn-orange" style="width:100%;padding:12px;" onclick="handleFastOrder()">⚡ Create & Track Order</button>' +
+          '</div>' +
           '<h4 style="margin:0 0 8px;">All Orders (' + db.orders.length + ') • Shipped: ' + m.shippedCount + ' • Late: ' + m.lateCount + '</h4>' +
           (db.orders.map(function(o) { return renderOrderCard(o); }).join("") || '<div class="muted">Abhi koi order nahi hai.</div>');
         return;
       }
 
       if (id === 6) {
-        const activeShip = db.orders.filter(function(o) { return o.status !== "Cancelled"; });
+        var activeShip = db.orders.filter(function(o) { return o.status !== "Cancelled"; });
         box.innerHTML = activeShip.map(function(o) { return renderOrderCard(o); }).join("") || '<div class="muted">Shipping queue khali hai.</div>';
         return;
       }
 
       if (id === 7) {
-        const cancelled = db.orders.filter(function(o) { return o.status === "Cancelled"; });
+        var cancelled = db.orders.filter(function(o) { return o.status === "Cancelled"; });
         box.innerHTML = cancelled.map(function(o) {
           return '<div class="row-item"><div><strong>' + o.id + '</strong> — ' + o.buyerName + ' (' + o.phone + ') <span class="badge-pill red">CANCELLED</span><div class="muted">Amount: ₹' + o.totalAmount + ' • Reason: ' + (o.cancelReason || "Cancelled") + '</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-green" onclick="changeOrderStatus('' + o.id + '','Not Shipped')">Re-Activate</button><button type="button" class="btn-red" onclick="deleteOrder('' + o.id + '')">Delete</button></div></div>';
         }).join("") || '<div class="muted">Koi cancelled order nahi hai.</div>';
@@ -1154,21 +1114,20 @@
       }
 
       if (id === 8) {
-        const map = {};
+        var map = {};
         db.orders.filter(function(o) { return o.status !== "Cancelled"; }).forEach(function(o) {
-          const key = o.phone && o.phone !== "N/A" ? o.phone : o.buyerName;
+          var key = o.phone && o.phone !== "N/A" ? o.phone : o.buyerName;
           if (!map[key]) map[key] = { key: key, name: o.buyerName, phone: o.phone, spent: 0, count: 0 };
           map[key].spent += Number(o.totalAmount || 0);
           map[key].count += 1;
         });
-        const ranked = Object.values(map).sort(function(a, b) { return b.spent - a.spent; });
+        var ranked = Object.values(map).sort(function(a, b) { return b.spent - a.spent; });
 
         box.innerHTML =
-          '<p class="muted">Top Buyers ko ZAMJO ki taraf se personal Gift ya Coupon code assign karein:</p>' +
           (ranked.map(function(b, idx) {
-            const u = db.users.find(function(x) { return x.phone === b.phone || x.name === b.name; }) || {};
-            const k = encodeURIComponent(b.key);
-            const safeKey = b.key.replace(/'/g, "\'");
+            var u = db.users.find(function(x) { return x.phone === b.phone || x.name === b.name; }) || {};
+            var k = encodeURIComponent(b.key);
+            var safeKey = b.key.replace(/'/g, "\'");
             return '<div class="row-item"><div><strong>#' + (idx + 1) + ' ' + b.name + '</strong> (' + b.phone + ') <span class="badge-pill green">₹' + b.spent + ' • ' + b.count + ' Orders</span><div class="muted">Gift: <strong>' + (u.gift || "None") + '</strong> | Coupon: <strong>' + (u.coupon || "None") + '</strong></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><input id="tb-gift-' + k + '" placeholder="Gift name" value="' + (u.gift || "") + '" style="width:160px;margin:0;" /><input id="tb-coup-' + k + '" placeholder="Coupon code" value="' + (u.coupon || "") + '" style="width:135px;margin:0;" /><button type="button" class="btn-orange" onclick="saveTopBuyerReward('' + safeKey + '')">Give Reward</button></div></div>';
           }).join("") || '<div class="muted">Abhi koi buyer order nahi aaya hai.</div>');
         return;
@@ -1177,17 +1136,15 @@
       if (id === 9) {
         box.innerHTML =
           '<div class="grid-2" style="margin-bottom:12px;">' +
-            '<div><label>Locked MobiKwik Merchant UPI ID</label><input value="' + LOCKED_UPI + '" readonly style="font-weight:800;background:#eef4ff;" /></div>' +
-            '<div><label>Webhook Secret Key</label><input value="' + db.settings.webhookSecret + '" onchange="db.settings.webhookSecret=this.value;saveDB();" /></div>' +
+            '<div><label>Locked UPI</label><input value="' + LOCKED_UPI + '" readonly style="font-weight:800;background:#eef4ff;" /></div>' +
+            '<div><label>Webhook Secret</label><input id="wh-sec-val" value="' + db.settings.webhookSecret + '" /></div>' +
           '</div>' +
-          '<label>Live Webhook Endpoint URL (Render)</label>' +
           '<div class="webhook-box" style="margin-bottom:12px;">' + API_BASE + '/api/webhooks/mobikwik</div>' +
           '<div class="grid-3">' +
-            '<div><label>Test Payment Amount (₹)</label><input id="wh-test-amt" type="number" value="299" /></div>' +
-            '<div><label>Test UTR / Ref Number</label><input id="wh-test-utr" placeholder="Auto-generated if empty" /></div>' +
-            '<div style="display:flex;align-items:end;padding-bottom:10px;"><button type="button" class="btn-green" style="width:100%;" onclick="testWebhookNow()">⚡ Test Webhook Now</button></div>' +
+            '<div><label>Amount (₹)</label><input id="wh-test-amt" type="number" value="299" /></div>' +
+            '<div><label>UTR</label><input id="wh-test-utr" placeholder="Auto" /></div>' +
+            '<div style="display:flex;align-items:end;padding-bottom:10px;"><button type="button" class="btn-green" style="width:100%;" onclick="testWebhookNow()">⚡ Test Webhook</button></div>' +
           '</div>' +
-          '<h4 style="margin:10px 0 8px;">Recent Webhook Events</h4>' +
           db.webhookLogs.map(function(w) {
             return '<div class="row-item"><div><strong>' + w.event + '</strong> • ₹' + w.amount + ' • UTR: ' + w.utr + '</div><span class="badge-pill green">' + w.status + ' (' + w.time + ')</span></div>';
           }).join("");
@@ -1197,32 +1154,32 @@
       if (id === 10) {
         box.innerHTML =
           '<div class="grid-3">' +
-            '<div><label>Default Delivery Fee (₹)</label><input type="number" value="' + db.settings.defaultDelivery + '" onchange="db.settings.defaultDelivery=Number(this.value);saveDB();" /></div>' +
-            '<div><label>Default Packaging Fee (₹)</label><input type="number" value="' + db.settings.defaultPackaging + '" onchange="db.settings.defaultPackaging=Number(this.value);saveDB();" /></div>' +
-            '<div><label>Free Delivery Above (₹)</label><input type="number" value="' + db.settings.freeDeliveryAbove + '" onchange="db.settings.freeDeliveryAbove=Number(this.value);saveDB();" /></div>' +
+            '<div><label>Delivery Fee (₹)</label><input id="set-del" type="number" value="' + db.settings.defaultDelivery + '" /></div>' +
+            '<div><label>Packaging Fee (₹)</label><input id="set-pkg" type="number" value="' + db.settings.defaultPackaging + '" /></div>' +
+            '<div><label>Free Delivery Above (₹)</label><input id="set-free" type="number" value="' + db.settings.freeDeliveryAbove + '" /></div>' +
           '</div>' +
-          '<button type="button" class="btn-blue" onclick="saveFeeRulesToast()">Save Fee Rules</button>';
+          '<button type="button" class="btn-blue" onclick="saveFeeRulesFromInputs()">Save Fee Rules</button>';
         return;
       }
 
       if (id === 11) {
         box.innerHTML = db.products.map(function(p) {
-          return '<div class="row-item"><div><strong>' + p.title + '</strong> (' + p.section + ')<div class="muted">Current Stock: <strong>' + p.stock + '</strong></div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-light" onclick="adjustStock('' + p.id + '', -1)">-1</button><button type="button" class="btn-blue" onclick="adjustStock('' + p.id + '', 1)">+1</button><button type="button" class="btn-green" onclick="adjustStock('' + p.id + '', 10)">+10</button></div></div>';
+          return '<div class="row-item"><div><strong>' + p.title + '</strong> (' + p.section + ')<div class="muted">Stock: <strong>' + p.stock + '</strong></div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-light" onclick="adjustStock('' + p.id + '', -1)">-1</button><button type="button" class="btn-blue" onclick="adjustStock('' + p.id + '', 1)">+1</button><button type="button" class="btn-green" onclick="adjustStock('' + p.id + '', 10)">+10</button></div></div>';
         }).join("") || '<div class="muted">No products in inventory.</div>';
         return;
       }
 
       if (id === 12) {
         box.innerHTML =
-          '<form onsubmit="handleAddUser(event)" style="margin-bottom:14px;">' +
+          '<div style="margin-bottom:14px;">' +
             '<div class="grid-3">' +
-              '<div><label>User Name *</label><input id="usr-name" required /></div>' +
-              '<div><label>Mobile Number *</label><input id="usr-phone" required /></div>' +
-              '<div><label>City / Address</label><input id="usr-addr" /></div>' +
+              '<div><label>Name *</label><input id="usr-name" /></div>' +
+              '<div><label>Phone *</label><input id="usr-phone" /></div>' +
+              '<div><label>Address</label><input id="usr-addr" /></div>' +
             '</div>' +
-            '<button type="submit" class="btn-blue">+ Add Customer</button>' +
-          '</form>' +
-          '<h4 style="margin:0 0 8px;">Total Registered Users: ' + m.totalUsers + '</h4>' +
+            '<button type="button" class="btn-blue" onclick="handleAddUser()">+ Add Customer</button>' +
+          '</div>' +
+          '<h4 style="margin:0 0 8px;">Total Users: ' + m.totalUsers + '</h4>' +
           (db.users.map(function(u) {
             return '<div class="row-item"><div><strong>' + u.name + '</strong> • ' + u.phone + '<div class="muted">Address: ' + u.address + ' • Gift: ' + (u.gift || "-") + ' • Coupon: ' + (u.coupon || "-") + '</div></div><button type="button" class="btn-red" onclick="deleteUser('' + u.id + '')">Remove</button></div>';
           }).join("") || '<div class="muted">No users added yet.</div>');
@@ -1232,8 +1189,8 @@
       if (id === 13) {
         box.innerHTML =
           '<div class="grid-2" style="margin-bottom:12px;">' +
-            '<div><label>New Coupon Code</label><input id="new-cp-code" placeholder="e.g. ZAMJO50" /></div>' +
-            '<div><label>Discount / Offer</label><input id="new-cp-disc" placeholder="e.g. ₹50 OFF / Free Gift" /></div>' +
+            '<div><label>Coupon Code</label><input id="new-cp-code" /></div>' +
+            '<div><label>Offer</label><input id="new-cp-disc" /></div>' +
           '</div>' +
           '<button type="button" class="btn-blue" style="margin-bottom:14px;" onclick="createNewCoupon()">Create Coupon</button>' +
           (db.coupons.map(function(c, i) {
@@ -1244,76 +1201,74 @@
 
       if (id === 14) {
         box.innerHTML =
-          '<label>Launch Hero Title</label>' +
-          '<input value="' + db.settings.bannerTitle + '" onchange="db.settings.bannerTitle=this.value;saveDB();" />' +
-          '<label>Subtitle / Offer Strip</label>' +
-          '<input value="' + db.settings.bannerSub + '" onchange="db.settings.bannerSub=this.value;saveDB();" />' +
-          '<button type="button" class="btn-blue" onclick="saveBannerToast()">Save Banner</button>';
+          '<label>Banner Title</label><input id="ban-title" value="' + db.settings.bannerTitle + '" />' +
+          '<label>Banner Sub</label><input id="ban-sub" value="' + db.settings.bannerSub + '" />' +
+          '<button type="button" class="btn-blue" onclick="saveBannerFromInputs()">Save Banner</button>';
         return;
       }
 
       if (id === 15) {
         box.innerHTML =
           '<div class="grid-2">' +
-            '<div><label>Product Base Cost (₹)</label><input id="calc-cost" type="number" value="150" oninput="calcMargin()" /></div>' +
+            '<div><label>Base Cost (₹)</label><input id="calc-cost" type="number" value="150" oninput="calcMargin()" /></div>' +
             '<div><label>Selling Price (₹)</label><input id="calc-sell" type="number" value="299" oninput="calcMargin()" /></div>' +
-            '<div><label>Delivery Fee Collected (₹)</label><input id="calc-del" type="number" value="40" oninput="calcMargin()" /></div>' +
-            '<div><label>Packaging Fee Collected (₹)</label><input id="calc-pkg" type="number" value="10" oninput="calcMargin()" /></div>' +
+            '<div><label>Delivery Fee (₹)</label><input id="calc-del" type="number" value="40" oninput="calcMargin()" /></div>' +
+            '<div><label>Packaging Fee (₹)</label><input id="calc-pkg" type="number" value="10" oninput="calcMargin()" /></div>' +
           '</div>' +
           '<div class="kpi-box green" id="calc-res">Net Profit per Order: ₹149 | Customer Pays: ₹349</div>';
         return;
       }
 
       if (id === 17) {
-        box.innerHTML =
-          '<p class="muted">Apne saare orders aur revenue ki CSV sheet download karein:</p>' +
-          '<button type="button" class="btn-green" onclick="exportOrdersCSV()">⬇ Download Orders CSV Report</button>';
+        box.innerHTML = '<button type="button" class="btn-green" onclick="exportOrdersCSV()">⬇ Download Orders CSV</button>';
         return;
       }
 
       if (id === 20) {
         box.innerHTML =
-          '<div class="row-item"><div><strong>Storefront Launch Status</strong><div class="muted">Current Mode: <strong>' + (db.settings.storeOpen ? "OPEN FOR CUSTOMERS" : "MAINTENANCE") + '</strong></div></div><button type="button" class="btn-orange" onclick="toggleStoreOpen()">Toggle Store Status</button></div>' +
-          '<div class="row-item"><div>1. MobiKwik UPI Locked</div><span class="badge-pill green">' + LOCKED_UPI + ' ✓</span></div>' +
-          '<div class="row-item"><div>2. Number + ****** Password Gate</div><span class="badge-pill green">Active ✓</span></div>' +
-          '<div class="row-item"><div>3. Products & Multi-Images</div><span class="badge-pill green">' + m.totalProducts + ' Ready ✓</span></div>' +
-          '<div class="row-item"><div>4. Shipped / Late / Delivery Date</div><span class="badge-pill green">Active ✓</span></div>';
+          '<div class="row-item"><div><strong>Store Status</strong><div class="muted">' + (db.settings.storeOpen ? "OPEN" : "MAINTENANCE") + '</div></div><button type="button" class="btn-orange" onclick="toggleStoreOpen()">Toggle</button></div>' +
+          '<div class="row-item"><div>1. UPI Locked</div><span class="badge-pill green">' + LOCKED_UPI + ' ✓</span></div>' +
+          '<div class="row-item"><div>2. Products & Multi-Images</div><span class="badge-pill green">' + m.totalProducts + ' ✓</span></div>' +
+          '<div class="row-item"><div>3. Shipped / Late / Delivery Date</div><span class="badge-pill green">Active ✓</span></div>';
         return;
       }
 
       if (id === 21) {
-        const creds = getAuthCreds();
+        var creds = getAuthCreds();
         box.innerHTML =
           '<div class="row-item" style="margin-bottom:14px;">' +
             '<div><strong>Number:</strong> <code>' + creds.number + '</code></div>' +
             '<button type="button" class="btn-red" onclick="lockPanelNow()">Lock Panel Now</button>' +
           '</div>' +
-          '<form onsubmit="handleUpdateCredentials(event)">' +
-            '<div class="grid-3">' +
-              '<div><label>Current Password *</label><input id="chg-old-pass" type="password" value="' + creds.password + '" required /></div>' +
-              '<div><label>Number *</label><input id="chg-new-num" type="tel" value="' + creds.number + '" required /></div>' +
-              '<div><label>Password *</label><input id="chg-new-pass" type="password" value="' + creds.password + '" required /></div>' +
-            '</div>' +
-            '<button type="submit" class="btn-blue">Save Number & Password</button>' +
-          '</form>';
+          '<div class="grid-3">' +
+            '<div><label>Old Password</label><input id="chg-old-pass" type="password" value="' + creds.password + '" /></div>' +
+            '<div><label>Number</label><input id="chg-new-num" type="tel" value="' + creds.number + '" /></div>' +
+            '<div><label>Password</label><input id="chg-new-pass" type="password" value="' + creds.password + '" /></div>' +
+          '</div>' +
+          '<button type="button" class="btn-blue" onclick="handleUpdateCredentials()">Save Number & Password</button>';
         return;
       }
 
       box.innerHTML =
         '<div class="row-item">' +
-          '<div><strong>System Status: Active & Connected</strong><div class="muted">Backend: ' + API_BASE + ' • Locked UPI: ' + LOCKED_UPI + ' • Orders: ' + m.totalOrders + ' • Users: ' + m.totalUsers + '</div></div>' +
-          '<button type="button" class="btn-blue" onclick="syncBackend(true)">Run Live Check</button>' +
+          '<div><strong>Active</strong><div class="muted">UPI: ' + LOCKED_UPI + ' • Orders: ' + m.totalOrders + ' • Users: ' + m.totalUsers + '</div></div>' +
+          '<button type="button" class="btn-blue" onclick="syncBackend(true)">Sync</button>' +
         '</div>';
     }
 
-    function saveFeeRulesToast() {
+    function saveFeeRulesFromInputs() {
+      db.settings.defaultDelivery = Number(document.getElementById("set-del").value || 0);
+      db.settings.defaultPackaging = Number(document.getElementById("set-pkg").value || 0);
+      db.settings.freeDeliveryAbove = Number(document.getElementById("set-free").value || 0);
       saveDB();
       alert("Fee rules saved!");
     }
 
-    function saveBannerToast() {
+    function saveBannerFromInputs() {
+      db.settings.bannerTitle = document.getElementById("ban-title").value || "";
+      db.settings.bannerSub = document.getElementById("ban-sub").value || "";
       saveDB();
-      alert("Storefront banner updated!");
+      alert("Banner saved!");
     }
 
     function toggleStoreOpen() {
@@ -1329,8 +1284,8 @@
     }
 
     function createNewCoupon() {
-      const c = document.getElementById("new-cp-code").value.trim();
-      const d = document.getElementById("new-cp-disc").value.trim();
+      var c = (document.getElementById("new-cp-code").value || "").trim();
+      var d = (document.getElementById("new-cp-disc").value || "").trim();
       if (c) {
         db.coupons.unshift({ code: c, discount: d || "Special Offer", assignedTo: "All / Top Buyer", active: true });
         saveDB();
@@ -1339,17 +1294,19 @@
     }
 
     function calcMargin() {
-      const c = Number(document.getElementById("calc-cost") ? document.getElementById("calc-cost").value : 0);
-      const s = Number(document.getElementById("calc-sell") ? document.getElementById("calc-sell").value : 0);
-      const d = Number(document.getElementById("calc-del") ? document.getElementById("calc-del").value : 0);
-      const p = Number(document.getElementById("calc-pkg") ? document.getElementById("calc-pkg").value : 0);
-      const el = document.getElementById("calc-res");
+      var c = Number(document.getElementById("calc-cost") ? document.getElementById("calc-cost").value : 0);
+      var s = Number(document.getElementById("calc-sell") ? document.getElementById("calc-sell").value : 0);
+      var d = Number(document.getElementById("calc-del") ? document.getElementById("calc-del").value : 0);
+      var p = Number(document.getElementById("calc-pkg") ? document.getElementById("calc-pkg").value : 0);
+      var el = document.getElementById("calc-res");
       if (el) el.textContent = "Net Profit per Order: ₹" + (s - c) + " | Customer Pays: ₹" + (s + d + p);
     }
 
-    initScaffold();
-    renderSection(1);
-    syncBackend(false);
+    document.addEventListener("DOMContentLoaded", function() {
+      initScaffold();
+      renderSection(1);
+      syncBackend(false);
+    });
   </script>
 </body>
 </html>
