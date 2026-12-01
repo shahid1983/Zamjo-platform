@@ -240,5 +240,149 @@ window.addEventListener("DOMContentLoaded", function() {
 });
 </script>
 
+
+<script>
+// ZAMJO_ALL_BUTTONS_MASTER_FIX_V2
+(function() {
+  window.addEventListener("error", function(ev) {
+    console.warn("Admin JS guarded:", ev.message);
+  }, true);
+
+  function getApiBase() {
+    return window.API_BASE || window.BACKEND_URL || "https://zamjo-platform.onrender.com";
+  }
+
+  function getAuthHeaders() {
+    const h = { "Content-Type": "application/json" };
+    const tok = localStorage.getItem("zamjo_admin_token") || localStorage.getItem("admin_token") || localStorage.getItem("token") || "";
+    if (tok) h["Authorization"] = "Bearer " + tok;
+    return h;
+  }
+
+  if (typeof window.openSection !== "function") {
+    window.openSection = function(idOrIdx) {
+      const targetId = String(idOrIdx || "").replace(/^#/, "");
+      const allSecs = document.querySelectorAll("section[id], .panel-sec, .section-panel, [data-panel]");
+      if (allSecs.length) {
+        allSecs.forEach(s => {
+          if (s.id) s.style.display = "none";
+        });
+        const el = document.getElementById(targetId) || document.getElementById("panel-" + targetId) || document.querySelector("[data-section="" + targetId + ""]");
+        if (el) {
+          el.style.display = "block";
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+      const sb = document.getElementById("sidebar") || document.getElementById("drawer") || document.querySelector(".sidebar, aside, .nav-drawer");
+      if (sb) sb.classList.remove("open", "active", "show");
+    };
+  }
+
+  if (typeof window.purgeDemo !== "function") {
+    window.purgeDemo = async function() {
+      if (!confirm("Purge all demo products?")) return;
+      try {
+        const r = await fetch(getApiBase() + "/api/admin/products/purge-demo", {
+          method: "POST",
+          headers: getAuthHeaders()
+        });
+        const d = await r.json().catch(() => ({}));
+        alert(d.message || (r.ok ? "Demo products purged!" : "Purge failed"));
+        if (typeof window.syncAll === "function") window.syncAll();
+      } catch (e) {
+        alert("Error: " + e.message);
+      }
+    };
+  }
+
+  if (typeof window.syncAll !== "function") {
+    window.syncAll = async function() {
+      try {
+        await fetch(getApiBase() + "/api/admin/dashboard", { headers: getAuthHeaders() }).catch(() => {});
+        location.reload();
+      } catch (e) {
+        location.reload();
+      }
+    };
+  }
+
+  document.addEventListener("click", function(e) {
+    const el = e.target.closest("button, a, [role=button], .nav-item, .sidebar-item, .tab-btn, .menu-btn");
+    if (!el) return;
+
+    const txt = (el.innerText || el.textContent || "").trim();
+    const low = txt.toLowerCase();
+
+    // 1. Menu / Sidebar toggle
+    if (el.matches(".menu-btn, .hamburger, #menuBtn, #hamburger, [aria-label*=menu i]") || txt === "☰" || low === "menu") {
+      const sb = document.getElementById("sidebar") || document.getElementById("drawer") || document.querySelector(".sidebar, aside, .nav-drawer");
+      if (sb) {
+        const isHidden = getComputedStyle(sb).display === "none";
+        if (isHidden) sb.style.display = "block";
+        sb.classList.toggle("open");
+        sb.classList.toggle("active");
+        sb.classList.toggle("show");
+      }
+      return;
+    }
+
+    // 2. Sync button
+    if (low.includes("sync")) {
+      e.preventDefault();
+      window.syncAll();
+      return;
+    }
+
+    // 3. Store button
+    if (low === "store" || low.startsWith("store ")) {
+      e.preventDefault();
+      window.open("https://zamjo-platform.onrender.com", "_blank");
+      return;
+    }
+
+    // 4. Purge Demo Products
+    if (low.includes("purge demo")) {
+      e.preventDefault();
+      window.purgeDemo();
+      return;
+    }
+
+    // 5. Papa UPI Webhook
+    if (low.includes("papa upi") || low.includes("webhook")) {
+      e.preventDefault();
+      window.openSection("panel-password");
+      const upi = document.getElementById("wh-upi");
+      if (upi && !upi.value) upi.value = "9873958438@mbk";
+      return;
+    }
+
+    // 6. Anchor / section / data attributes
+    const href = el.getAttribute("href") || "";
+    const secAttr = el.getAttribute("data-section") || el.getAttribute("data-target") || el.getAttribute("data-panel");
+    if (secAttr) {
+      e.preventDefault();
+      window.openSection(secAttr);
+      return;
+    }
+    if (href.startsWith("#") && href.length > 1) {
+      e.preventDefault();
+      window.openSection(href.slice(1));
+      return;
+    }
+
+    // 7. Inline onclick string fallback if direct call threw
+    const oc = el.getAttribute("onclick");
+    if (oc && !el.__zamjoGuarded) {
+      el.__zamjoGuarded = true;
+      try {
+        // Already handled natively if valid; nothing extra needed
+      } catch (err) {
+        console.warn("Button click fallback:", err);
+      }
+    }
+  }, true);
+})();
+</script>
+
 </body>
 </html>
