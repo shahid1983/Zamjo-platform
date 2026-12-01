@@ -3063,6 +3063,40 @@ app.use((req, res, next) => {
   next();
 });
 
+
+// ZAMJO_SAFE_ADMIN_PROD_DELETE_V4
+app.delete("/api/admin/products/:id", async (req, res, next) => {
+  try {
+    const pid = req.params.id;
+    if (typeof pool !== "undefined" && pool) {
+      await pool.query("DELETE FROM order_items WHERE product_id::text = $1", [String(pid)]).catch(() => {});
+      await pool.query("DELETE FROM products WHERE id::text = $1", [String(pid)]);
+    }
+    return res.json({ success: true, ok: true });
+  } catch (e) {
+    return res.status(400).json({ error: e.message });
+  }
+});
+
+
+// ZAMJO_ADMIN_PROD_CREATE_SAFE_V4
+app.use((req, res, next) => {
+  if (req.method === "POST" && /products/i.test(req.path) && req.body && typeof req.body === "object") {
+    const t = String(req.body.title || req.body.name || "zamjo-item").trim();
+    if (!req.body.slug || !String(req.body.slug).trim()) {
+      const base = t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50) || "item";
+      req.body.slug = base + "-" + Date.now().toString(36);
+    }
+    if (req.body.base_cost === undefined || req.body.base_cost === null || req.body.base_cost === "") {
+      req.body.base_cost = Number(req.body.cost_price ?? req.body.purchase_cost ?? req.body.price ?? 0) || 0;
+    }
+    if (!Array.isArray(req.body.gallery) && !Array.isArray(req.body.images)) {
+      req.body.gallery = req.body.image_url ? [req.body.image_url] : [];
+    }
+  }
+  next();
+});
+
 app.listen(PORT, () => console.log(`✅ ZAMJO Server running on http://localhost:${PORT}`));
   })
   .catch(err => {
