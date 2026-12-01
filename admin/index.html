@@ -1,1 +1,825 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>ZAMJO Seller Hub</title><style>body{margin:0;font-family:system-ui,sans-serif;background:#f1f3f6;color:#212121}#gate{position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#172337,#2874f0);display:flex;align-items:center;justify-content:center;padding:20px}.box{width:100%;max-width:380px;background:#fff;border-radius:12px;padding:24px;box-shadow:0 20px 45px rgba(0,0,0,.35)}.logo{font-size:24px;font-weight:900;color:#2874f0;text-align:center;margin-bottom:14px}.logo span{color:#fb641b}label{display:block;font-size:12px;font-weight:700;margin-bottom:4px}input,select{width:100%;padding:10px;border:1px solid #cfd4dc;border-radius:6px;margin-bottom:10px;font-size:14px;box-sizing:border-box}button{border:none;border-radius:6px;padding:10px 14px;font-weight:700;cursor:pointer}.b-blue{background:#2874f0;color:#fff}.b-orange{background:#fb641b;color:#fff}.b-yellow{background:#ffe500;color:#172337}.b-green{background:#26a541;color:#fff}.b-red{background:#ff4343;color:#fff}.b-light{background:#fff;color:#2874f0}.top{position:sticky;top:0;z-index:50;background:#2874f0;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}.main{max-width:1040px;margin:0 auto;padding:14px}.card{background:#fff;border:1px solid #e0e4eb;border-radius:8px;padding:16px;margin-bottom:14px}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.kpi{background:#fff;border:1px solid #e0e4eb;border-top:3px solid #2874f0;border-radius:8px;padding:12px}.kpi b{font-size:20px;display:block;margin-top:4px}.row{border:1px solid #e0e4eb;border-radius:8px;padding:12px;margin-bottom:10px;background:#fafbfc;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.pill{font-size:11px;padding:2px 8px;border-radius:999px;background:#e8f0fe;color:#2874f0;font-weight:700}.pill.ok{background:#e6f6ec;color:#26a541}.pill.warn{background:#fff4cc;color:#9a5b00}.drawer{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100}.drawer.open{display:block}.side{width:280px;max-width:85vw;height:100%;background:#fff;overflow-y:auto;padding:12px;box-sizing:border-box}.nav{width:100%;text-align:left;background:#fff;color:#212121;border-bottom:1px solid #f0f2f5;padding:10px;border-radius:6px;margin-bottom:4px}</style></head><body><div id="gate"><div class="box"><div class="logo">ZAMJO <span>Seller Hub</span></div><label>Number</label><input id="l-num" type="tel" value="8929775048"/><label>Password</label><input id="l-pass" type="password" value="******"/><div id="l-err" style="display:none;color:#ff4343;font-size:12px;margin-bottom:8px;font-weight:700">Galat Number ya Password!</div><button type="button" class="b-blue" style="width:100%;padding:12px;font-size:15px" onclick="zamLogin()">Login to Seller Hub</button></div></div><header class="top"><div style="display:flex;align-items:center;gap:8px"><button type="button" class="b-light" onclick="zamDrawer(true)">☰</button><strong>ZAMJO SELLER HUB</strong></div><div style="display:flex;gap:8px"><button type="button" class="b-yellow" onclick="zamSync(true)">↻ Sync</button><button type="button" class="b-orange" onclick="window.open('https://zamjo-platform.onrender.com','_blank')">Store ↗</button></div></header><div id="drawer" class="drawer" onclick="if(event.target===this)zamDrawer(false)"><div class="side"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><strong>21 SECTIONS</strong><button type="button" class="b-red" onclick="zamDrawer(false)">✕</button></div><div id="navs"></div></div></div><main class="main"><div id="syncBar" class="card" style="padding:10px 14px;font-size:12px;font-weight:700">Backend: zamjo-platform.onrender.com • UPI: 9873958438@mbk</div><div id="view"></div></main><script>var API="https://zamjo-platform.onrender.com",UPI="9873958438@mbk",secs=["1. Dashboard","2. Add Product","3. Placement","4. Flash Sale","5. Order Management","6. Shipping","7. Cancellations","8. Top Buyers","9. Webhook (9873958438@mbk)","10. Fee Rules","11. Inventory","12. Users","13. Coupons","14. Banner","15. Margin Calc","16. Returns","17. Reports","18. Anti-Spam","19. Health","20. Launch","21. Password & Number"],st={sec:5,prods:[],ords:[]};try{var c=JSON.parse(localStorage.getItem("zamjo_live_v11")||"{}");if(c.prods)st.prods=c.prods;if(c.ords)st.ords=c.ords}catch(e){}function save(){try{localStorage.setItem("zamjo_live_v11",JSON.stringify({prods:st.prods,ords:st.ords}))}catch(e){}}function zamLogin(){var n=(document.getElementById("l-num").value||"").trim(),p=(document.getElementById("l-pass").value||"").trim(),okN=localStorage.getItem("zamjo_n11")||"8929775048",okP=localStorage.getItem("zamjo_p11")||"******";if(n===okN&&p===okP){document.getElementById("l-err").style.display="none";document.getElementById("gate").style.display="none";zamSync(false)}else{document.getElementById("l-err").style.display="block"}}function zamDrawer(f){var d=document.getElementById("drawer");if(f===false)d.classList.remove("open");else d.classList.toggle("open")}function zamSec(i){st.sec=Number(i)||1;zamDrawer(false);render()}function normOrd(o,k){return{id:String(o.id||o.order_id||("ORD-"+k)),buyer:o.buyerName||o.customer_name||o.name||"Customer",phone:o.phone||o.customer_phone||"N/A",addr:o.address||o.shipping_address||"-",item:o.itemTitle||o.product_name||o.title||"Order Item",qty:Number(o.qty||o.quantity||1),amt:Number(o.totalAmount||o.total_amount||o.amount||0),status:o.status||"Not Shipped",delDate:o.deliveryDate||o.delivery_date||"2026-12-05",late:Boolean(o.isLateManual||o.is_late)}}function normPrd(p,k){var imgs=Array.isArray(p.images)?p.images:(p.image_url?[p.image_url]:[]);return{id:String(p.id||("PRD-"+k)),title:p.title||p.name||"Product",price:Number(p.price||0),delFee:Number(p.delivery_fee||p.deliveryFee||0),pkgFee:Number(p.packaging_fee||p.packagingFee||0),stock:Number(p.stock||0),minQty:Math.max(1,Number(p.min_qty||p.minQty||1)),secName:p.section||p.category||"2. Add Product",imgs:imgs}}function zamSync(toast){var b=document.getElementById("syncBar");b.textContent="Syncing with Render backend...";Promise.all([fetch(API+"/api/products").then(function(r){return r.ok?r.json():null}).catch(function(){return null}),fetch(API+"/api/orders").then(function(r){return r.ok?r.json():null}).catch(function(){return null}),fetch(API+"/api/admin/orders").then(function(r){return r.ok?r.json():null}).catch(function(){return null})]).then(function(res){var pD=res[0],oD=res[1]||res[2],hit=false;if(pD){var pl=Array.isArray(pD)?pD:(pD.products||[]);if(pl.length){st.prods=pl.map(normPrd);hit=true}}if(oD){var ol=Array.isArray(oD)?oD:(oD.orders||[]);if(ol.length){st.ords=ol.map(normOrd);hit=true}}save();render();b.textContent=(hit?"● Backend Connected":"⚠ Local / Backend Wakeup")+" • Products: "+st.prods.length+" • Orders: "+st.ords.length;if(toast)alert("Sync complete! Orders: "+st.ords.length+", Products: "+st.prods.length)})}function addPrd(){var title=(document.getElementById("p-title").value||"").trim();if(!title)return alert("Product name daalein");var price=Number(document.getElementById("p-price").value||0),stock=Number(document.getElementById("p-stock").value||1),minQty=Math.max(1,Number(document.getElementById("p-minq").value||1)),delFee=Number(document.getElementById("p-del").value||0),pkgFee=Number(document.getElementById("p-pkg").value||0),secName=document.getElementById("p-sec").value,urls=(document.getElementById("p-urls").value||"").split(",").map(function(x){return x.trim()}).filter(Boolean);var prd={id:"PRD-"+Date.now().toString().slice(-5),title:title,price:price,stock:stock,minQty:minQty,delFee:delFee,pkgFee:pkgFee,secName:secName,imgs:urls};st.prods.unshift(prd);save();render();fetch(API+"/api/admin/products",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:title,price:price,stock:stock,min_qty:minQty,delivery_fee:delFee,packaging_fee:pkgFee,section:secName,images:urls})}).catch(function(){});alert("Product add ho gaya!")}function addOrd(){var buyer=(document.getElementById("o-buyer").value||"").trim(),phone=(document.getElementById("o-phone").value||"").trim();if(!buyer||!phone)return alert("Buyer aur Phone daalein");var item=(document.getElementById("o-item").value||"").trim()||"ZAMJO Item",qty=Math.max(1,Number(document.getElementById("o-qty").value||1)),amt=Number(document.getElementById("o-amt").value||0),delDate=document.getElementById("o-date").value||"2026-12-05",o={id:"ZMJ-"+Date.now().toString().slice(-5),buyer:buyer,phone:phone,addr:(document.getElementById("o-addr").value||"-").trim(),item:item,qty:qty,amt:amt,status:"Not Shipped",delDate:delDate,late:false};st.ords.unshift(o);save();render();fetch(API+"/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)}).catch(function(){});alert("Order add ho gaya!")}function updOrd(id,patch){var o=st.ords.find(function(x){return x.id===id});if(!o)return;Object.keys(patch).forEach(function(k){o[k]=patch[k]});save();render();fetch(API+"/api/admin/orders/"+encodeURIComponent(id),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)}).catch(function(){})}function delOrd(id){st.ords=st.ords.filter(function(x){return x.id!==id});save();render();fetch(API+"/api/admin/orders/"+encodeURIComponent(id),{method:"DELETE"}).catch(function(){})}function saveCreds(){var n=(document.getElementById("c-num").value||"").trim(),p=(document.getElementById("c-pass").value||"").trim();if(!n||!p)return alert("Number aur Password bharein");localStorage.setItem("zamjo_n11",n);localStorage.setItem("zamjo_p11",p);alert("Saved!")}function renderNav(){document.getElementById("navs").innerHTML=secs.map(function(s,i){return"<button type=button class=nav onclick=zamSec("+(i+1)+")>"+s+"</button>"}).join("")}function ordRow(o){var sPill=o.status==="Delivered"?"<span class=\x27pill ok\x27>DELIVERED</span>":(o.status==="Shipped"?"<span class=\x27pill ok\x27>SHIPPED</span>":"<span class=\x27pill\x27>NOT SHIPPED</span>");var lPill=o.late?"<span class=\x27pill warn\x27>LATE</span>":"<span class=\x27pill ok\x27>ON TIME</span>";return"<div class=row><div><strong>"+o.id+"</strong> • "+o.buyer+" ("+o.phone+") "+sPill+" "+lPill+"<div style=\x27font-size:12px;color:#666c75\x27>"+o.item+" × "+o.qty+" • ₹"+o.amt+" • Delivery Date: <strong>"+o.delDate+"</strong></div></div><div style=\x27display:flex;gap:6px;flex-wrap:wrap\x27><button class=b-blue onclick=updOrd(\x27"+o.id+"\x27,{status:\x27Shipped\x27,late:false})>Shipped</button><button class=b-green onclick=updOrd(\x27"+o.id+"\x27,{status:\x27Delivered\x27,late:false})>Delivered</button><button class=b-yellow onclick=updOrd(\x27"+o.id+"\x27,{late:"+(!o.late)+"})>Late</button><button class=b-red onclick=delOrd(\x27"+o.id+"\x27)>Delete</button></div></div>"}function render(){var v=document.getElementById("view"),rev=st.ords.reduce(function(a,b){return a+Number(b.amt||0)},0),ship=st.ords.filter(function(o){return o.status==="Shipped"||o.status==="Delivered"}).length,late=st.ords.filter(function(o){return o.late}).length,top="<div class=kpis style=\x27margin-bottom:14px\x27><div class=kpi><span>Total Orders</span><b>"+st.ords.length+"</b></div><div class=kpi><span>Revenue</span><b>₹"+rev+"</b></div><div class=kpi><span>Shipped</span><b>"+ship+"</b></div><div class=kpi><span>Late</span><b>"+late+"</b></div><div class=kpi><span>Products</span><b>"+st.prods.length+"</b></div></div><div style=\x27display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px\x27><button class=b-blue onclick=zamSec(1)>Dashboard</button><button class=b-orange onclick=zamSec(2)>Add Product</button><button class=b-green onclick=zamSec(5)>Order Management</button><button class=b-red onclick=zamSec(21)>Password & Number</button></div>";if(st.sec===2){v.innerHTML=top+"<div class=card><h3>2. Add Product (Multi-Image + Min Qty)</h3><label>Product Name</label><input id=p-title placeholder=\x27Product name\x27/><div style=\x27display:grid;grid-template-columns:1fr 1fr;gap:8px\x27><div><label>Price (₹)</label><input id=p-price type=number value=299/></div><div><label>Stock</label><input id=p-stock type=number value=20/></div></div><div style=\x27display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px\x27><div><label>Min Qty</label><input id=p-minq type=number value=1 min=1/></div><div><label>Delivery (₹)</label><input id=p-del type=number value=40/></div><div><label>Packaging (₹)</label><input id=p-pkg type=number value=10/></div></div><label>Section</label><select id=p-sec>"+secs.map(function(s){return"<option>"+s+"</option>"}).join("")+"</select><label>Multiple Image URLs (comma separated)</label><input id=p-urls placeholder=\x27https://a.jpg, https://b.jpg\x27/><button class=b-blue style=\x27width:100%;padding:12px\x27 onclick=addPrd()>Save Product</button></div><div class=card><h4>Products ("+st.prods.length+")</h4>"+(st.prods.map(function(p){return"<div class=row><div><strong>"+p.title+"</strong> <span class=pill>Min Qty: "+p.minQty+"</span> <span class=pill>"+p.imgs.length+" Imgs</span><div style=\x27font-size:12px;color:#666c75\x27>₹"+p.price+" • Stock: "+p.stock+" • Del ₹"+p.delFee+" + Pkg ₹"+p.pkgFee+"</div></div></div>"}).join("")||"Koi product nahi hai")+"</div>"}else if(st.sec===5||st.sec===6){v.innerHTML=top+"<div class=card><h3>"+secs[st.sec-1]+"</h3><div style=\x27display:grid;grid-template-columns:1fr 1fr;gap:8px\x27><div><label>Customer Name</label><input id=o-buyer/></div><div><label>Phone</label><input id=o-phone/></div></div><div style=\x27display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px\x27><div><label>Item</label><input id=o-item value=\x27ZAMJO Order\x27/></div><div><label>Qty</label><input id=o-qty type=number value=1 min=1/></div><div><label>Amount (₹)</label><input id=o-amt type=number value=299/></div></div><div style=\x27display:grid;grid-template-columns:1fr 1fr;gap:8px\x27><div><label>Address</label><input id=o-addr/></div><div><label>Delivery Date</label><input id=o-date type=date value=\x272026-12-05\x27/></div></div><button class=b-orange style=\x27width:100%;padding:11px\x27 onclick=addOrd()>Add Order</button></div><div class=card><h4>Orders ("+st.ords.length+")</h4>"+(st.ords.map(ordRow).join("")||"Abhi koi order nahi hai")+"</div>"}else if(st.sec===21){v.innerHTML=top+"<div class=card><h3>21. Change Number & Password</h3><label>Number</label><input id=c-num value=\x27"+(localStorage.getItem("zamjo_n11")||"8929775048")+"\x27/><label>Password</label><input id=c-pass value=\x27"+(localStorage.getItem("zamjo_p11")||"******")+"\x27/><button class=b-blue onclick=saveCreds()>Save Credentials</button></div>"}else{v.innerHTML=top+"<div class=card><h3>"+secs[st.sec-1]+"</h3><p style=\x27font-size:13px;color:#666c75\x27>UPI Locked: <strong>"+UPI+"</strong> • Backend: "+API+"</p>"+(st.ords.map(ordRow).join(""))+"</div>"}}renderNav();render();</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZAMJO Seller Hub — Flipkart Style Admin</title>
+  <style>
+    :root {
+      --blue: #2874f0;
+      --dark: #172337;
+      --yellow: #ffe500;
+      --orange: #fb641b;
+      --green: #26a541;
+      --red: #ff4343;
+      --bg: #f1f3f6;
+      --card: #ffffff;
+      --border: #dfe3eb;
+      --text: #212121;
+      --muted: #666c75;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* Login Gate */
+    #zamjo-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: linear-gradient(135deg, #172337 0%, #2874f0 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .gate-card {
+      width: 100%;
+      max-width: 380px;
+      background: #fff;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+    .logo {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--blue);
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .logo span { color: var(--orange); }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #3c424a;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cbd2dc;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+    }
+    button {
+      border: none;
+      border-radius: 6px;
+      padding: 9px 13px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    button:active { opacity: 0.85; }
+    .b-blue { background: var(--blue); color: #fff; }
+    .b-orange { background: var(--orange); color: #fff; }
+    .b-yellow { background: var(--yellow); color: var(--dark); }
+    .b-green { background: var(--green); color: #fff; }
+    .b-red { background: var(--red); color: #fff; }
+    .b-light { background: #fff; color: var(--blue); border: 1px solid #d4d9e2; }
+    .b-dark { background: var(--dark); color: #fff; }
+
+    /* Topbar */
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--blue);
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+
+    .main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .sec-title {
+      border-left: 4px solid var(--blue);
+      padding-left: 10px;
+      margin: 0 0 12px;
+      font-size: 18px;
+      color: var(--dark);
+    }
+    .muted { color: var(--muted); font-size: 12px; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--blue);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .kpi span { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .kpi b { display: block; font-size: 20px; margin-top: 4px; color: var(--dark); }
+
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+
+    .row {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fafbfc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e8f0fe;
+      color: var(--blue);
+    }
+    .pill.ok { background: #e6f6ec; color: var(--green); }
+    .pill.warn { background: #fff4cc; color: #9a5b00; }
+    .pill.err { background: #ffeaea; color: var(--red); }
+
+    .thumbs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .thumbs img { width: 54px; height: 54px; object-fit: cover; border-radius: 6px; border: 1px solid #cbd2dc; }
+
+    .drawer { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 120; }
+    .drawer.open { display: block; }
+    .side { width: 290px; max-width: 86vw; height: 100%; background: #fff; overflow-y: auto; padding: 12px; }
+    .nav {
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      color: var(--text);
+      border-bottom: 1px solid #f0f2f5;
+      padding: 10px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .nav.active { background: #eef4ff; color: var(--blue); font-weight: 800; }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #172337;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      z-index: 999999;
+      display: none;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+  </style>
+</head>
+<body>
+  <div id="gate">
+    <div class="gate-card">
+      <div class="logo">ZAMJO <span>Seller Hub</span></div>
+      <label for="l-num">Number</label>
+      <input id="l-num" type="tel" value="8929775048" />
+      <label for="l-pass">Password</label>
+      <input id="l-pass" type="password" value="******" />
+      <div id="l-err" style="display:none;color:#ff4343;font-size:12px;margin-bottom:8px;font-weight:700;">Number ya Password galat hai!</div>
+      <button type="button" id="login-btn" class="b-blue" style="width:100%;padding:12px;font-size:15px;">Login to Seller Hub</button>
+    </div>
+  </div>
+
+  <header class="top">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button type="button" id="menu-btn" class="b-light">☰</button>
+      <strong>ZAMJO SELLER HUB</strong>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" id="sync-btn" class="b-yellow">↻ Sync Live</button>
+      <button type="button" id="store-btn" class="b-orange">Store ↗</button>
+    </div>
+  </header>
+
+  <div id="drawer" class="drawer">
+    <div class="side">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong>ALL 21 SECTIONS</strong>
+        <button type="button" id="close-drawer-btn" class="b-red">✕</button>
+      </div>
+      <div id="navs"></div>
+    </div>
+  </div>
+
+  <main class="main">
+    <div id="connBar" class="card" style="padding:10px 14px;font-size:12px;font-weight:700;">Backend: https://zamjo-platform.onrender.com • Locked UPI: 9873958438@mbk</div>
+    <div class="kpis" id="kpiRow"></div>
+    <div class="card" style="padding:10px 14px;display:flex;gap:8px;flex-wrap:wrap;" id="quickBar">
+      <button type="button" class="b-blue" data-go="1">1. Dashboard</button>
+      <button type="button" class="b-orange" data-go="2">2. Add Product</button>
+      <button type="button" class="b-green" data-go="5">5. Order Management</button>
+      <button type="button" class="b-yellow" data-go="8">8. Top Buyers</button>
+      <button type="button" class="b-blue" data-go="9">9. Webhook</button>
+      <button type="button" class="b-red" data-go="21">21. Password & Number</button>
+    </div>
+    <div id="view"></div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+  (function() {
+    var API = "https://zamjo-platform.onrender.com";
+    var UPI = "9873958438@mbk";
+    var SECTIONS = [
+      "1. Business Overview Dashboard",
+      "2. Add & Manage Products",
+      "3. Section & Storefront Placement",
+      "4. Flash & Limited Stock Sale",
+      "5. Order Management",
+      "6. Shipping & Courier Tracking",
+      "7. Cancellation & Refund Manager",
+      "8. Top Buyers & Gifts / Coupons",
+      "9. MobiKwik UPI & Payment Webhook",
+      "10. Delivery & Packaging Fee Rules",
+      "11. Inventory & Low Stock Control",
+      "12. Registered Users & Customers",
+      "13. Coupon & Promo Code Manager",
+      "14. Storefront Hero Banner",
+      "15. Profit & Margin Calculator",
+      "16. Return & Replacement Requests",
+      "17. Sales & Order Reports (CSV)",
+      "18. Anti-Spam & Order Protection",
+      "19. Backend & Webhook Health",
+      "20. Launch Control",
+      "21. Change Number & Password"
+    ];
+    var STORE_CATS = [
+      "Trending Deals",
+      "Flash Sale (Limited Stock)",
+      "Under ₹199 Store",
+      "Under ₹499 Best Sellers",
+      "Daily Essentials",
+      "Electronics & Gadgets",
+      "Fashion & Accessories",
+      "Home & Kitchen"
+    ];
+
+    var state = {
+      sec: 5,
+      prods: [],
+      ords: [],
+      users: [],
+      coupons: [],
+      logs: [{ time: "Ready", event: "MOBIKWIK_READY", utr: UPI, amt: 0 }],
+      settings: {
+        delFee: 40,
+        pkgFee: 10,
+        freeAbove: 499,
+        bannerTitle: "ZAMJO GRAND LAUNCH SALE IS LIVE!",
+        bannerSub: "Fast Dispatch • Prepaid UPI • Top Buyers Get Exclusive Gifts",
+        storeOpen: true
+      }
+    };
+
+    try {
+      var saved = JSON.parse(localStorage.getItem("zamjo_seller_v14") || "{}");
+      if (Array.isArray(saved.prods)) state.prods = saved.prods;
+      if (Array.isArray(saved.ords)) state.ords = saved.ords;
+      if (Array.isArray(saved.users)) state.users = saved.users;
+      if (Array.isArray(saved.coupons)) state.coupons = saved.coupons;
+      if (Array.isArray(saved.logs) && saved.logs.length) state.logs = saved.logs;
+      if (saved.settings) state.settings = Object.assign(state.settings, saved.settings);
+    } catch (e) {}
+
+    function notify(msg) {
+      var t = document.getElementById("toast");
+      if (!t) return;
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(notify._tm);
+      notify._tm = setTimeout(function() { t.style.display = "none"; }, 2200);
+    }
+
+    function persist() {
+      try {
+        localStorage.setItem("zamjo_seller_v14", JSON.stringify({
+          prods: state.prods,
+          ords: state.ords,
+          users: state.users,
+          coupons: state.coupons,
+          logs: state.logs,
+          settings: state.settings
+        }));
+      } catch (e) {}
+    }
+
+    function getCreds() {
+      return {
+        num: localStorage.getItem("zamjo_auth_num") || "8929775048",
+        pass: localStorage.getItem("zamjo_auth_pass") || "******"
+      };
+    }
+
+    function handleLogin() {
+      var n = (document.getElementById("l-num").value || "").trim();
+      var p = (document.getElementById("l-pass").value || "").trim();
+      var c = getCreds();
+      if (n === c.num && p === c.pass) {
+        document.getElementById("l-err").style.display = "none";
+        document.getElementById("gate").style.display = "none";
+        syncBackend(false);
+      } else {
+        document.getElementById("l-err").style.display = "block";
+      }
+    }
+
+    function setDrawer(open) {
+      var d = document.getElementById("drawer");
+      if (!d) return;
+      if (typeof open === "boolean") d.classList.toggle("open", open);
+      else d.classList.toggle("open");
+    }
+
+    function goSec(num) {
+      state.sec = Number(num) || 1;
+      setDrawer(false);
+      render();
+    }
+
+    function apiFetch(paths, opts) {
+      var i = 0;
+      function next() {
+        if (i >= paths.length) return Promise.resolve(null);
+        var u = API + paths[i++];
+        return fetch(u, opts).then(function(r) {
+          if (!r || !r.ok) return next();
+          return r.json().catch(function() { return { ok: true }; });
+        }).catch(function() { return next(); });
+      }
+      return next();
+    }
+
+    function mapPrd(p, i) {
+      var imgs = [];
+      if (Array.isArray(p.images)) imgs = p.images.filter(Boolean);
+      else if (typeof p.images === "string" && p.images.trim()) {
+        try { var arr = JSON.parse(p.images); imgs = Array.isArray(arr) ? arr : [p.images]; }
+        catch (e) { imgs = p.images.split(",").map(function(s) { return s.trim(); }).filter(Boolean); }
+      }
+      if (!imgs.length && (p.image_url || p.image)) imgs = [p.image_url || p.image];
+      return {
+        id: String(p.id || p._id || ("PRD-" + (i + 1))),
+        title: p.title || p.name || "ZAMJO Product",
+        price: Number(p.price || 0),
+        stock: Number(p.stock !== undefined ? p.stock : 20),
+        minQty: Math.max(1, Number(p.min_qty || p.minQty || p.moq || 1)),
+        delFee: Number(p.delivery_fee !== undefined ? p.delivery_fee : (p.deliveryFee || state.settings.delFee)),
+        pkgFee: Number(p.packaging_fee !== undefined ? p.packaging_fee : (p.packagingFee || state.settings.pkgFee)),
+        secName: p.section || p.category || "Trending Deals",
+        imgs: imgs
+      };
+    }
+
+    function mapOrd(o, i) {
+      var itemStr = o.itemTitle || o.product_name || o.title || "";
+      if (!itemStr && Array.isArray(o.items)) {
+        itemStr = o.items.map(function(it) {
+          return (it.title || it.name || "Item") + " x" + (it.qty || it.quantity || 1);
+        }).join(", ");
+      }
+      return {
+        id: String(o.id || o.order_id || o._id || ("ZMJ-" + (i + 1))),
+        buyer: o.buyerName || o.customer_name || o.user_name || o.name || "Customer",
+        phone: o.phone || o.customer_phone || o.mobile || "N/A",
+        addr: o.address || o.shipping_address || o.delivery_address || "-",
+        item: itemStr || "Storefront Order",
+        qty: Math.max(1, Number(o.qty || o.quantity || 1)),
+        amt: Number(o.totalAmount || o.total_amount || o.amount || o.total || 0),
+        status: o.status || "Not Shipped",
+        delDate: o.deliveryDate || o.delivery_date || o.expected_delivery || "2026-12-05",
+        late: Boolean(o.isLateManual || o.is_late),
+        courier: o.courier || "Delhivery",
+        awb: o.awb || ("AWB" + (1000 + i))
+      };
+    }
+
+    function syncBackend(showToast) {
+      var bar = document.getElementById("connBar");
+      if (bar) bar.textContent = "Syncing with Render backend...";
+      Promise.all([
+        apiFetch(["/api/products", "/api/admin/products"]),
+        apiFetch(["/api/admin/orders", "/api/orders"]),
+        apiFetch(["/api/admin/users", "/api/users"])
+      ]).then(function(res) {
+        var hit = false;
+        if (res[0]) {
+          var pl = Array.isArray(res[0]) ? res[0] : (res[0].products || res[0].data || []);
+          if (pl.length) { state.prods = pl.map(mapPrd); hit = true; }
+        }
+        if (res[1]) {
+          var ol = Array.isArray(res[1]) ? res[1] : (res[1].orders || res[1].data || []);
+          if (ol.length) { state.ords = ol.map(mapOrd); hit = true; }
+        }
+        if (res[2]) {
+          var ul = Array.isArray(res[2]) ? res[2] : (res[2].users || res[2].data || []);
+          if (ul.length) { state.users = ul; hit = true; }
+        }
+        persist();
+        render();
+        if (bar) {
+          bar.textContent = (hit ? "● Backend Connected" : "⚠ Local / Backend Wakeup") +
+            " • Products: " + state.prods.length +
+            " • Orders: " + state.ords.length +
+            " • UPI: " + UPI;
+        }
+        if (showToast) notify("Synced! Orders: " + state.ords.length + ", Products: " + state.prods.length);
+      });
+    }
+
+    function compressImages(inputEl, urlsRaw) {
+      var out = [];
+      String(urlsRaw || "").split(",").forEach(function(u) {
+        var clean = u.trim();
+        if (clean) out.push(clean);
+      });
+      var files = (inputEl && inputEl.files) ? Array.from(inputEl.files) : [];
+      if (!files.length) return Promise.resolve(out);
+
+      return Promise.all(files.map(function(file) {
+        return new Promise(function(resolve) {
+          var fr = new FileReader();
+          fr.onload = function(ev) {
+            var img = new Image();
+            img.onload = function() {
+              var maxW = 640;
+              var sc = img.width > maxW ? (maxW / img.width) : 1;
+              var canvas = document.createElement("canvas");
+              canvas.width = Math.round(img.width * sc);
+              canvas.height = Math.round(img.height * sc);
+              canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL("image/jpeg", 0.72));
+            };
+            img.onerror = function() { resolve(String(ev.target.result || "")); };
+            img.src = String(ev.target.result || "");
+          };
+          fr.onerror = function() { resolve(""); };
+          fr.readAsDataURL(file);
+        });
+      })).then(function(arr) {
+        arr.forEach(function(d) { if (d) out.push(d); });
+        return out;
+      });
+    }
+
+    function renderNavs() {
+      var navs = document.getElementById("navs");
+      if (!navs) return;
+      navs.innerHTML = SECTIONS.map(function(s, idx) {
+        var cls = state.sec === (idx + 1) ? "nav active" : "nav";
+        return '<button type="button" class="' + cls + '" data-go="' + (idx + 1) + '">' + s + '</button>';
+      }).join("");
+    }
+
+    function renderKpis() {
+      var kpiRow = document.getElementById("kpiRow");
+      if (!kpiRow) return;
+      var rev = state.ords.filter(function(o) { return o.status !== "Cancelled"; }).reduce(function(a, b) { return a + Number(b.amt || 0); }, 0);
+      var shipped = state.ords.filter(function(o) { return o.status === "Shipped" || o.status === "Delivered"; }).length;
+      var late = state.ords.filter(function(o) { return o.late; }).length;
+      kpiRow.innerHTML =
+        '<div class="kpi"><span>Total Orders</span><b>' + state.ords.length + '</b></div>' +
+        '<div class="kpi"><span>Revenue</span><b>₹' + rev + '</b></div>' +
+        '<div class="kpi"><span>Shipped</span><b>' + shipped + '</b></div>' +
+        '<div class="kpi"><span>Late</span><b>' + late + '</b></div>' +
+        '<div class="kpi"><span>Products</span><b>' + state.prods.length + '</b></div>';
+    }
+
+    function renderOrderRow(o) {
+      var stPill = o.status === "Delivered"
+        ? '<span class="pill ok">DELIVERED ✓</span>'
+        : (o.status === "Shipped" ? '<span class="pill ok">SHIPPED ✓</span>' : '<span class="pill">NOT SHIPPED</span>');
+      var ltPill = o.late ? '<span class="pill warn">LATE</span>' : '<span class="pill ok">ON TIME</span>';
+      return '<div class="row">' +
+        '<div>' +
+          '<strong>' + o.id + '</strong> • ' + o.buyer + ' (' + o.phone + ') ' + stPill + ' ' + ltPill +
+          '<div class="muted">' + o.item + ' × ' + o.qty + ' • ₹' + o.amt + ' • Delivery Date: <strong>' + o.delDate + '</strong></div>' +
+          '<div class="muted">Addr: ' + o.addr + '</div>' +
+        '</div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+          '<button type="button" class="b-blue" data-ord-act="ship" data-id="' + o.id + '">Shipped</button>' +
+          '<button type="button" class="b-green" data-ord-act="deliv" data-id="' + o.id + '">Delivered</button>' +
+          '<button type="button" class="b-yellow" data-ord-act="date" data-id="' + o.id + '">Delivery Date</button>' +
+          '<button type="button" class="b-orange" data-ord-act="late" data-id="' + o.id + '">' + (o.late ? "Unmark Late" : "Late") + '</button>' +
+          '<button type="button" class="b-red" data-ord-act="del" data-id="' + o.id + '">Delete</button>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function bindViewActions() {
+      var view = document.getElementById("view");
+      if (!view) return;
+
+      var savePrd = document.getElementById("save-prd-btn");
+      if (savePrd) {
+        savePrd.addEventListener("click", function() {
+          var title = (document.getElementById("p-title").value || "").trim();
+          if (!title) return notify("Product name daalein!");
+          savePrd.disabled = true;
+          savePrd.textContent = "Saving...";
+          var price = Number(document.getElementById("p-price").value || 0);
+          var stock = Number(document.getElementById("p-stock").value || 1);
+          var minQty = Math.max(1, Number(document.getElementById("p-minq").value || 1));
+          var delFee = Number(document.getElementById("p-del").value || 0);
+          var pkgFee = Number(document.getElementById("p-pkg").value || 0);
+          var secName = document.getElementById("p-sec").value;
+          var urlsVal = document.getElementById("p-urls").value || "";
+          var fileEl = document.getElementById("p-files");
+
+          compressImages(fileEl, urlsVal).then(function(imgs) {
+            var prd = {
+              id: "PRD-" + Date.now().toString().slice(-5),
+              title: title,
+              price: price,
+              stock: stock,
+              minQty: minQty,
+              delFee: delFee,
+              pkgFee: pkgFee,
+              secName: secName,
+              imgs: imgs
+            };
+            state.prods.unshift(prd);
+            persist();
+            render();
+            apiFetch(["/api/admin/products", "/api/products"], {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                title: title, name: title, price: price, stock: stock,
+                min_qty: minQty, moq: minQty, delivery_fee: delFee,
+                packaging_fee: pkgFee, section: secName, category: secName,
+                images: imgs, image_url: imgs[0] || ""
+              })
+            });
+            notify("Product (" + imgs.length + " photos, Min Qty " + minQty + ") saved!");
+          });
+        });
+      }
+
+      view.querySelectorAll("[data-del-prd]").forEach(function(btn) {
+        btn.addEventListener("click", function() {
+          var pid = btn.getAttribute("data-del-prd");
+          state.prods = state.prods.filter(function(p) { return p.id !== pid; });
+          persist();
+          render();
+          apiFetch(["/api/admin/products/" + encodeURIComponent(pid), "/api/products/" + encodeURIComponent(pid)], { method: "DELETE" });
+          notify("Product deleted");
+        });
+      });
+
+      var addOrd = document.getElementById("add-ord-btn");
+      if (addOrd) {
+        addOrd.addEventListener("click", function() {
+          var buyer = (document.getElementById("o-buyer").value || "").trim();
+          var phone = (document.getElementById("o-phone").value || "").trim();
+          if (!buyer || !phone) return notify("Customer name aur phone daalein!");
+          var prdSel = document.getElementById("o-prd");
+          var chosenPrd = prdSel && prdSel.value ? state.prods.find(function(x) { return x.id === prdSel.value; }) : null;
+          var minReq = chosenPrd ? Math.max(1, Number(chosenPrd.minQty || 1)) : 1;
+          var qty = Math.max(minReq, Number(document.getElementById("o-qty").value || minReq));
+          var amt = Number(document.getElementById("o-amt").value || (chosenPrd ? chosenPrd.price * qty : 299));
+          var item = (document.getElementById("o-item").value || "").trim() || (chosenPrd ? chosenPrd.title : "ZAMJO Order");
+          var addr = (document.getElementById("o-addr").value || "").trim() || "-";
+          var delDate = document.getElementById("o-date").value || "2026-12-05";
+
+          var ord = {
+            id: "ZMJ-" + Date.now().toString().slice(-5),
+            buyer: buyer,
+            phone: phone,
+            addr: addr,
+            item: item,
+            qty: qty,
+            amt: amt,
+            status: "Not Shipped",
+            delDate: delDate,
+            late: false
+          };
+          state.ords.unshift(ord);
+          persist();
+          render();
+          apiFetch(["/api/admin/orders", "/api/orders"], {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(ord)
+          });
+          notify("Order added!");
+        });
+      }
+
+      view.querySelectorAll("[data-ord-act]").forEach(function(btn) {
+        btn.addEventListener("click", function() {
+          var act = btn.getAttribute("data-ord-act");
+          var oid = btn.getAttribute("data-id");
+          var o = state.ords.find(function(x) { return x.id === oid; });
+          if (!o) return;
+          if (act === "ship") {
+            o.status = "Shipped";
+            o.late = false;
+            persist();
+            render();
+            apiFetch(["/api/admin/orders/" + encodeURIComponent(oid), "/api/orders/" + encodeURIComponent(oid)], {
+              method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(o)
+            });
+            notify("Marked Shipped");
+          } else if (act === "deliv") {
+            o.status = "Delivered";
+            o.late = false;
+            persist();
+            render();
+            apiFetch(["/api/admin/orders/" + encodeURIComponent(oid), "/api/orders/" + encodeURIComponent(oid)], {
+              method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(o)
+            });
+            notify("Marked Delivered");
+          } else if (act === "late") {
+            o.late = !Boolean(o.late);
+            persist();
+            render();
+            notify(o.late ? "Marked Late" : "Marked On Time");
+          } else if (act === "date") {
+            var d = prompt("Delivery Date (YYYY-MM-DD):", o.delDate || "2026-12-05");
+            if (d && d.trim()) {
+              o.delDate = d.trim();
+              persist();
+              render();
+              notify("Delivery Date updated");
+            }
+          } else if (act === "del") {
+            state.ords = state.ords.filter(function(x) { return x.id !== oid; });
+            persist();
+            render();
+            apiFetch(["/api/admin/orders/" + encodeURIComponent(oid), "/api/orders/" + encodeURIComponent(oid)], { method: "DELETE" });
+            notify("Order deleted");
+          }
+        });
+      });
+
+      var whBtn = document.getElementById("wh-btn");
+      if (whBtn) {
+        whBtn.addEventListener("click", function() {
+          state.logs.unshift({ time: new Date().toLocaleTimeString(), event: "MOBIKWIK_TEST", utr: UPI, amt: 299 });
+          persist();
+          render();
+          notify("Webhook event logged");
+        });
+      }
+
+      var saveCred = document.getElementById("save-cred-btn");
+      if (saveCred) {
+        saveCred.addEventListener("click", function() {
+          var n = (document.getElementById("c-num").value || "").trim();
+          var p = (document.getElementById("c-pass").value || "").trim();
+          if (!n || !p) return notify("Number aur Password daalein!");
+          localStorage.setItem("zamjo_auth_num", n);
+          localStorage.setItem("zamjo_auth_pass", p);
+          notify("Saved!");
+        });
+      }
+    }
+
+    function render() {
+      renderNavs();
+      renderKpis();
+      var v = document.getElementById("view");
+      if (!v) return;
+      var heading = SECTIONS[state.sec - 1] || SECTIONS[0];
+
+      if (state.sec === 2) {
+        v.innerHTML = '<div class="card"><h3 class="sec-title">' + heading + '</h3>' +
+          '<label>Product Name *</label><input id="p-title" placeholder="Product name" />' +
+          '<div class="grid3">' +
+            '<div><label>Price (₹) *</label><input id="p-price" type="number" value="299" /></div>' +
+            '<div><label>Stock *</label><input id="p-stock" type="number" value="20" /></div>' +
+            '<div><label>Min Qty</label><input id="p-minq" type="number" value="1" min="1" /></div>' +
+          '</div>' +
+          '<div class="grid3">' +
+            '<div><label>Delivery Fee (₹)</label><input id="p-del" type="number" value="' + state.settings.delFee + '" /></div>' +
+            '<div><label>Packaging Fee (₹)</label><input id="p-pkg" type="number" value="' + state.settings.pkgFee + '" /></div>' +
+            '<div><label>Section</label><select id="p-sec">' + STORE_CATS.map(function(c) { return '<option>' + c + '</option>'; }).join("") + '</select></div>' +
+          '</div>' +
+          '<div class="grid2">' +
+            '<div><label>Multiple Image URLs (comma separated)</label><input id="p-urls" placeholder="https://a.jpg, https://b.jpg" /></div>' +
+            '<div><label>Multiple Photos From Phone</label><input id="p-files" type="file" accept="image/*" multiple /></div>' +
+          '</div>' +
+          '<button type="button" id="save-prd-btn" class="b-blue" style="width:100%;padding:12px;">Save Product</button>' +
+        '</div>' +
+        '<div class="card"><h4>Products (' + state.prods.length + ')</h4>' +
+          (state.prods.map(function(p) {
+            var thumbs = (p.imgs || []).map(function(u) { return '<img src="' + u + '" alt="img" />'; }).join("");
+            return '<div class="row">' +
+              '<div><strong>' + p.title + '</strong> <span class="pill">' + p.secName + '</span> <span class="pill">Min Qty: ' + p.minQty + '</span> <span class="pill">' + (p.imgs ? p.imgs.length : 0) + ' Photos</span>' +
+                '<div class="muted">₹' + p.price + ' • Stock: ' + p.stock + ' • Del ₹' + p.delFee + ' + Pkg ₹' + p.pkgFee + '</div>' +
+                (thumbs ? '<div class="thumbs">' + thumbs + '</div>' : '') +
+              '</div>' +
+              '<button type="button" class="b-red" data-del-prd="' + p.id + '">Delete</button>' +
+            '</div>';
+          }).join("") || '<div class="muted">Abhi koi product add nahi hai.</div>') +
+        '</div>';
+      } else if (state.sec === 5 || state.sec === 6) {
+        var prdOpts = '<option value="">-- Custom Item --</option>' + state.prods.map(function(p) {
+          return '<option value="' + p.id + '">' + p.title + ' — ₹' + p.price + ' (Min Qty: ' + p.minQty + ')</option>';
+        }).join("");
+        v.innerHTML = '<div class="card"><h3 class="sec-title">' + heading + '</h3>' +
+          '<div class="grid2">' +
+            '<div><label>Customer Name *</label><input id="o-buyer" placeholder="Buyer name" /></div>' +
+            '<div><label>Phone *</label><input id="o-phone" placeholder="Mobile number" /></div>' +
+          '</div>' +
+          '<div class="grid3">' +
+            '<div><label>Select Product</label><select id="o-prd">' + prdOpts + '</select></div>' +
+            '<div><label>Item Name</label><input id="o-item" value="ZAMJO Order" /></div>' +
+            '<div><label>Qty</label><input id="o-qty" type="number" value="1" min="1" /></div>' +
+          '</div>' +
+          '<div class="grid3">' +
+            '<div><label>Amount (₹)</label><input id="o-amt" type="number" value="299" /></div>' +
+            '<div><label>Address</label><input id="o-addr" placeholder="Delivery address" /></div>' +
+            '<div><label>Delivery Date</label><input id="o-date" type="date" value="2026-12-05" /></div>' +
+          '</div>' +
+          '<button type="button" id="add-ord-btn" class="b-orange" style="width:100%;padding:11px;">Add Order</button>' +
+        '</div>' +
+        '<div class="card"><h4>Orders (' + state.ords.length + ')</h4>' +
+          (state.ords.map(renderOrderRow).join("") || '<div class="muted">Abhi koi order nahi hai. Sync Live dabayein ya order add karein.</div>') +
+        '</div>';
+      } else if (state.sec === 9) {
+        v.innerHTML = '<div class="card"><h3 class="sec-title">' + heading + '</h3>' +
+          '<label>Locked UPI ID</label><input value="' + UPI + '" readonly />' +
+          '<label>Webhook Endpoint</label><input value="' + API + '/api/webhooks/mobikwik" readonly />' +
+          '<button type="button" id="wh-btn" class="b-green">Test Webhook</button>' +
+          '<div style="margin-top:12px;">' + state.logs.map(function(l) {
+            return '<div class="row"><div><strong>' + l.event + '</strong> • ₹' + l.amt + ' • ' + l.utr + '</div><span class="pill ok">' + l.time + '</span></div>';
+          }).join("") + '</div>' +
+        '</div>';
+      } else if (state.sec === 21) {
+        var c = getCreds();
+        v.innerHTML = '<div class="card"><h3 class="sec-title">' + heading + '</h3>' +
+          '<label>Admin Number</label><input id="c-num" type="tel" value="' + c.num + '" />' +
+          '<label>Admin Password</label><input id="c-pass" type="password" value="' + c.pass + '" />' +
+          '<button type="button" id="save-cred-btn" class="b-blue">Save Number & Password</button>' +
+        '</div>';
+      } else {
+        v.innerHTML = '<div class="card"><h3 class="sec-title">' + heading + '</h3>' +
+          '<div class="muted" style="margin-bottom:10px;">UPI Locked: <strong>' + UPI + '</strong> • Products: <strong>' + state.prods.length + '</strong> • Orders: <strong>' + state.ords.length + '</strong></div>' +
+          (state.ords.map(renderOrderRow).join("") || '<div class="muted">Use 2. Add Product or 5. Order Management to manage items and orders.</div>') +
+        '</div>';
+      }
+
+      bindViewActions();
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      document.getElementById("login-btn").addEventListener("click", handleLogin);
+      document.getElementById("menu-btn").addEventListener("click", function() { setDrawer(); });
+      document.getElementById("close-drawer-btn").addEventListener("click", function() { setDrawer(false); });
+      document.getElementById("drawer").addEventListener("click", function(ev) { if (ev.target === this) setDrawer(false); });
+      document.getElementById("sync-btn").addEventListener("click", function() { syncBackend(true); });
+      document.getElementById("store-btn").addEventListener("click", function() { window.open(API, "_blank"); });
+      document.querySelectorAll("[data-go]").forEach(function(b) {
+        b.addEventListener("click", function() { goSec(b.getAttribute("data-go")); });
+      });
+      document.getElementById("navs").addEventListener("click", function(ev) {
+        var target = ev.target.closest("[data-go]");
+        if (target) goSec(target.getAttribute("data-go"));
+      });
+      render();
+    });
+  })();
+  </script>
+</body>
+</html>
