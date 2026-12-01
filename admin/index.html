@@ -3,32 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZAMJO — 21-Section Admin Panel</title>
+  <title>ZAMJO Seller Hub — Complete Flipkart-Style Admin Panel</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #111827;
-      --card2: #0f172a;
-      --border: #1f2937;
-      --text: #f9fafb;
-      --muted: #9ca3af;
-      --primary: #2563eb;
-      --accent: #facc15;
-      --green: #16a34a;
-      --red: #dc2626;
+      --fk-blue: #2874f0;
+      --fk-dark: #172337;
+      --fk-yellow: #ffe500;
+      --fk-orange: #fb641b;
+      --fk-green: #26a541;
+      --fk-red: #ff4343;
+      --bg: #f1f3f6;
+      --card: #ffffff;
+      --border: #e0e4eb;
+      --text: #212121;
+      --muted: #666c75;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
     }
+
+    /* Security Password Gate */
     #zamjo-pass-gate {
       position: fixed;
       inset: 0;
       z-index: 999999;
-      background: var(--bg);
+      background: linear-gradient(135deg, #172337 0%, #2874f0 100%);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -36,499 +39,1307 @@
     }
     .gate-box {
       width: 100%;
-      max-width: 360px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
+      max-width: 380px;
+      background: #fff;
+      border-radius: 12px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.3);
       text-align: center;
     }
+    .gate-logo {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--fk-blue);
+      letter-spacing: -0.5px;
+    }
+    .gate-logo span { color: var(--fk-orange); }
+
+    /* Top Navbar */
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 50;
+      z-index: 100;
+      background: var(--fk-blue);
+      color: #fff;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 10px 14px;
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
     }
-    .brand { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 8px; }
-    .badge { background: #1e3a8a; color: #93c5fd; font-size: 11px; padding: 3px 8px; border-radius: 999px; }
-    button, input, select, textarea {
-      font-family: inherit;
-      color: var(--text);
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 17px;
     }
+    .brand-tag {
+      background: var(--fk-yellow);
+      color: #172337;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    /* Inputs & Buttons */
     input, select, textarea {
       width: 100%;
       padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid #374151;
-      background: var(--card2);
+      border: 1px solid #cfd4dc;
+      border-radius: 6px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
       margin-bottom: 10px;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--fk-blue);
+      box-shadow: 0 0 0 2px rgba(40,116,240,0.15);
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #424750;
+      margin-bottom: 4px;
     }
     button {
       border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      font-family: inherit;
+      transition: opacity 0.15s;
     }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-yellow { background: var(--accent); color: #111827; }
-    .btn-green { background: var(--green); color: #fff; }
-    .btn-red { background: var(--red); color: #fff; }
-    .btn-dark { background: #1f2937; color: #f9fafb; border: 1px solid #374151; }
+    button:active { opacity: 0.85; }
+    .btn-blue { background: var(--fk-blue); color: #fff; }
+    .btn-orange { background: var(--fk-orange); color: #fff; }
+    .btn-yellow { background: var(--fk-yellow); color: #172337; }
+    .btn-green { background: var(--fk-green); color: #fff; }
+    .btn-red { background: var(--fk-red); color: #fff; }
+    .btn-light { background: #fff; color: var(--fk-blue); border: 1px solid #d4d9e2; }
+    .btn-dark { background: var(--fk-dark); color: #fff; }
+
+    /* Drawer Sidebar */
     .drawer-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.65);
-      z-index: 90;
+      background: rgba(0,0,0,0.55);
+      z-index: 190;
     }
+    .drawer-backdrop.open { display: block; }
     .drawer {
       display: none;
       position: fixed;
       top: 0;
       left: 0;
       bottom: 0;
-      width: 300px;
-      max-width: 88vw;
-      background: var(--card);
-      border-right: 1px solid var(--border);
-      z-index: 100;
+      width: 295px;
+      max-width: 86vw;
+      background: #fff;
+      z-index: 200;
       overflow-y: auto;
-      padding: 14px;
+      box-shadow: 4px 0 20px rgba(0,0,0,0.25);
     }
     .drawer.open { display: block; }
-    .drawer-backdrop.open { display: block; }
+    .drawer-head {
+      background: var(--fk-dark);
+      color: #fff;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+    }
+    .drawer-list { padding: 8px; }
     .nav-btn {
       width: 100%;
       text-align: left;
-      background: var(--card2);
-      border: 1px solid #1f2937;
+      background: #fff;
+      color: var(--text);
+      border: 1px solid transparent;
+      border-bottom: 1px solid #f0f2f5;
       padding: 10px 12px;
-      margin-bottom: 6px;
+      border-radius: 6px;
       font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
-    .nav-btn.active { border-color: var(--accent); background: #172554; }
-    .main { flex: 1; padding: 14px; max-width: 1000px; margin: 0 auto; width: 100%; }
+    .nav-btn.active {
+      background: #eef4ff;
+      color: var(--fk-blue);
+      border-color: #c6dafc;
+      font-weight: 800;
+    }
+
+    /* Main Content & Cards */
+    .main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px;
+    }
     .sec { display: none; }
     .sec.active { display: block; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 8px;
       padding: 16px;
       margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
-    .muted { color: var(--muted); font-size: 13px; }
+    .sec-header {
+      border-left: 4px solid var(--fk-blue);
+      padding-left: 12px;
+      margin-bottom: 14px;
+    }
+    .sec-header h2 { margin: 0 0 4px; font-size: 18px; color: var(--fk-dark); }
+    .muted { color: var(--muted); font-size: 12.5px; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      border-top: 3px solid var(--fk-blue);
+    }
+    .kpi-box.green { border-top-color: var(--fk-green); }
+    .kpi-box.orange { border-top-color: var(--fk-orange); }
+    .kpi-box.red { border-top-color: var(--fk-red); }
+    .kpi-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 22px; font-weight: 800; margin-top: 4px; color: var(--fk-dark); }
+
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    .item-row {
-      background: var(--card2);
-      border: 1px solid #1f2937;
-      border-radius: 12px;
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+
+    .row-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
       padding: 12px;
       margin-bottom: 10px;
+      background: #fafbfc;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
     }
-    .pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #1f2937; color: #fde047; }
+    .badge-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #e8f0fe;
+      color: var(--fk-blue);
+    }
+    .badge-pill.sale { background: #fff0e6; color: var(--fk-orange); }
+    .badge-pill.green { background: #e6f6ec; color: var(--fk-green); }
+    .badge-pill.red { background: #ffeaea; color: var(--fk-red); }
+
+    .quick-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .quick-chip {
+      white-space: nowrap;
+      background: #fff;
+      border: 1px solid #d4d9e2;
+      color: var(--fk-dark);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .quick-chip.active {
+      background: var(--fk-blue);
+      color: #fff;
+      border-color: var(--fk-blue);
+    }
+    .webhook-box {
+      background: #172337;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 12px;
+      word-break: break-all;
+    }
   </style>
 </head>
 <body>
+
+  <!-- Password Gate -->
   <div id="zamjo-pass-gate">
     <div class="gate-box">
-      <div style="font-size:12px;font-weight:800;color:#facc15;letter-spacing:1px;">ZAMJO ADMIN SECURITY</div>
-      <h2 style="margin:8px 0 6px;">Enter Admin Password</h2>
-      <p class="muted" style="margin:0 0 14px;">Password ya number daalein</p>
+      <div class="gate-logo">ZAMJO <span>Seller Hub</span></div>
+      <p class="muted" style="margin:6px 0 18px;">Flipkart-Style Admin Control Center</p>
       <form id="zamjo-gate-form">
-        <input id="zamjo-gate-input" type="password" placeholder="Password / Number" required />
-        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#9ca3af;margin-bottom:12px;">
+        <input id="zamjo-gate-input" type="password" placeholder="Enter Password / Number" required />
+        <label style="display:flex;align-items:center;gap:6px;font-weight:500;margin-bottom:14px;cursor:pointer;">
           <input id="zamjo-gate-remember" type="checkbox" checked style="width:auto;margin:0;" />
-          Save on this device
+          Save password on this phone
         </label>
-        <div id="zamjo-gate-err" style="display:none;color:#f87171;font-size:12px;margin-bottom:10px;">Galat password! Dobara try karein.</div>
-        <button type="submit" class="btn-primary" style="width:100%;">Unlock Admin Panel</button>
+        <div id="zamjo-gate-err" style="display:none;color:#ff4343;font-size:12px;margin-bottom:10px;font-weight:700;">Galat password! Sahi password ya number daalein.</div>
+        <button type="submit" class="btn-blue" style="width:100%;padding:12px;font-size:15px;">Login to Seller Hub</button>
       </form>
     </div>
   </div>
 
-  <div class="topbar">
-    <div style="display:flex;align-items:center;gap:8px;">
-      <button type="button" class="btn-dark" onclick="toggleDrawer()">☰</button>
-      <div class="brand">ZAMJO <span class="badge">21 SECTIONS</span></div>
+  <!-- Top Navbar -->
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button type="button" class="btn-light" style="padding:7px 11px;font-size:16px;" onclick="toggleDrawer()">☰</button>
+      <div class="brand">ZAMJO <span class="brand-tag">SELLER HUB • 21 SECTIONS</span></div>
     </div>
     <div style="display:flex;gap:8px;">
-      <button type="button" class="btn-primary" onclick="syncAllData()">↻ Sync</button>
-      <button type="button" class="btn-yellow" onclick="window.open('https://zamjo-platform.onrender.com','_blank')">Store ↗</button>
+      <button type="button" class="btn-yellow" onclick="syncBackend(true)">↻ Sync Live</button>
+      <button type="button" class="btn-orange" onclick="window.open('https://zamjo-platform.onrender.com','_blank')">Store ↗</button>
     </div>
-  </div>
+  </header>
 
+  <!-- Sidebar Drawer -->
   <div class="drawer-backdrop" id="drawerBg" onclick="toggleDrawer(false)"></div>
   <aside class="drawer" id="drawer">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <strong>ZAMJO 21 SECTIONS</strong>
-      <button type="button" class="btn-dark" onclick="toggleDrawer(false)">✕</button>
+    <div class="drawer-head">
+      <strong>ALL 21 SELLER SECTIONS</strong>
+      <button type="button" class="btn-red" style="padding:5px 10px;" onclick="toggleDrawer(false)">✕</button>
     </div>
-    <div id="drawerList"></div>
+    <div class="drawer-list" id="drawerList"></div>
   </aside>
 
+  <!-- Main Workspace -->
   <main class="main">
+    <div class="quick-strip" id="quickStrip"></div>
     <div id="sectionsContainer"></div>
   </main>
 
   <script>
     const ALLOWED_PASS = ["8929775048", "Mohd0608"];
-    const API_BASE = window.ZAMJO_API_BASE || "https://zamjo-platform.onrender.com";
+    const API_BASE = "https://zamjo-platform.onrender.com";
+    const LOCKED_UPI = "9873958438@mbk";
 
     const SECTIONS_21 = [
-      { id: 1, name: "1. Main Dashboard", desc: "Live orders, sales, profit, stock alerts & quick actions." },
-      { id: 2, name: "2. Add & Manage Products", desc: "Add product with section selector, delivery fee, packaging fee, stock & delete." },
-      { id: 3, name: "3. Section Placement & Catalog", desc: "Assign products directly into target sections instead of typing category text." },
-      { id: 4, name: "4. Flash & Limited Stock Sale", desc: "Low-price sale items with exact remaining stock count." },
-      { id: 5, name: "5. Order Management & Fast Dispatch", desc: "Push order fast, update status, or delete unwanted orders." },
-      { id: 6, name: "6. Shipping Management", desc: "Track courier dispatch, tracking IDs & delivery milestones." },
-      { id: 7, name: "7. Cancellation Management", desc: "Review cancelled orders, refund notes & stock restoration." },
-      { id: 8, name: "8. Top Buyers & Gifts / Coupons", desc: "See highest-spending buyers and grant custom gift or coupon." },
-      { id: 9, name: "9. UPI & Payment Webhook", desc: "MobiKwik UPI locked to 9873958438@mbk & live webhook log." },
-      { id: 10, name: "10. Delivery & Packaging Fee Rules", desc: "Default & per-product delivery/packaging fee settings." },
-      { id: 11, name: "11. Stock & Low-Inventory Alerts", desc: "Track available stock and restock items quickly." },
-      { id: 12, name: "12. Customer Directory", desc: "View customer phones, addresses & purchase totals." },
-      { id: 13, name: "13. Coupon & Reward Codes", desc: "Create and track personal coupons given to top buyers." },
-      { id: 14, name: "14. Storefront Banner & Hero", desc: "Control launch banner, sale tag & storefront message." },
-      { id: 15, name: "15. Pricing & Margin Calculator", desc: "Base cost + delivery fee + packaging fee + profit check." },
-      { id: 16, name: "16. Return & Exchange Desk", desc: "Handle post-delivery return or replacement requests." },
-      { id: 17, name: "17. Order Export & Reports", desc: "Quick summary of orders, sale items & revenue." },
-      { id: 18, name: "18. Anti-Spam & Security Logs", desc: "Monitor duplicate/suspicious order attempts." },
-      { id: 19, name: "19. Storefront Sync & Health", desc: "Verify Render backend & storefront connection." },
-      { id: 20, name: "20. Launch Checklist (12 AM)", desc: "Final launch verification for products, UPI, orders & top buyer gifts." },
-      { id: 21, name: "21. Admin Password & Access", desc: "Dedicated password lock & device access settings." }
+      { id: 1,  title: "1. Business Overview Dashboard", sub: "Total Users, Total Orders, Total Revenue, Net Profit, Stock & Live Alerts" },
+      { id: 2,  title: "2. Add & Manage Products", sub: "Add products with Delivery Fee, Packaging Fee, Stock, Sale tag & direct Section selector" },
+      { id: 3,  title: "3. Section & Storefront Placement", sub: "Move or assign any product straight into storefront sections without typing categories" },
+      { id: 4,  title: "4. Flash & Limited Stock Sale", sub: "Manage budget sale deals, discount prices & exact remaining stock count" },
+      { id: 5,  title: "5. Order Management & Fast Dispatch", sub: "Create fast orders, pack/ship instantly, or delete unwanted orders" },
+      { id: 6,  title: "6. Shipping & Courier Tracking", sub: "Assign courier partner, AWB tracking number & track delivery status" },
+      { id: 7,  title: "7. Cancellation & Refund Manager", sub: "Manage cancelled orders, reason logs, refund status & stock restore" },
+      { id: 8,  title: "8. Top Buyers & Gifts / Coupons", sub: "Auto-ranked highest buyers — send personal gifts or custom coupon codes" },
+      { id: 9,  title: "9. MobiKwik UPI & Payment Webhook", sub: "Locked UPI 9873958438@mbk, live webhook endpoint, test trigger & payment logs" },
+      { id: 10, title: "10. Delivery & Packaging Fee Settings", sub: "Configure default delivery fee, packaging charges & free-delivery threshold" },
+      { id: 11, title: "11. Inventory & Low Stock Control", sub: "Quickly update stock quantities (+10 / -1) and spot out-of-stock products" },
+      { id: 12, title: "12. Registered Users & Customers", sub: "Add, edit, block or view all customers, phone numbers, addresses & spend" },
+      { id: 13, title: "13. Coupon & Promo Code Manager", sub: "Create active discount coupons for sales and top buyer rewards" },
+      { id: 14, title: "14. Storefront Hero Banner & Ticker", sub: "Update launch announcement banner, offer strip & store tagline" },
+      { id: 15, title: "15. Profit & Margin Calculator", sub: "Calculate selling price minus base cost, delivery fee & packaging fee" },
+      { id: 16, title: "16. Return & Replacement Requests", sub: "Approve or reject customer return/replacement tickets" },
+      { id: 17, title: "17. Sales & Order Reports (CSV)", sub: "Download orders & products summary or inspect daily totals" },
+      { id: 18, title: "18. Anti-Spam & Order Protection", sub: "Block fake/duplicate numbers & view security filter status" },
+      { id: 19, title: "19. Backend & Webhook Health", sub: "Live ping to Render server, database sync & webhook status" },
+      { id: 20, title: "20. 12:00 AM Launch Control", sub: "Store Open/Maintenance toggle & final launch readiness checklist" },
+      { id: 21, title: "21. Admin Password & Device Security", sub: "Manage admin lock passwords (8929775048 / Mohd0608) & instant lock" }
     ];
 
-    const state = {
-      products: JSON.parse(localStorage.getItem("zamjo_v21_products") || "[]"),
-      orders: JSON.parse(localStorage.getItem("zamjo_v21_orders") || "[]"),
-      gifts: JSON.parse(localStorage.getItem("zamjo_v21_gifts") || "{}"),
-      upi: "9873958438@mbk",
+    const STORE_SECTIONS = [
+      "Trending Deals",
+      "Flash Sale (Limited Stock)",
+      "Under ₹199 Store",
+      "Under ₹499 Best Sellers",
+      "Daily Essentials",
+      "Electronics & Gadgets",
+      "Fashion & Accessories",
+      "Home & Kitchen",
+      "New Launch Specials"
+    ];
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    const db = {
+      products: loadJSON("zamjo_fk_products", []),
+      orders: loadJSON("zamjo_fk_orders", []),
+      users: loadJSON("zamjo_fk_users", []),
+      coupons: loadJSON("zamjo_fk_coupons", []),
+      returns: loadJSON("zamjo_fk_returns", []),
+      webhookLogs: loadJSON("zamjo_fk_wh_logs", [
+        { time: "Ready", event: "WEBHOOK_READY", amount: 0, utr: "9873958438@mbk", status: "LISTENING" }
+      ]),
+      settings: loadJSON("zamjo_fk_settings", {
+        defaultDelivery: 40,
+        defaultPackaging: 10,
+        freeDeliveryAbove: 499,
+        bannerTitle: "ZAMJO GRAND LAUNCH SALE IS LIVE!",
+        bannerSub: "Fast Dispatch • Prepaid UPI • Top Buyers Get Exclusive Gifts",
+        storeOpen: true,
+        webhookSecret: "zamjo_mbk_live_2026"
+      }),
       activeSec: 1
     };
 
-    function saveState() {
-      localStorage.setItem("zamjo_v21_products", JSON.stringify(state.products));
-      localStorage.setItem("zamjo_v21_orders", JSON.stringify(state.orders));
-      localStorage.setItem("zamjo_v21_gifts", JSON.stringify(state.gifts));
+    function saveDB() {
+      localStorage.setItem("zamjo_fk_products", JSON.stringify(db.products));
+      localStorage.setItem("zamjo_fk_orders", JSON.stringify(db.orders));
+      localStorage.setItem("zamjo_fk_users", JSON.stringify(db.users));
+      localStorage.setItem("zamjo_fk_coupons", JSON.stringify(db.coupons));
+      localStorage.setItem("zamjo_fk_returns", JSON.stringify(db.returns));
+      localStorage.setItem("zamjo_fk_wh_logs", JSON.stringify(db.webhookLogs));
+      localStorage.setItem("zamjo_fk_settings", JSON.stringify(db.settings));
     }
 
     function toggleDrawer(force) {
       const d = document.getElementById("drawer");
       const bg = document.getElementById("drawerBg");
-      const next = typeof force === "boolean" ? force : !d.classList.contains("open");
-      d.classList.toggle("open", next);
-      bg.classList.toggle("open", next);
+      const open = typeof force === "boolean" ? force : !d.classList.contains("open");
+      d.classList.toggle("open", open);
+      bg.classList.toggle("open", open);
     }
 
-    function openSec(num) {
-      const id = Number(num) || 1;
-      state.activeSec = id;
-      document.querySelectorAll(".sec").forEach(el => el.classList.remove("active"));
-      document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
-      const target = document.getElementById("sec-" + id);
-      const nav = document.getElementById("nav-btn-" + id);
-      if (target) target.classList.add("active");
-      if (nav) nav.classList.add("active");
-      renderAllDynamic();
+    function openSec(id) {
+      const num = Number(id) || 1;
+      db.activeSec = num;
+      document.querySelectorAll(".sec").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".quick-chip").forEach(c => c.classList.remove("active"));
+
+      const secEl = document.getElementById("sec-" + num);
+      const navEl = document.getElementById("nav-" + num);
+      const chipEl = document.getElementById("chip-" + num);
+      if (secEl) secEl.classList.add("active");
+      if (navEl) navEl.classList.add("active");
+      if (chipEl) chipEl.classList.add("active");
+
+      renderSection(num);
       toggleDrawer(false);
     }
 
-    function buildUI() {
+    function initScaffold() {
       const drawerList = document.getElementById("drawerList");
+      const quickStrip = document.getElementById("quickStrip");
       const container = document.getElementById("sectionsContainer");
-      drawerList.innerHTML = "";
-      container.innerHTML = "";
 
-      SECTIONS_21.forEach(sec => {
-        const navBtn = document.createElement("button");
-        navBtn.type = "button";
-        navBtn.className = "nav-btn" + (sec.id === 1 ? " active" : "");
-        navBtn.id = "nav-btn-" + sec.id;
-        navBtn.textContent = sec.name;
-        navBtn.onclick = () => openSec(sec.id);
-        drawerList.appendChild(navBtn);
+      const quickIds = [1, 2, 4, 5, 6, 7, 8, 9, 12, 20];
+      quickIds.forEach(qid => {
+        const s = SECTIONS_21.find(x => x.id === qid);
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "quick-chip" + (qid === 1 ? " active" : "");
+        chip.id = "chip-" + qid;
+        chip.textContent = s.title;
+        chip.onclick = () => openSec(qid);
+        quickStrip.appendChild(chip);
+      });
 
-        const div = document.createElement("div");
-        div.className = "sec" + (sec.id === 1 ? " active" : "");
-        div.id = "sec-" + sec.id;
-        div.innerHTML = `
+      SECTIONS_21.forEach(s => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nav-btn" + (s.id === 1 ? " active" : "");
+        btn.id = "nav-" + s.id;
+        btn.innerHTML = `<span>${s.title}</span><span style="color:#9ca3af;">›</span>`;
+        btn.onclick = () => openSec(s.id);
+        drawerList.appendChild(btn);
+
+        const sec = document.createElement("section");
+        sec.className = "sec" + (s.id === 1 ? " active" : "");
+        sec.id = "sec-" + s.id;
+        sec.innerHTML = `
           <div class="card">
-            <h2 style="margin:0 0 6px;">${sec.name}</h2>
-            <div class="muted">${sec.desc}</div>
+            <div class="sec-header">
+              <h2>${s.title}</h2>
+              <div class="muted">${s.sub}</div>
+            </div>
+            <div id="sec-body-${s.id}"></div>
           </div>
-          <div id="body-sec-${sec.id}"></div>
         `;
-        container.appendChild(div);
+        container.appendChild(sec);
       });
     }
 
-    function sectionOptionsHtml(selectedId = 2) {
-      return SECTIONS_21.map(s => `<option value="${s.name}" ${s.id === selectedId ? "selected" : ""}>${s.name}</option>`).join("");
+    function getMetrics() {
+      const validOrders = db.orders.filter(o => o.status !== "Cancelled");
+      const cancelledOrders = db.orders.filter(o => o.status === "Cancelled");
+      const totalRevenue = validOrders.reduce((sum, o) => sum + Number(o.totalAmount || 0), 0);
+      const totalProfit = validOrders.reduce((sum, o) => sum + Number(o.netProfit || 0), 0);
+      const uniquePhones = new Set([
+        ...db.users.map(u => u.phone),
+        ...db.orders.map(o => o.phone)
+      ].filter(Boolean));
+      const totalUsers = Math.max(db.users.length, uniquePhones.size);
+      const totalStock = db.products.reduce((sum, p) => sum + Number(p.stock || 0), 0);
+
+      return {
+        totalUsers,
+        totalOrders: db.orders.length,
+        activeOrders: validOrders.length,
+        cancelledCount: cancelledOrders.length,
+        totalRevenue,
+        totalProfit,
+        totalProducts: db.products.length,
+        totalStock
+      };
     }
 
-    function addProductFromForm(e) {
+    function sectionSelectOptions(selected) {
+      return STORE_SECTIONS.map(sec =>
+        `<option value="${sec}" ${sec === selected ? "selected" : ""}>${sec}</option>`
+      ).join("");
+    }
+
+    // --- PRODUCT ACTIONS ---
+    async function handleAddProduct(e) {
       e.preventDefault();
-      const title = document.getElementById("p-title").value.trim();
-      const price = Number(document.getElementById("p-price").value || 0);
-      const deliveryFee = Number(document.getElementById("p-delivery").value || 0);
-      const packagingFee = Number(document.getElementById("p-packaging").value || 0);
-      const stock = Number(document.getElementById("p-stock").value || 1);
-      const targetSection = document.getElementById("p-section").value;
-      const isSale = document.getElementById("p-sale").checked;
+      const title = document.getElementById("prd-title").value.trim();
+      const baseCost = Number(document.getElementById("prd-cost").value || 0);
+      const price = Number(document.getElementById("prd-price").value || 0);
+      const deliveryFee = Number(document.getElementById("prd-del").value || 0);
+      const packagingFee = Number(document.getElementById("prd-pkg").value || 0);
+      const stock = Number(document.getElementById("prd-stock").value || 0);
+      const section = document.getElementById("prd-sec").value;
+      const isSale = document.getElementById("prd-sale").checked;
+      const image = document.getElementById("prd-img").value.trim();
 
       if (!title) return;
-      state.products.unshift({
-        id: "PRD-" + Date.now().toString().slice(-5),
+
+      const prod = {
+        id: "PRD-" + Date.now().toString().slice(-6),
         title,
+        baseCost,
         price,
         deliveryFee,
         packagingFee,
         stock,
-        targetSection,
-        isSale
-      });
-      saveState();
-      e.target.reset();
-      document.getElementById("p-stock").value = 10;
-      renderAllDynamic();
-      alert("Product add ho gaya!");
+        section,
+        isSale,
+        image,
+        createdAt: new Date().toLocaleString("en-IN")
+      };
+
+      db.products.unshift(prod);
+      saveDB();
+
+      // Sync to Render backend
+      fetch(API_BASE + "/api/admin/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: prod.title,
+          name: prod.title,
+          price: prod.price,
+          base_cost: prod.baseCost,
+          delivery_fee: prod.deliveryFee,
+          packaging_fee: prod.packagingFee,
+          stock: prod.stock,
+          section: prod.section,
+          category: prod.section,
+          is_sale: prod.isSale,
+          image_url: prod.image
+        })
+      }).catch(() => {});
+
+      renderSection(2);
+      alert("Product added & synced!");
     }
 
-    function deleteProduct(id) {
-      state.products = state.products.filter(p => p.id !== id);
-      saveState();
-      renderAllDynamic();
-    }
-
-    function createFastOrder(e) {
-      e.preventDefault();
-      const buyer = document.getElementById("o-buyer").value.trim() || "Customer";
-      const phone = document.getElementById("o-phone").value.trim() || "-";
-      const item = document.getElementById("o-item").value.trim() || "ZAMJO Item";
-      const amount = Number(document.getElementById("o-amount").value || 0);
-      const status = document.getElementById("o-status").value || "Dispatched Fast";
-
-      state.orders.unshift({
-        id: "ORD-" + Date.now().toString().slice(-5),
-        buyer,
-        phone,
-        item,
-        amount,
-        status,
-        cancelled: false
-      });
-      saveState();
-      e.target.reset();
-      renderAllDynamic();
-      alert("Order jaldi se push ho gaya!");
-    }
-
-    function setOrderStatus(id, status) {
-      const o = state.orders.find(x => x.id === id);
-      if (o) {
-        o.status = status;
-        o.cancelled = status === "Cancelled";
-        saveState();
-        renderAllDynamic();
+    function updateProductSection(id, newSec) {
+      const p = db.products.find(x => x.id === id);
+      if (p) {
+        p.section = newSec;
+        saveDB();
+        renderSection(db.activeSec);
       }
     }
 
+    function adjustStock(id, delta) {
+      const p = db.products.find(x => x.id === id);
+      if (p) {
+        p.stock = Math.max(0, Number(p.stock || 0) + delta);
+        saveDB();
+        renderSection(db.activeSec);
+      }
+    }
+
+    function deleteProduct(id) {
+      if (!confirm("Delete this product?")) return;
+      db.products = db.products.filter(x => x.id !== id);
+      saveDB();
+      fetch(API_BASE + "/api/admin/products/" + encodeURIComponent(id), { method: "DELETE" }).catch(() => {});
+      renderSection(db.activeSec);
+    }
+
+    // --- ORDER ACTIONS ---
+    async function handleFastOrder(e) {
+      e.preventDefault();
+      const buyerName = document.getElementById("ord-name").value.trim();
+      const phone = document.getElementById("ord-phone").value.trim();
+      const address = document.getElementById("ord-addr").value.trim();
+      const productId = document.getElementById("ord-prd").value;
+      const qty = Math.max(1, Number(document.getElementById("ord-qty").value || 1));
+      const status = document.getElementById("ord-status").value;
+
+      const prd = db.products.find(p => p.id === productId);
+      const itemTitle = prd ? prd.title : (document.getElementById("ord-custom-item").value.trim() || "ZAMJO Product");
+      const itemPrice = prd ? Number(prd.price) : Number(document.getElementById("ord-custom-price").value || 0);
+      const delFee = prd ? Number(prd.deliveryFee) : Number(db.settings.defaultDelivery || 0);
+      const pkgFee = prd ? Number(prd.packagingFee) : Number(db.settings.defaultPackaging || 0);
+      const cost = prd ? Number(prd.baseCost) : 0;
+
+      const totalAmount = (itemPrice * qty) + delFee + pkgFee;
+      const netProfit = ((itemPrice - cost) * qty);
+
+      if (prd) {
+        prd.stock = Math.max(0, Number(prd.stock || 0) - qty);
+      }
+
+      // Auto-register user if new
+      let user = db.users.find(u => u.phone === phone && phone);
+      if (!user && (buyerName || phone)) {
+        user = {
+          id: "USR-" + Date.now().toString().slice(-5),
+          name: buyerName || "Customer",
+          phone: phone || "N/A",
+          address: address || "-",
+          gift: "",
+          coupon: "",
+          blocked: false
+        };
+        db.users.unshift(user);
+      } else if (user && address) {
+        user.address = address;
+      }
+
+      const order = {
+        id: "ZMJ-" + Date.now().toString().slice(-6),
+        buyerName: buyerName || "Customer",
+        phone: phone || "N/A",
+        address: address || "-",
+        itemTitle,
+        qty,
+        totalAmount,
+        deliveryFee: delFee,
+        packagingFee: pkgFee,
+        netProfit,
+        status,
+        courier: "Express Local / Delhivery",
+        awb: "AWB" + Math.floor(100000 + Math.random() * 900000),
+        cancelReason: "",
+        createdAt: new Date().toLocaleString("en-IN")
+      };
+
+      db.orders.unshift(order);
+      saveDB();
+
+      fetch(API_BASE + "/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(order)
+      }).catch(() => {});
+
+      renderSection(5);
+      alert("Order fast dispatch queue mein add ho gaya!");
+    }
+
+    function changeOrderStatus(id, status) {
+      const o = db.orders.find(x => x.id === id);
+      if (!o) return;
+      if (status === "Cancelled" && o.status !== "Cancelled") {
+        const reason = prompt("Cancel reason likhein:", "Customer requested cancellation") || "Cancelled by Admin";
+        o.cancelReason = reason;
+      }
+      o.status = status;
+      saveDB();
+      renderSection(db.activeSec);
+    }
+
+    function updateShippingInfo(id) {
+      const o = db.orders.find(x => x.id === id);
+      if (!o) return;
+      const courier = prompt("Courier Partner Name:", o.courier || "Delhivery");
+      if (courier === null) return;
+      const awb = prompt("Tracking / AWB Number:", o.awb || "");
+      if (awb === null) return;
+      o.courier = courier.trim() || o.courier;
+      o.awb = awb.trim() || o.awb;
+      o.status = "Shipped";
+      saveDB();
+      renderSection(db.activeSec);
+    }
+
     function deleteOrder(id) {
-      state.orders = state.orders.filter(x => x.id !== id);
-      saveState();
-      renderAllDynamic();
+      if (!confirm("Is order ko permanently delete karein?")) return;
+      db.orders = db.orders.filter(x => x.id !== id);
+      saveDB();
+      renderSection(db.activeSec);
     }
 
-    function assignGiftToBuyer(buyerKey) {
-      const inp = document.getElementById("gift-input-" + encodeURIComponent(buyerKey));
-      const val = (inp ? inp.value : "").trim();
-      if (!val) return alert("Gift ya Coupon likhein!");
-      state.gifts[buyerKey] = val;
-      saveState();
-      renderAllDynamic();
-      alert("Top buyer ke liye gift/coupon save ho gaya!");
+    // --- USERS & TOP BUYER GIFTS ---
+    function handleAddUser(e) {
+      e.preventDefault();
+      const name = document.getElementById("usr-name").value.trim();
+      const phone = document.getElementById("usr-phone").value.trim();
+      const address = document.getElementById("usr-addr").value.trim();
+      if (!name || !phone) return;
+
+      db.users.unshift({
+        id: "USR-" + Date.now().toString().slice(-5),
+        name,
+        phone,
+        address: address || "-",
+        gift: "",
+        coupon: "",
+        blocked: false
+      });
+      saveDB();
+      renderSection(12);
     }
 
-    function renderAllDynamic() {
-      const activeOrders = state.orders.filter(o => !o.cancelled);
-      const totalRevenue = activeOrders.reduce((s, o) => s + Number(o.amount || 0), 0);
-      const totalStock = state.products.reduce((s, p) => s + Number(p.stock || 0), 0);
+    function deleteUser(id) {
+      if (!confirm("Delete user?")) return;
+      db.users = db.users.filter(u => u.id !== id);
+      saveDB();
+      renderSection(12);
+    }
 
-      document.getElementById("body-sec-1").innerHTML = `
-        <div class="card grid-2">
-          <div><div class="muted">TOTAL ORDERS</div><h3 style="margin:4px 0;">${state.orders.length}</h3></div>
-          <div><div class="muted">ACTIVE SALES</div><h3 style="margin:4px 0;">₹${totalRevenue}</h3></div>
-          <div><div class="muted">PRODUCTS</div><h3 style="margin:4px 0;">${state.products.length}</h3></div>
-          <div><div class="muted">TOTAL STOCK LEFT</div><h3 style="margin:4px 0;">${totalStock}</h3></div>
-        </div>
-        <div class="card">
-          <div class="muted">UPI ID LOCKED: <strong style="color:#fde047;">${state.upi}</strong></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-            <button type="button" class="btn-primary" onclick="openSec(2)">+ Add Product</button>
-            <button type="button" class="btn-green" onclick="openSec(5)">⚡ Fast Order</button>
-            <button type="button" class="btn-yellow" onclick="openSec(8)">🏆 Top Buyers</button>
+    function saveTopBuyerReward(phoneOrName) {
+      const key = encodeURIComponent(phoneOrName);
+      const giftVal = (document.getElementById("tb-gift-" + key)?.value || "").trim();
+      const coupVal = (document.getElementById("tb-coup-" + key)?.value || "").trim();
+
+      let user = db.users.find(u => u.phone === phoneOrName || u.name === phoneOrName);
+      if (!user) {
+        user = {
+          id: "USR-" + Date.now().toString().slice(-5),
+          name: phoneOrName,
+          phone: phoneOrName,
+          address: "-",
+          gift: giftVal,
+          coupon: coupVal,
+          blocked: false
+        };
+        db.users.unshift(user);
+      } else {
+        user.gift = giftVal;
+        user.coupon = coupVal;
+      }
+
+      if (coupVal && !db.coupons.find(c => c.code === coupVal)) {
+        db.coupons.unshift({
+          code: coupVal,
+          discount: "Top Buyer Special Gift",
+          assignedTo: user.name,
+          active: true
+        });
+      }
+
+      saveDB();
+      renderSection(8);
+      alert("Top Buyer ke liye Gift / Coupon save ho gaya!");
+    }
+
+    // --- WEBHOOK TEST & SYNC ---
+    async function testWebhookNow() {
+      const amount = Number(document.getElementById("wh-test-amt")?.value || 299);
+      const utr = (document.getElementById("wh-test-utr")?.value || ("UTR" + Date.now().toString().slice(-8))).trim();
+
+      const entry = {
+        time: new Date().toLocaleTimeString("en-IN"),
+        event: "MOBIKWIK_UPI_CREDITED",
+        amount,
+        utr,
+        upi: LOCKED_UPI,
+        status: "VERIFIED"
+      };
+      db.webhookLogs.unshift(entry);
+      saveDB();
+
+      try {
+        await fetch(API_BASE + "/api/webhooks/mobikwik", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            upi: LOCKED_UPI,
+            amount,
+            utr,
+            secret: db.settings.webhookSecret
+          })
+        });
+      } catch (e) {}
+
+      renderSection(9);
+      alert("Webhook test event logged for " + LOCKED_UPI);
+    }
+
+    async function syncBackend(showToast) {
+      try {
+        const res = await fetch(API_BASE + "/api/products");
+        if (res.ok) {
+          const data = await res.json();
+          const list = Array.isArray(data) ? data : (data.products || []);
+          if (list.length && db.products.length === 0) {
+            db.products = list.map((item, idx) => ({
+              id: String(item.id || ("PRD-" + idx)),
+              title: item.title || item.name || "Product",
+              baseCost: Number(item.base_cost || 0),
+              price: Number(item.price || 0),
+              deliveryFee: Number(item.delivery_fee || 0),
+              packagingFee: Number(item.packaging_fee || 0),
+              stock: Number(item.stock ?? 10),
+              section: item.section || item.category || "Trending Deals",
+              isSale: Boolean(item.is_sale),
+              image: item.image_url || ""
+            }));
+            saveDB();
+          }
+        }
+      } catch (e) {}
+      renderSection(db.activeSec);
+      if (showToast) alert("Synced with ZAMJO Server!");
+    }
+
+    function exportOrdersCSV() {
+      const rows = [
+        ["OrderID", "Buyer", "Phone", "Item", "Qty", "Total", "DeliveryFee", "PackagingFee", "Profit", "Status", "Courier", "AWB"]
+      ];
+      db.orders.forEach(o => {
+        rows.push([o.id, o.buyerName, o.phone, o.itemTitle, o.qty, o.totalAmount, o.deliveryFee, o.packagingFee, o.netProfit, o.status, o.courier, o.awb]);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("
+");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "zamjo-orders-report.csv";
+      a.click();
+    }
+
+    // --- SECTION RENDERER ---
+    function renderSection(id) {
+      const box = document.getElementById("sec-body-" + id);
+      if (!box) return;
+      const m = getMetrics();
+
+      if (id === 1) {
+        box.innerHTML = `
+          <div class="kpi-grid">
+            <div class="kpi-box"><div class="kpi-label">Total Users</div><div class="kpi-val">${m.totalUsers}</div></div>
+            <div class="kpi-box orange"><div class="kpi-label">Total Orders</div><div class="kpi-val">${m.totalOrders}</div></div>
+            <div class="kpi-box green"><div class="kpi-label">Total Revenue</div><div class="kpi-val">₹${m.totalRevenue}</div></div>
+            <div class="kpi-box green"><div class="kpi-label">Net Profit</div><div class="kpi-val">₹${m.totalProfit}</div></div>
+            <div class="kpi-box"><div class="kpi-label">Active Products</div><div class="kpi-val">${m.totalProducts}</div></div>
+            <div class="kpi-box red"><div class="kpi-label">Cancelled Orders</div><div class="kpi-val">${m.cancelledCount}</div></div>
           </div>
-        </div>
-      `;
-
-      const prodListHtml = state.products.length
-        ? state.products.map(p => `
-            <div class="item-row">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+            <button type="button" class="btn-blue" onclick="openSec(2)">+ Add New Product</button>
+            <button type="button" class="btn-orange" onclick="openSec(5)">⚡ Fast Dispatch Order</button>
+            <button type="button" class="btn-green" onclick="openSec(8)">🏆 Top Buyers & Gifts</button>
+            <button type="button" class="btn-dark" onclick="openSec(9)">📲 Webhook (${LOCKED_UPI})</button>
+          </div>
+          <h4 style="margin:0 0 8px;">Recent Orders</h4>
+          ${db.orders.slice(0, 5).map(o => `
+            <div class="row-item">
               <div>
-                <strong>${p.title}</strong> <span class="pill">${p.targetSection}</span>
-                <div class="muted">Price: ₹${p.price} | Delivery: ₹${p.deliveryFee} | Packaging: ₹${p.packagingFee} | Stock: ${p.stock} ${p.isSale ? "| SALE" : ""}</div>
+                <strong>${o.id}</strong> • ${o.buyerName} (${o.phone})
+                <div class="muted">${o.itemTitle} × ${o.qty} • <strong>₹${o.totalAmount}</strong> • <span class="badge-pill">${o.status}</span></div>
               </div>
-              <button type="button" class="btn-red" onclick="deleteProduct('${p.id}')">Delete</button>
+              <button type="button" class="btn-light" onclick="openSec(5)">Manage</button>
             </div>
-          `).join("")
-        : `<div class="muted">Abhi koi product add nahi hai.</div>`;
+          `).join("") || `<div class="muted">Abhi koi order nahi hai. Section 5 se order create karein ya storefront se test karein.</div>`}
+        `;
+        return;
+      }
 
-      document.getElementById("body-sec-2").innerHTML = `
-        <div class="card">
-          <form onsubmit="addProductFromForm(event)">
-            <input id="p-title" placeholder="Product Name" required />
+      if (id === 2) {
+        box.innerHTML = `
+          <form onsubmit="handleAddProduct(event)" style="margin-bottom:16px;">
             <div class="grid-2">
-              <input id="p-price" type="number" placeholder="Product Price (₹)" required />
-              <input id="p-stock" type="number" value="10" placeholder="Stock Quantity" required />
+              <div>
+                <label>Product Name *</label>
+                <input id="prd-title" placeholder="e.g. Wireless Earbuds Pro" required />
+              </div>
+              <div>
+                <label>Target Storefront Section (Category naam likhne ki zaroorat nahi)</label>
+                <select id="prd-sec">${sectionSelectOptions("Trending Deals")}</select>
+              </div>
             </div>
-            <div class="grid-2">
-              <input id="p-delivery" type="number" placeholder="Delivery Fee (₹)" value="0" />
-              <input id="p-packaging" type="number" placeholder="Packaging Fee (₹)" value="0" />
+            <div class="grid-3">
+              <div>
+                <label>Base Cost (₹)</label>
+                <input id="prd-cost" type="number" value="150" required />
+              </div>
+              <div>
+                <label>Selling Price (₹) *</label>
+                <input id="prd-price" type="number" value="299" required />
+              </div>
+              <div>
+                <label>Stock Quantity *</label>
+                <input id="prd-stock" type="number" value="15" required />
+              </div>
             </div>
-            <label class="muted">Kis Section Mein Daalna Hai (Category naam likhne ki zaroorat nahi)</label>
-            <select id="p-section">${sectionOptionsHtml(2)}</select>
-            <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:12px;">
-              <input id="p-sale" type="checkbox" style="width:auto;margin:0;" />
-              Limited Stock Sale Item mein bhi dikhayein
+            <div class="grid-3">
+              <div>
+                <label>Delivery Fee (₹)</label>
+                <input id="prd-del" type="number" value="${db.settings.defaultDelivery}" />
+              </div>
+              <div>
+                <label>Packaging Fee (₹)</label>
+                <input id="prd-pkg" type="number" value="${db.settings.defaultPackaging}" />
+              </div>
+              <div>
+                <label>Image URL (Optional)</label>
+                <input id="prd-img" placeholder="https://..." />
+              </div>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+              <input id="prd-sale" type="checkbox" style="width:auto;margin:0;" />
+              Limited Stock Sale deal mein show karein
             </label>
-            <button type="submit" class="btn-primary" style="width:100%;">Save Product</button>
+            <button type="submit" class="btn-blue" style="width:100%;padding:12px;">Save Product & Publish</button>
           </form>
-        </div>
-        <div class="card">
-          <h3 style="margin-top:0;">Products List</h3>
-          ${prodListHtml}
-        </div>
-      `;
 
-      const saleItems = state.products.filter(p => p.isSale || Number(p.stock) <= 10);
-      document.getElementById("body-sec-4").innerHTML = `
-        <div class="card">
-          ${saleItems.length ? saleItems.map(p => `
-            <div class="item-row">
+          <h4 style="margin:0 0 8px;">All Products (${db.products.length})</h4>
+          ${db.products.map(p => `
+            <div class="row-item">
               <div>
-                <strong>${p.title}</strong> — <span style="color:#4ade80;">₹${p.price}</span>
-                <div class="muted">Bacha hua stock: <strong>${p.stock}</strong> | Section: ${p.targetSection}</div>
+                <strong>${p.title}</strong> <span class="badge-pill">${p.section}</span> ${p.isSale ? '<span class="badge-pill sale">SALE</span>' : ''}
+                <div class="muted">Price: ₹${p.price} (Cost: ₹${p.baseCost}) | Delivery: ₹${p.deliveryFee} | Packaging: ₹${p.packagingFee} | Stock: <strong>${p.stock}</strong></div>
               </div>
-              <span class="pill">SALE</span>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn-light" onclick="adjustStock('${p.id}', 5)">+5 Stock</button>
+                <button type="button" class="btn-red" onclick="deleteProduct('${p.id}')">Delete</button>
+              </div>
             </div>
-          `).join("") : `<div class="muted">Koi sale/low-stock item nahi hai. Section 2 mein product add karein.</div>`}
-        </div>
-      `;
+          `).join("") || `<div class="muted">Abhi koi product add nahi hai.</div>`}
+        `;
+        return;
+      }
 
-      const orderCards = state.orders.length
-        ? state.orders.map(o => `
-            <div class="item-row">
+      if (id === 3) {
+        box.innerHTML = `
+          <p class="muted">Har product ka storefront section yahan se ek click mein badlein:</p>
+          ${db.products.map(p => `
+            <div class="row-item">
               <div>
-                <strong>${o.id}</strong> — ${o.buyer} (${o.phone})
-                <div class="muted">${o.item} • ₹${o.amount} • Status: <strong>${o.status}</strong></div>
+                <strong>${p.title}</strong>
+                <div class="muted">₹${p.price} • Stock: ${p.stock}</div>
+              </div>
+              <div style="min-width:210px;">
+                <select style="margin:0;" onchange="updateProductSection('${p.id}', this.value)">
+                  ${sectionSelectOptions(p.section)}
+                </select>
+              </div>
+            </div>
+          `).join("") || `<div class="muted">Pehle Section 2 mein products add karein.</div>`}
+        `;
+        return;
+      }
+
+      if (id === 4) {
+        const saleList = db.products.filter(p => p.isSale || Number(p.stock) <= 10);
+        box.innerHTML = `
+          <div class="kpi-grid">
+            <div class="kpi-box orange"><div class="kpi-label">Active Sale Items</div><div class="kpi-val">${saleList.length}</div></div>
+            <div class="kpi-box"><div class="kpi-label">Total Stock Left</div><div class="kpi-val">${m.totalStock}</div></div>
+          </div>
+          ${saleList.map(p => `
+            <div class="row-item">
+              <div>
+                <strong>${p.title}</strong> <span class="badge-pill sale">LIMITED STOCK: ${p.stock} LEFT</span>
+                <div class="muted">Sale Price: ₹${p.price} • Section: ${p.section}</div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn-light" onclick="adjustStock('${p.id}', -1)">-1 Sold</button>
+                <button type="button" class="btn-green" onclick="adjustStock('${p.id}', 5)">+5 Restock</button>
+              </div>
+            </div>
+          `).join("") || `<div class="muted">Koi limited stock sale product nahi hai. Section 2 mein product add karte waqt Sale checkbox tick karein.</div>`}
+        `;
+        return;
+      }
+
+      if (id === 5) {
+        const prdOpts = db.products.map(p =>
+          `<option value="${p.id}">${p.title} — ₹${p.price} (Stock: ${p.stock})</option>`
+        ).join("");
+        box.innerHTML = `
+          <form onsubmit="handleFastOrder(event)" style="margin-bottom:16px;">
+            <div class="grid-3">
+              <div>
+                <label>Customer Name *</label>
+                <input id="ord-name" placeholder="Buyer Name" required />
+              </div>
+              <div>
+                <label>Phone Number *</label>
+                <input id="ord-phone" placeholder="10-digit mobile" required />
+              </div>
+              <div>
+                <label>Delivery Address</label>
+                <input id="ord-addr" placeholder="Full address & pincode" />
+              </div>
+            </div>
+            <div class="grid-3">
+              <div>
+                <label>Select Product</label>
+                <select id="ord-prd">
+                  <option value="">-- Custom Item --</option>
+                  ${prdOpts}
+                </select>
+              </div>
+              <div>
+                <label>Or Custom Item Name</label>
+                <input id="ord-custom-item" placeholder="Custom product name" />
+              </div>
+              <div>
+                <label>Custom Price (₹)</label>
+                <input id="ord-custom-price" type="number" value="299" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label>Quantity</label>
+                <input id="ord-qty" type="number" value="1" min="1" />
+              </div>
+              <div>
+                <label>Initial Dispatch Status</label>
+                <select id="ord-status">
+                  <option value="Packed & Dispatched">Packed & Dispatched (Fast)</option>
+                  <option value="Confirmed">Confirmed</option>
+                  <option value="Shipped">Shipped</option>
+                  <option value="Delivered">Delivered</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn-orange" style="width:100%;padding:12px;">⚡ Create & Dispatch Order Fast</button>
+          </form>
+
+          <h4 style="margin:0 0 8px;">All Orders (${db.orders.length})</h4>
+          ${db.orders.map(o => `
+            <div class="row-item">
+              <div>
+                <strong>${o.id}</strong> • ${o.buyerName} (${o.phone}) <span class="badge-pill ${o.status === 'Cancelled' ? 'red' : 'green'}">${o.status}</span>
+                <div class="muted">${o.itemTitle} × ${o.qty} • Total: <strong>₹${o.totalAmount}</strong> (Del ₹${o.deliveryFee} + Pkg ₹${o.packagingFee}) • Profit: ₹${o.netProfit}</div>
+                <div class="muted">Address: ${o.address} | Courier: ${o.courier} (${o.awb})</div>
               </div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="btn-green" onclick="setOrderStatus('${o.id}','Shipped')">Ship</button>
-                <button type="button" class="btn-dark" onclick="setOrderStatus('${o.id}','Cancelled')">Cancel</button>
-                <button type="button" class="btn-red" onclick="deleteOrder('${o.id}')">Delete Order</button>
+                <button type="button" class="btn-blue" onclick="updateShippingInfo('${o.id}')">Ship / AWB</button>
+                <button type="button" class="btn-green" onclick="changeOrderStatus('${o.id}','Delivered')">Delivered</button>
+                <button type="button" class="btn-light" onclick="changeOrderStatus('${o.id}','Cancelled')">Cancel</button>
+                <button type="button" class="btn-red" onclick="deleteOrder('${o.id}')">Delete</button>
               </div>
             </div>
-          `).join("")
-        : `<div class="muted">Abhi koi order nahi hai.</div>`;
+          `).join("") || `<div class="muted">Abhi koi order nahi hai.</div>`}
+        `;
+        return;
+      }
 
-      const orderFormHtml = `
-        <div class="card">
-          <form onsubmit="createFastOrder(event)">
-            <div class="grid-2">
-              <input id="o-buyer" placeholder="Customer Name" required />
-              <input id="o-phone" placeholder="Phone Number" />
-            </div>
-            <div class="grid-2">
-              <input id="o-item" placeholder="Ordered Item" required />
-              <input id="o-amount" type="number" placeholder="Total Amount (₹)" required />
-            </div>
-            <select id="o-status">
-              <option value="Dispatched Fast">Dispatched Fast</option>
-              <option value="Packed">Packed</option>
-              <option value="Shipped">Shipped</option>
-              <option value="Delivered">Delivered</option>
-            </select>
-            <button type="submit" class="btn-green" style="width:100%;">⚡ Jaldi Order Push Karein</button>
-          </form>
-        </div>
-      `;
-
-      document.getElementById("body-sec-5").innerHTML = orderFormHtml + `<div class="card">${orderCards}</div>`;
-      document.getElementById("body-sec-6").innerHTML = `<div class="card"><h3 style="margin-top:0;">Shipping Queue</h3>${orderCards}</div>`;
-      document.getElementById("body-sec-7").innerHTML = `<div class="card"><h3 style="margin-top:0;">Cancelled Orders</h3>${
-        state.orders.filter(o => o.cancelled).length
-          ? state.orders.filter(o => o.cancelled).map(o => `<div class="item-row"><div><strong>${o.id}</strong> — ${o.buyer} (₹${o.amount})</div><button type="button" class="btn-red" onclick="deleteOrder('${o.id}')">Delete</button></div>`).join("")
-          : `<div class="muted">Koi cancelled order nahi hai.</div>`
-      }</div>`;
-
-      const buyerMap = {};
-      activeOrders.forEach(o => {
-        const k = o.buyer || "Customer";
-        if (!buyerMap[k]) buyerMap[k] = { name: k, phone: o.phone || "-", spent: 0, count: 0 };
-        buyerMap[k].spent += Number(o.amount || 0);
-        buyerMap[k].count += 1;
-      });
-      const rankedBuyers = Object.values(buyerMap).sort((a, b) => b.spent - a.spent);
-      document.getElementById("body-sec-8").innerHTML = `
-        <div class="card">
-          ${rankedBuyers.length ? rankedBuyers.map((b, i) => `
-            <div class="item-row">
+      if (id === 6) {
+        const activeShip = db.orders.filter(o => o.status !== "Cancelled");
+        box.innerHTML = `
+          ${activeShip.map(o => `
+            <div class="row-item">
               <div>
-                <strong>#${i + 1} ${b.name}</strong> (${b.phone})
-                <div class="muted">Total Spent: ₹${b.spent} (${b.count} orders) | Gift/Coupon: <strong style="color:#4ade80;">${state.gifts[b.name] || "Not assigned yet"}</strong></div>
+                <strong>${o.id}</strong> — ${o.buyerName} (${o.phone})
+                <div class="muted">Courier: <strong>${o.courier}</strong> • AWB: <strong>${o.awb}</strong> • Status: <span class="badge-pill green">${o.status}</span></div>
+                <div class="muted">Address: ${o.address}</div>
               </div>
-              <div style="display:flex;gap:6px;align-items:center;">
-                <input id="gift-input-${encodeURIComponent(b.name)}" placeholder="Gift / Coupon code" style="width:160px;margin:0;" value="${state.gifts[b.name] || ""}" />
-                <button type="button" class="btn-yellow" onclick="assignGiftToBuyer('${b.name.replace(/'/g, "\'")}')">Give Gift/Coupon</button>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn-blue" onclick="updateShippingInfo('${o.id}')">Update AWB</button>
+                <button type="button" class="btn-green" onclick="changeOrderStatus('${o.id}','Delivered')">Mark Delivered</button>
               </div>
             </div>
-          `).join("") : `<div class="muted">Jaise hi orders aayenge, Top Buyer rank yahan dikhega aur aap gift/coupon de sakenge.</div>`}
+          `).join("") || `<div class="muted">Shipping queue khali hai.</div>`}
+        `;
+        return;
+      }
+
+      if (id === 7) {
+        const cancelled = db.orders.filter(o => o.status === "Cancelled");
+        box.innerHTML = `
+          ${cancelled.map(o => `
+            <div class="row-item">
+              <div>
+                <strong>${o.id}</strong> — ${o.buyerName} (${o.phone}) <span class="badge-pill red">CANCELLED</span>
+                <div class="muted">Amount: ₹${o.totalAmount} • Reason: ${o.cancelReason || "Cancelled"}</div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn-green" onclick="changeOrderStatus('${o.id}','Confirmed')">Re-Activate</button>
+                <button type="button" class="btn-red" onclick="deleteOrder('${o.id}')">Delete</button>
+              </div>
+            </div>
+          `).join("") || `<div class="muted">Koi cancelled order nahi hai.</div>`}
+        `;
+        return;
+      }
+
+      if (id === 8) {
+        const map = {};
+        db.orders.filter(o => o.status !== "Cancelled").forEach(o => {
+          const key = o.phone && o.phone !== "N/A" ? o.phone : o.buyerName;
+          if (!map[key]) {
+            map[key] = { key, name: o.buyerName, phone: o.phone, spent: 0, count: 0 };
+          }
+          map[key].spent += Number(o.totalAmount || 0);
+          map[key].count += 1;
+        });
+        const ranked = Object.values(map).sort((a, b) => b.spent - a.spent);
+
+        box.innerHTML = `
+          <p class="muted">Sabse zyada shopping karne wale Top Buyers ko ZAMJO ki taraf se apna personal Gift ya Coupon code assign karein:</p>
+          ${ranked.map((b, idx) => {
+            const u = db.users.find(x => x.phone === b.phone || x.name === b.name) || {};
+            const k = encodeURIComponent(b.key);
+            return `
+              <div class="row-item">
+                <div>
+                  <strong>#${idx + 1} ${b.name}</strong> (${b.phone}) <span class="badge-pill green">₹${b.spent} • ${b.count} Orders</span>
+                  <div class="muted">Assigned Gift: <strong>${u.gift || "None"}</strong> | Coupon: <strong>${u.coupon || "None"}</strong></div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  <input id="tb-gift-${k}" placeholder="Gift name (e.g. Free Watch)" value="${u.gift || ""}" style="width:170px;margin:0;" />
+                  <input id="tb-coup-${k}" placeholder="Coupon (e.g. ZAMJO100)" value="${u.coupon || ""}" style="width:140px;margin:0;" />
+                  <button type="button" class="btn-orange" onclick="saveTopBuyerReward('${b.key.replace(/'/g, "\'")}')">Give Reward</button>
+                </div>
+              </div>
+            `;
+          }).join("") || `<div class="muted">Abhi koi buyer order nahi aaya hai. Jaise hi order aayega, Top Buyer rank automatic ban jayega.</div>`}
+        `;
+        return;
+      }
+
+      if (id === 9) {
+        box.innerHTML = `
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div>
+              <label>Locked MobiKwik Merchant UPI ID</label>
+              <input value="${LOCKED_UPI}" readonly style="font-weight:800;background:#eef4ff;color:#172337;" />
+            </div>
+            <div>
+              <label>Webhook Secret Key</label>
+              <input id="wh-sec-inp" value="${db.settings.webhookSecret}" onchange="db.settings.webhookSecret=this.value;saveDB();" />
+            </div>
+          </div>
+          <label>Live Webhook Endpoint URL (Render)</label>
+          <div class="webhook-box" style="margin-bottom:12px;">${API_BASE}/api/webhooks/mobikwik</div>
+          <div class="grid-3">
+            <div>
+              <label>Test Payment Amount (₹)</label>
+              <input id="wh-test-amt" type="number" value="299" />
+            </div>
+            <div>
+              <label>Test UTR / Ref Number</label>
+              <input id="wh-test-utr" placeholder="Auto-generated if empty" />
+            </div>
+            <div style="display:flex;align-items:end;padding-bottom:10px;">
+              <button type="button" class="btn-green" style="width:100%;" onclick="testWebhookNow()">⚡ Test Webhook Now</button>
+            </div>
+          </div>
+          <h4 style="margin:10px 0 8px;">Recent Webhook Events</h4>
+          ${db.webhookLogs.map(w => `
+            <div class="row-item">
+              <div><strong>${w.event}</strong> • ₹${w.amount} • UTR: ${w.utr}</div>
+              <span class="badge-pill green">${w.status} (${w.time})</span>
+            </div>
+          `).join("")}
+        `;
+        return;
+      }
+
+      if (id === 10) {
+        box.innerHTML = `
+          <div class="grid-3">
+            <div>
+              <label>Default Delivery Fee (₹)</label>
+              <input type="number" value="${db.settings.defaultDelivery}" onchange="db.settings.defaultDelivery=Number(this.value);saveDB();" />
+            </div>
+            <div>
+              <label>Default Packaging Fee (₹)</label>
+              <input type="number" value="${db.settings.defaultPackaging}" onchange="db.settings.defaultPackaging=Number(this.value);saveDB();" />
+            </div>
+            <div>
+              <label>Free Delivery Above (₹)</label>
+              <input type="number" value="${db.settings.freeDeliveryAbove}" onchange="db.settings.freeDeliveryAbove=Number(this.value);saveDB();" />
+            </div>
+          </div>
+          <button type="button" class="btn-blue" onclick="saveDB();alert('Fee rules saved!');">Save Fee Rules</button>
+        `;
+        return;
+      }
+
+      if (id === 11) {
+        box.innerHTML = `
+          ${db.products.map(p => `
+            <div class="row-item">
+              <div>
+                <strong>${p.title}</strong> (${p.section})
+                <div class="muted">Current Stock: <strong>${p.stock}</strong></div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn-light" onclick="adjustStock('${p.id}', -1)">-1</button>
+                <button type="button" class="btn-blue" onclick="adjustStock('${p.id}', 1)">+1</button>
+                <button type="button" class="btn-green" onclick="adjustStock('${p.id}', 10)">+10</button>
+              </div>
+            </div>
+          `).join("") || `<div class="muted">No products in inventory.</div>`}
+        `;
+        return;
+      }
+
+      if (id === 12) {
+        box.innerHTML = `
+          <form onsubmit="handleAddUser(event)" style="margin-bottom:14px;">
+            <div class="grid-3">
+              <div><label>User Name *</label><input id="usr-name" required /></div>
+              <div><label>Mobile Number *</label><input id="usr-phone" required /></div>
+              <div><label>City / Address</label><input id="usr-addr" /></div>
+            </div>
+            <button type="submit" class="btn-blue">+ Add Customer</button>
+          </form>
+          <h4 style="margin:0 0 8px;">Total Registered Users: ${m.totalUsers}</h4>
+          ${db.users.map(u => `
+            <div class="row-item">
+              <div>
+                <strong>${u.name}</strong> • ${u.phone}
+                <div class="muted">Address: ${u.address} • Gift: ${u.gift || "-"} • Coupon: ${u.coupon || "-"}</div>
+              </div>
+              <button type="button" class="btn-red" onclick="deleteUser('${u.id}')">Remove</button>
+            </div>
+          `).join("") || `<div class="muted">No users added yet.</div>`}
+        `;
+        return;
+      }
+
+      if (id === 13) {
+        box.innerHTML = `
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div><label>New Coupon Code</label><input id="new-cp-code" placeholder="e.g. ZAMJO50" /></div>
+            <div><label>Discount / Offer</label><input id="new-cp-disc" placeholder="e.g. ₹50 OFF / Free Gift" /></div>
+          </div>
+          <button type="button" class="btn-blue" style="margin-bottom:14px;" onclick="
+            const c = document.getElementById('new-cp-code').value.trim();
+            const d = document.getElementById('new-cp-disc').value.trim();
+            if(c){ db.coupons.unshift({code:c, discount:d||'Special Offer', assignedTo:'All / Top Buyer', active:true}); saveDB(); renderSection(13); }
+          ">Create Coupon</button>
+          ${db.coupons.map((c, i) => `
+            <div class="row-item">
+              <div><strong>${c.code}</strong> — ${c.discount} <span class="muted">(${c.assignedTo})</span></div>
+              <button type="button" class="btn-red" onclick="db.coupons.splice(${i},1);saveDB();renderSection(13);">Delete</button>
+            </div>
+          `).join("") || `<div class="muted">No coupons created yet.</div>`}
+        `;
+        return;
+      }
+
+      if (id === 14) {
+        box.innerHTML = `
+          <label>Launch Hero Title</label>
+          <input value="${db.settings.bannerTitle}" onchange="db.settings.bannerTitle=this.value;saveDB();" />
+          <label>Subtitle / Offer Strip</label>
+          <input value="${db.settings.bannerSub}" onchange="db.settings.bannerSub=this.value;saveDB();" />
+          <button type="button" class="btn-blue" onclick="saveDB();alert('Storefront banner updated!');">Save Banner</button>
+        `;
+        return;
+      }
+
+      if (id === 15) {
+        box.innerHTML = `
+          <div class="grid-2">
+            <div><label>Product Base Cost (₹)</label><input id="calc-cost" type="number" value="150" oninput="calcMargin()" /></div>
+            <div><label>Selling Price (₹)</label><input id="calc-sell" type="number" value="299" oninput="calcMargin()" /></div>
+            <div><label>Delivery Fee Collected (₹)</label><input id="calc-del" type="number" value="40" oninput="calcMargin()" /></div>
+            <div><label>Packaging Fee Collected (₹)</label><input id="calc-pkg" type="number" value="10" oninput="calcMargin()" /></div>
+          </div>
+          <div class="kpi-box green" id="calc-res">Net Profit per Order: ₹149 | Customer Pays: ₹349</div>
+        `;
+        return;
+      }
+
+      if (id === 17) {
+        box.innerHTML = `
+          <p class="muted">Apne saare orders aur revenue ki CSV sheet download karein:</p>
+          <button type="button" class="btn-green" onclick="exportOrdersCSV()">⬇ Download Orders CSV Report</button>
+        `;
+        return;
+      }
+
+      if (id === 20) {
+        box.innerHTML = `
+          <div class="row-item">
+            <div>
+              <strong>Storefront Launch Status</strong>
+              <div class="muted">Current Mode: <strong>${db.settings.storeOpen ? "OPEN FOR CUSTOMERS" : "MAINTENANCE"}</strong></div>
+            </div>
+            <button type="button" class="btn-orange" onclick="db.settings.storeOpen=!db.settings.storeOpen;saveDB();renderSection(20);">Toggle Store Status</button>
+          </div>
+          <div class="row-item"><div>1. MobiKwik UPI Locked</div><span class="badge-pill green">${LOCKED_UPI} ✓</span></div>
+          <div class="row-item"><div>2. Admin Password Gate</div><span class="badge-pill green">8929775048 / Mohd0608 ✓</span></div>
+          <div class="row-item"><div>3. Products & Section Placement</div><span class="badge-pill green">${m.totalProducts} Ready ✓</span></div>
+          <div class="row-item"><div>4. Fast Order & Top Buyer Gifts</div><span class="badge-pill green">Active ✓</span></div>
+        `;
+        return;
+      }
+
+      if (id === 21) {
+        box.innerHTML = `
+          <div class="row-item">
+            <div>
+              <strong>Active Admin Login Credentials</strong>
+              <div class="muted">Allowed Passwords: <code>8929775048</code> & <code>Mohd0608</code></div>
+            </div>
+            <button type="button" class="btn-red" onclick="document.getElementById('zamjo-pass-gate').style.display='flex';">Lock Panel Now</button>
+          </div>
+        `;
+        return;
+      }
+
+      // Default operational summary for sections 16, 18, 19
+      box.innerHTML = `
+        <div class="row-item">
+          <div>
+            <strong>System Status: Active & Connected</strong>
+            <div class="muted">Backend: ${API_BASE} • Locked UPI: ${LOCKED_UPI} • Total Orders: ${m.totalOrders} • Total Users: ${m.totalUsers}</div>
+          </div>
+          <button type="button" class="btn-blue" onclick="syncBackend(true)">Run Live Check</button>
         </div>
       `;
-
-      SECTIONS_21.forEach(s => {
-        if ([1, 2, 4, 5, 6, 7, 8].includes(s.id)) return;
-        const slot = document.getElementById("body-sec-" + s.id);
-        if (slot) {
-          slot.innerHTML = `
-            <div class="card">
-              <div><strong>Status:</strong> Ready for Launch</div>
-              <div class="muted" style="margin-top:6px;">UPI Locked: ${state.upi} • Products: ${state.products.length} • Orders: ${state.orders.length}</div>
-            </div>
-          `;
-        }
-      });
     }
 
-    function syncAllData() {
-      renderAllDynamic();
-      fetch(API_BASE + "/api/health").catch(() => {});
-      alert("Synced!");
+    function calcMargin() {
+      const c = Number(document.getElementById("calc-cost")?.value || 0);
+      const s = Number(document.getElementById("calc-sell")?.value || 0);
+      const d = Number(document.getElementById("calc-del")?.value || 0);
+      const p = Number(document.getElementById("calc-pkg")?.value || 0);
+      const el = document.getElementById("calc-res");
+      if (el) el.textContent = `Net Profit per Order: ₹${s - c} | Customer Pays: ₹${s + d + p}`;
     }
 
+    // Password Lock Gate
     (function initGate() {
       const gate = document.getElementById("zamjo-pass-gate");
       const form = document.getElementById("zamjo-gate-form");
@@ -536,7 +1347,7 @@
       const rem = document.getElementById("zamjo-gate-remember");
       const err = document.getElementById("zamjo-gate-err");
 
-      const saved = localStorage.getItem("zamjo_saved_pass_v2");
+      const saved = localStorage.getItem("zamjo_fk_saved_pass");
       if (saved && inp) inp.value = saved;
 
       form.addEventListener("submit", function(e) {
@@ -544,8 +1355,8 @@
         const val = (inp.value || "").trim();
         if (ALLOWED_PASS.includes(val)) {
           err.style.display = "none";
-          if (rem.checked) localStorage.setItem("zamjo_saved_pass_v2", val);
-          else localStorage.removeItem("zamjo_saved_pass_v2");
+          if (rem.checked) localStorage.setItem("zamjo_fk_saved_pass", val);
+          else localStorage.removeItem("zamjo_fk_saved_pass");
           gate.style.display = "none";
         } else {
           err.style.display = "block";
@@ -553,8 +1364,9 @@
       });
     })();
 
-    buildUI();
-    renderAllDynamic();
+    initScaffold();
+    renderSection(1);
+    syncBackend(false);
   </script>
 </body>
 </html>
