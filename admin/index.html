@@ -464,5 +464,126 @@ window.addEventListener("DOMContentLoaded", function() {
 })();
 </script>
 
+
+<!-- ZAMJO_FORCE_SECTIONS_V3_START -->
+<style id="zamjo-force-sec-style">
+  .zamjo-force-open {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  .zamjo-force-hide {
+    display: none !important;
+  }
+</style>
+<script>
+(function() {
+  function getAllSections() {
+    const byId = Array.from(document.querySelectorAll("[id^="panel-"], [id^="sec-"], section[id]"));
+    const byClass = Array.from(document.querySelectorAll(".section, .sec, .tab-content, .admin-section, .page-section"));
+    const merged = Array.from(new Set([...byId, ...byClass]));
+    return merged.filter(el => el && el.id !== "zamjo-pass-gate" && !el.closest("#zamjo-pass-gate"));
+  }
+
+  function showSectionByKey(rawKey) {
+    const key = String(rawKey || "").replace(/^#/, "").trim();
+    if (!key) return false;
+
+    const secs = getAllSections();
+    let matched = null;
+
+    const candidates = [
+      key,
+      key.startsWith("panel-") ? key : "panel-" + key,
+      key.replace(/^panel-/, "")
+    ];
+
+    for (const c of candidates) {
+      const el = document.getElementById(c);
+      if (el) {
+        matched = el;
+        break;
+      }
+    }
+
+    if (!matched) {
+      matched = secs.find(s =>
+        (s.dataset && (s.dataset.section === key || s.dataset.tab === key || s.dataset.panel === key)) ||
+        (s.getAttribute("data-section") === key)
+      ) || null;
+    }
+
+    if (!matched && /^\d+$/.test(key)) {
+      const idx = parseInt(key, 10) - 1;
+      if (idx >= 0 && secs[idx]) matched = secs[idx];
+    }
+
+    if (!matched) return false;
+
+    secs.forEach(s => {
+      s.classList.remove("active", "show", "open", "zamjo-force-open");
+      if (s !== matched) {
+        s.classList.add("hidden", "zamjo-force-hide");
+        s.style.display = "none";
+      }
+    });
+
+    matched.classList.remove("hidden", "zamjo-force-hide");
+    matched.classList.add("active", "show", "open", "zamjo-force-open");
+    matched.style.display = "block";
+    matched.scrollIntoView({ behavior: "smooth", block: "start" });
+
+    // Close mobile drawer if open
+    const drawer = document.getElementById("sidebar") || document.getElementById("drawer") || document.querySelector(".sidebar, aside, .nav-drawer, #sideNav");
+    if (drawer) {
+      drawer.classList.remove("open", "active", "show");
+      if (window.innerWidth < 900) drawer.style.display = "none";
+    }
+    return true;
+  }
+
+  window.forceOpenSection = showSectionByKey;
+
+  document.addEventListener("click", function(e) {
+    if (e.target && e.target.closest("#zamjo-pass-gate")) return;
+    const item = e.target.closest("button, a, li, div[onclick], [data-section], [data-tab], [data-panel], .nav-item, .sidebar-link, .menu-item");
+    if (!item) return;
+
+    const rawAttr = item.getAttribute("data-section") || item.getAttribute("data-tab") || item.getAttribute("data-panel") || item.getAttribute("href") || "";
+    const onclickStr = item.getAttribute("onclick") || "";
+
+    let key = "";
+    if (rawAttr && rawAttr !== "#" && rawAttr !== "javascript:void(0)") {
+      key = rawAttr.replace(/^#/, "");
+    } else if (onclickStr) {
+      const m = onclickStr.match(/(?:openSection|showSection|switchSection|setSection|selectSection|goSection)\s*\(\s*['"]?([^)'"]+)['"]?\s*\)/i);
+      if (m && m[1]) key = m[1];
+    }
+
+    if (!key) {
+      // Match section heading text like "1. Main Dashboard" or "Password"
+      const label = (item.innerText || item.textContent || "").trim().toLowerCase();
+      if (label && label.length > 1 && label.length < 70) {
+        const secs = getAllSections();
+        const found = secs.find(s => {
+          const h = s.querySelector("h1, h2, h3, h4, .sec-title, .section-title");
+          const hText = (h ? h.innerText : s.innerText || "").trim().toLowerCase();
+          return hText.startsWith(label) || hText.includes(label);
+        });
+        if (found && found.id) key = found.id;
+      }
+    }
+
+    if (key) {
+      const opened = showSectionByKey(key);
+      if (opened) {
+        e.preventDefault();
+      }
+    }
+  }, true);
+})();
+</script>
+<!-- ZAMJO_FORCE_SECTIONS_V3_END -->
+
 </body>
 </html>
