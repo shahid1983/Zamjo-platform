@@ -693,5 +693,129 @@ window.addEventListener("DOMContentLoaded", function() {
 </script>
 <!-- ZAMJO_SEC_EXACT_V4_END -->
 
+
+<!-- ZAMJO_OPEN_SEC_FINAL_V5_START -->
+<style id="zamjo-final-v5-css">
+  #drawer.open, #drawer.active, #drawer.show {
+    display: block !important;
+    transform: translateX(0) !important;
+  }
+  #drawerBg.open, #drawerBg.active, #drawerBg.show {
+    display: block !important;
+  }
+  .sec { display: none; }
+  .sec.active { display: block !important; }
+  #panel-password.zamjo-pw-open { display: block !important; }
+</style>
+<script>
+(function() {
+  window.toggleDrawer = function(forceState) {
+    const drawer = document.getElementById("drawer") || document.querySelector(".drawer, aside, .sidebar");
+    const bg = document.getElementById("drawerBg") || document.querySelector(".drawer-backdrop");
+    if (!drawer) return;
+    const isOpen = drawer.classList.contains("open") || drawer.classList.contains("active");
+    const nextState = typeof forceState === "boolean" ? forceState : !isOpen;
+    if (nextState) {
+      drawer.style.display = "block";
+      drawer.classList.add("open", "active", "show");
+      if (bg) { bg.style.display = "block"; bg.classList.add("open", "active", "show"); }
+    } else {
+      drawer.classList.remove("open", "active", "show");
+      if (bg) bg.classList.remove("open", "active", "show");
+      if (window.innerWidth < 900) drawer.style.display = "none";
+      if (bg) bg.style.display = "none";
+    }
+  };
+
+  window.openSec = function(numOrKey) {
+    const secs = Array.from(document.querySelectorAll(".sec"));
+    const pwPanel = document.getElementById("panel-password");
+    const keyStr = String(numOrKey ?? "").replace(/^#/, "").trim();
+
+    if (keyStr === "password" || keyStr === "panel-password") {
+      secs.forEach(s => { s.classList.remove("active"); s.style.display = "none"; });
+      if (pwPanel) {
+        pwPanel.classList.add("zamjo-pw-open");
+        pwPanel.style.display = "block";
+        pwPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      window.toggleDrawer(false);
+      return true;
+    }
+
+    let target = null;
+    if (/^\d+$/.test(keyStr)) {
+      target = document.getElementById("sec-" + keyStr) || secs[parseInt(keyStr, 10) - 1] || null;
+    } else {
+      target = document.getElementById(keyStr) || document.getElementById("sec-" + keyStr) || null;
+    }
+
+    if (!target && secs.length) {
+      target = secs[0];
+    }
+
+    if (pwPanel) {
+      pwPanel.classList.remove("zamjo-pw-open");
+      pwPanel.style.display = "none";
+    }
+    secs.forEach(s => {
+      s.classList.remove("active");
+      s.style.display = "none";
+    });
+    if (target) {
+      target.classList.add("active");
+      target.style.display = "block";
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    window.toggleDrawer(false);
+    return true;
+  };
+
+  window.openSection = window.openSec;
+
+  function populateDrawerIfEmpty() {
+    const list = document.getElementById("drawerList");
+    if (!list) return;
+    if (list.children.length > 0) return;
+    const secs = Array.from(document.querySelectorAll(".sec"));
+    secs.forEach((s, idx) => {
+      const h = s.querySelector("h1, h2, h3, h4");
+      const title = (h && h.innerText ? h.innerText.trim() : ("Section " + (idx + 1)));
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "drawer-item btn";
+      b.style.cssText = "display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;";
+      b.textContent = title;
+      b.onclick = function() { window.openSec(idx + 1); };
+      list.appendChild(b);
+    });
+    const pwBtn = document.createElement("button");
+    pwBtn.type = "button";
+    pwBtn.className = "drawer-item btn";
+    pwBtn.style.cssText = "display:block;width:100%;text-align:left;margin:10px 0;padding:10px 12px;";
+    pwBtn.textContent = "Password & Webhook";
+    pwBtn.onclick = function() { window.openSec("password"); };
+    list.appendChild(pwBtn);
+  }
+
+  document.addEventListener("DOMContentLoaded", populateDrawerIfEmpty);
+  setTimeout(populateDrawerIfEmpty, 600);
+
+  document.addEventListener("click", function(e) {
+    if (e.target && e.target.closest("#zamjo-pass-gate")) return;
+    const btn = e.target.closest("button, a, [role=button], .menu-btn");
+    if (!btn) return;
+    const txt = (btn.innerText || btn.textContent || "").trim();
+    if (txt === "☰" || btn.matches(".menu-btn, .hamburger, #menuBtn, #hamburger")) {
+      if (!btn.getAttribute("onclick")) {
+        e.preventDefault();
+        window.toggleDrawer();
+      }
+    }
+  }, true);
+})();
+</script>
+<!-- ZAMJO_OPEN_SEC_FINAL_V5_END -->
+
 </body>
 </html>
