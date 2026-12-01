@@ -14,6 +14,35 @@ const path = require('path');
 
 
 const app = express();
+app.use(express.json({limit: "10mb"}));
+// ZAMJO_ALL_IN_ONE_200
+const zamjoAllInOneOrders = [];
+app.use((req, res, next) => {
+  const pathOnly = (req.originalUrl || req.url || "").split("?")[0];
+  if (pathOnly === "/api/customer/orders" && req.method === "POST") {
+    const b = req.body || {};
+    const ord = {
+      id: "ZMJ-" + Date.now().toString().slice(-5),
+      customer_name: String(b.customer_name || "Customer"),
+      phone: String(b.phone || "N/A"),
+      address: String(b.address || "-"),
+      product_name: String(b.product_name || "ZAMJO Order"),
+      qty: Math.max(1, Number(b.qty || 1)),
+      total_amount: Number(b.total_amount || 299),
+      status: "Pending",
+      delivery_date: String(b.delivery_date || "2026-12-06"),
+      is_late: false,
+      created_at: new Date().toISOString()
+    };
+    zamjoAllInOneOrders.unshift(ord);
+    return res.status(200).json({ ok: true, order: ord, orders: zamjoAllInOneOrders });
+  }
+  if (pathOnly === "/api/customer/orders" && req.method === "GET") {
+    return res.status(200).json({ ok: true, orders: zamjoAllInOneOrders });
+  }
+  return next();
+});
+
 // ZAMJO_FIRST_MW_200
 const zamjo2UsersOrders=[];
 app.use(express.json({limit:"10mb"}));
