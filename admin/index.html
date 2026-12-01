@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZAMJO Seller Hub</title>
+  <title>ZAMJO Seller Hub — Connected Backend</title>
   <style>
     :root {
       --fk-blue: #2874f0;
@@ -80,7 +80,7 @@
     .kpi-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
     .kpi-val { font-size: 22px; font-weight: 800; margin-top: 4px; color: var(--fk-dark); }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; }
     .row-item {
       border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px;
       background: #fafbfc; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
@@ -96,6 +96,8 @@
     .quick-chip { white-space: nowrap; background: #fff; border: 1px solid #d4d9e2; color: var(--fk-dark); padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
     .quick-chip.active { background: var(--fk-blue); color: #fff; border-color: var(--fk-blue); }
     .webhook-box { background: #172337; color: #e2e8f0; padding: 12px; border-radius: 8px; font-family: monospace; font-size: 12px; word-break: break-all; }
+    .conn-bar { background: #e6f6ec; color: #166534; border: 1px solid #bbf7d0; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .conn-bar.err { background: #ffeaea; color: #991b1b; border-color: #fecaca; }
   </style>
 </head>
 <body>
@@ -116,10 +118,10 @@
   <header class="topbar">
     <div style="display:flex;align-items:center;gap:10px;">
       <button type="button" id="menu-toggle-btn" class="btn-light" style="padding:7px 11px;font-size:16px;">☰</button>
-      <div class="brand">ZAMJO <span class="brand-tag">SELLER HUB • 21 SECTIONS</span></div>
+      <div class="brand">ZAMJO <span class="brand-tag">LIVE BACKEND • 21 SECTIONS</span></div>
     </div>
     <div style="display:flex;gap:8px;">
-      <button type="button" id="top-sync-btn" class="btn-yellow">↻ Sync</button>
+      <button type="button" id="top-sync-btn" class="btn-yellow">↻ Sync Live</button>
       <button type="button" id="top-store-btn" class="btn-orange">Store ↗</button>
     </div>
   </header>
@@ -134,6 +136,7 @@
   </aside>
 
   <main class="main">
+    <div id="connStatusBar" class="conn-bar">Connecting to Render Backend (zamjo-platform.onrender.com)...</div>
     <div class="quick-strip" id="quickStrip"></div>
     <div id="sectionsContainer"></div>
   </main>
@@ -145,7 +148,7 @@
 
     function getAuthCreds() {
       try {
-        var raw = localStorage.getItem("zamjo_fk_creds_v8");
+        var raw = localStorage.getItem("zamjo_fk_creds_v9");
         if (raw) {
           var parsed = JSON.parse(raw);
           if (parsed && parsed.number && parsed.password) return parsed;
@@ -155,7 +158,7 @@
     }
 
     function setAuthCreds(number, password) {
-      localStorage.setItem("zamjo_fk_creds_v8", JSON.stringify({ number: number, password: password }));
+      localStorage.setItem("zamjo_fk_creds_v9", JSON.stringify({ number: number, password: password }));
     }
 
     function unlockSellerHub() {
@@ -169,33 +172,34 @@
       if (enteredNum === creds.number && enteredPass === creds.password) {
         if (errEl) errEl.style.display = "none";
         if (gateEl) gateEl.style.display = "none";
+        syncAllFromBackend(false);
       } else if (errEl) {
         errEl.style.display = "block";
       }
     }
 
     var SECTIONS_21 = [
-      { id: 1,  title: "1. Business Overview Dashboard", sub: "Total Users, Total Orders, Total Revenue, Net Profit, Late/Shipped Alerts" },
-      { id: 2,  title: "2. Add & Manage Products", sub: "Multiple photos/URLs, Delivery Fee, Packaging Fee, Stock, Sale tag & direct Section selector" },
-      { id: 3,  title: "3. Section & Storefront Placement", sub: "Move or assign any product straight into storefront sections without typing categories" },
-      { id: 4,  title: "4. Flash & Limited Stock Sale", sub: "Manage budget sale deals, discount prices & exact remaining stock count" },
-      { id: 5,  title: "5. Order Management & Fast Dispatch", sub: "Shipped status, Late alert, Expected Delivery Date, fast order push & delete" },
-      { id: 6,  title: "6. Shipping & Courier Tracking", sub: "Assign courier partner, AWB tracking number, late check & delivery date" },
-      { id: 7,  title: "7. Cancellation & Refund Manager", sub: "Manage cancelled orders, reason logs, refund status & stock restore" },
-      { id: 8,  title: "8. Top Buyers & Gifts / Coupons", sub: "Auto-ranked highest buyers — send personal gifts or custom coupon codes" },
-      { id: 9,  title: "9. MobiKwik UPI & Payment Webhook", sub: "Locked UPI 9873958438@mbk, live webhook endpoint, test trigger & payment logs" },
-      { id: 10, title: "10. Delivery & Packaging Fee Settings", sub: "Configure default delivery fee, packaging charges & free-delivery threshold" },
-      { id: 11, title: "11. Inventory & Low Stock Control", sub: "Quickly update stock quantities (+10 / -1) and spot out-of-stock products" },
-      { id: 12, title: "12. Registered Users & Customers", sub: "Add, edit, block or view all customers, phone numbers, addresses & spend" },
-      { id: 13, title: "13. Coupon & Promo Code Manager", sub: "Create active discount coupons for sales and top buyer rewards" },
-      { id: 14, title: "14. Storefront Hero Banner & Ticker", sub: "Update launch announcement banner, offer strip & store tagline" },
-      { id: 15, title: "15. Profit & Margin Calculator", sub: "Calculate selling price minus base cost, delivery fee & packaging fee" },
-      { id: 16, title: "16. Return & Replacement Requests", sub: "Approve or reject customer return/replacement tickets" },
-      { id: 17, title: "17. Sales & Order Reports (CSV)", sub: "Download orders & products summary or inspect daily totals" },
-      { id: 18, title: "18. Anti-Spam & Order Protection", sub: "Block fake/duplicate numbers & view security filter status" },
-      { id: 19, title: "19. Backend & Webhook Health", sub: "Live ping to Render server, database sync & webhook status" },
-      { id: 20, title: "20. 12:00 AM Launch Control", sub: "Store Open/Maintenance toggle & final launch readiness checklist" },
-      { id: 21, title: "21. Change Number & Password", sub: "Dedicated section to change Number & Password anytime and lock panel" }
+      { id: 1,  title: "1. Business Overview Dashboard", sub: "Live Users, Live Orders, Revenue, Net Profit, Shipped & Late Alerts" },
+      { id: 2,  title: "2. Add & Manage Products", sub: "Multi-photo upload (compressed), Delivery Fee, Packaging Fee, Stock, Min Qty & Section" },
+      { id: 3,  title: "3. Section & Storefront Placement", sub: "Assign any live product directly into storefront sections" },
+      { id: 4,  title: "4. Flash & Limited Stock Sale", sub: "Manage budget sale deals & exact remaining stock count" },
+      { id: 5,  title: "5. Order Management (Live Orders)", sub: "All customer orders from storefront + 1-click Shipped, Delivered, Late, Delivery Date & Delete" },
+      { id: 6,  title: "6. Shipping & Courier Tracking", sub: "Assign courier partner, AWB tracking number & delivery date" },
+      { id: 7,  title: "7. Cancellation & Refund Manager", sub: "Manage cancelled orders & stock restore" },
+      { id: 8,  title: "8. Top Buyers & Gifts / Coupons", sub: "Auto-ranked highest buyers — assign personal gifts or coupons" },
+      { id: 9,  title: "9. MobiKwik UPI & Payment Webhook", sub: "Locked UPI 9873958438@mbk, live webhook endpoint & payment logs" },
+      { id: 10, title: "10. Delivery & Packaging Fee Settings", sub: "Default delivery fee, packaging fee & free-delivery threshold" },
+      { id: 11, title: "11. Inventory & Low Stock Control", sub: "Quickly update stock quantities (+10 / -1)" },
+      { id: 12, title: "12. Registered Users & Customers", sub: "Live customer list synced from orders & users" },
+      { id: 13, title: "13. Coupon & Promo Code Manager", sub: "Create active discount coupons" },
+      { id: 14, title: "14. Storefront Hero Banner & Ticker", sub: "Update launch announcement banner" },
+      { id: 15, title: "15. Profit & Margin Calculator", sub: "Calculate profit after base cost, delivery & packaging fee" },
+      { id: 16, title: "16. Return & Replacement Requests", sub: "Manage return/replacement requests" },
+      { id: 17, title: "17. Sales & Order Reports (CSV)", sub: "Download orders CSV report" },
+      { id: 18, title: "18. Anti-Spam & Order Protection", sub: "Security filter status" },
+      { id: 19, title: "19. Backend & Webhook Health", sub: "Live Render backend connection status" },
+      { id: 20, title: "20. 12:00 AM Launch Control", sub: "Final launch verification" },
+      { id: 21, title: "21. Change Number & Password", sub: "Change Admin Number & Password anytime" }
     ];
 
     var STORE_SECTIONS = [
@@ -208,12 +212,12 @@
     }
 
     var db = {
-      products: loadJSON("zamjo_fk_products_v8", []),
-      orders: loadJSON("zamjo_fk_orders_v8", []),
-      users: loadJSON("zamjo_fk_users_v8", []),
-      coupons: loadJSON("zamjo_fk_coupons_v8", []),
-      webhookLogs: loadJSON("zamjo_fk_wh_logs_v8", [{ time: "Ready", event: "WEBHOOK_READY", amount: 0, utr: "9873958438@mbk", status: "LISTENING" }]),
-      settings: loadJSON("zamjo_fk_settings_v8", {
+      products: loadJSON("zamjo_fk_products_v9", []),
+      orders: loadJSON("zamjo_fk_orders_v9", []),
+      users: loadJSON("zamjo_fk_users_v9", []),
+      coupons: loadJSON("zamjo_fk_coupons_v9", []),
+      webhookLogs: loadJSON("zamjo_fk_wh_logs_v9", [{ time: "Ready", event: "WEBHOOK_READY", amount: 0, utr: "9873958438@mbk", status: "LISTENING" }]),
+      settings: loadJSON("zamjo_fk_settings_v9", {
         defaultDelivery: 40, defaultPackaging: 10, freeDeliveryAbove: 499,
         bannerTitle: "ZAMJO GRAND LAUNCH SALE IS LIVE!", bannerSub: "Fast Dispatch • Prepaid UPI • Top Buyers Get Exclusive Gifts",
         storeOpen: true, webhookSecret: "zamjo_mbk_live_2026"
@@ -222,12 +226,142 @@
     };
 
     function saveDB() {
-      localStorage.setItem("zamjo_fk_products_v8", JSON.stringify(db.products));
-      localStorage.setItem("zamjo_fk_orders_v8", JSON.stringify(db.orders));
-      localStorage.setItem("zamjo_fk_users_v8", JSON.stringify(db.users));
-      localStorage.setItem("zamjo_fk_coupons_v8", JSON.stringify(db.coupons));
-      localStorage.setItem("zamjo_fk_wh_logs_v8", JSON.stringify(db.webhookLogs));
-      localStorage.setItem("zamjo_fk_settings_v8", JSON.stringify(db.settings));
+      try {
+        localStorage.setItem("zamjo_fk_products_v9", JSON.stringify(db.products));
+        localStorage.setItem("zamjo_fk_orders_v9", JSON.stringify(db.orders));
+        localStorage.setItem("zamjo_fk_users_v9", JSON.stringify(db.users));
+        localStorage.setItem("zamjo_fk_coupons_v9", JSON.stringify(db.coupons));
+        localStorage.setItem("zamjo_fk_wh_logs_v9", JSON.stringify(db.webhookLogs));
+        localStorage.setItem("zamjo_fk_settings_v9", JSON.stringify(db.settings));
+      } catch (e) {
+        console.warn("Storage warning:", e);
+      }
+    }
+
+    function getAdminHeaders() {
+      var creds = getAuthCreds();
+      return {
+        "Content-Type": "application/json",
+        "x-admin-password": creds.password,
+        "x-admin-number": creds.number,
+        "Authorization": "Bearer " + creds.password
+      };
+    }
+
+    async function apiTry(paths, options) {
+      for (var i = 0; i < paths.length; i++) {
+        try {
+          var res = await fetch(API_BASE + paths[i], options);
+          if (res && res.ok) {
+            return await res.json().catch(function() { return { ok: true }; });
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    function normalizeProduct(raw, idx) {
+      var imgs = [];
+      if (Array.isArray(raw.images)) imgs = raw.images.filter(Boolean);
+      else if (typeof raw.images === "string" && raw.images.trim()) {
+        try { imgs = JSON.parse(raw.images); } catch (e) { imgs = raw.images.split(",").map(function(s) { return s.trim(); }).filter(Boolean); }
+      }
+      if (!imgs.length && (raw.image_url || raw.image)) imgs = [raw.image_url || raw.image];
+      return {
+        id: String(raw.id || raw._id || ("PRD-" + idx)),
+        title: raw.title || raw.name || "ZAMJO Product",
+        baseCost: Number(raw.base_cost || raw.baseCost || 0),
+        price: Number(raw.price || raw.selling_price || 0),
+        deliveryFee: Number(raw.delivery_fee !== undefined ? raw.delivery_fee : (raw.deliveryFee || 0)),
+        packagingFee: Number(raw.packaging_fee !== undefined ? raw.packaging_fee : (raw.packagingFee || 0)),
+        stock: Number(raw.stock !== undefined ? raw.stock : 10),
+        minQty: Math.max(1, Number(raw.min_qty || raw.minQty || raw.moq || 1)),
+        section: raw.section || raw.category || "Trending Deals",
+        isSale: Boolean(raw.is_sale || raw.isSale),
+        images: imgs
+      };
+    }
+
+    function normalizeOrder(raw, idx) {
+      var itemsText = raw.itemTitle || raw.product_name || raw.title || "";
+      if (!itemsText && Array.isArray(raw.items)) {
+        itemsText = raw.items.map(function(it) { return (it.title || it.name || "Item") + " x" + (it.qty || it.quantity || 1); }).join(", ");
+      }
+      return {
+        id: String(raw.id || raw.order_id || raw._id || ("ZMJ-" + idx)),
+        buyerName: raw.buyerName || raw.customer_name || raw.user_name || raw.name || "Customer",
+        phone: raw.phone || raw.customer_phone || raw.mobile || "N/A",
+        address: raw.address || raw.shipping_address || raw.delivery_address || "-",
+        itemTitle: itemsText || "Storefront Order",
+        qty: Number(raw.qty || raw.quantity || 1),
+        totalAmount: Number(raw.totalAmount || raw.total_amount || raw.amount || raw.total || 0),
+        deliveryFee: Number(raw.deliveryFee || raw.delivery_fee || 0),
+        packagingFee: Number(raw.packagingFee || raw.packaging_fee || 0),
+        netProfit: Number(raw.netProfit || raw.profit || 0),
+        status: raw.status || "Pending",
+        deliveryDate: raw.deliveryDate || raw.delivery_date || raw.expected_delivery || getDefaultDeliveryDate(4),
+        isLateManual: Boolean(raw.isLateManual || raw.is_late),
+        courier: raw.courier || raw.courier_name || "Delhivery",
+        awb: raw.awb || raw.tracking_id || ("AWB" + String(raw.id || idx).slice(-5))
+      };
+    }
+
+    async function syncAllFromBackend(showToast) {
+      var bar = document.getElementById("connStatusBar");
+      if (bar) {
+        bar.className = "conn-bar";
+        bar.textContent = "Syncing live products, orders & users from Render backend...";
+      }
+
+      var prodData = await apiTry(["/api/products", "/api/admin/products"], { headers: getAdminHeaders() });
+      var ordData = await apiTry(["/api/admin/orders", "/api/orders"], { headers: getAdminHeaders() });
+      var usrData = await apiTry(["/api/admin/users", "/api/users"], { headers: getAdminHeaders() });
+
+      var connected = Boolean(prodData || ordData || usrData);
+
+      if (prodData) {
+        var pList = Array.isArray(prodData) ? prodData : (prodData.products || prodData.data || []);
+        if (pList.length) {
+          db.products = pList.map(normalizeProduct);
+        }
+      }
+
+      if (ordData) {
+        var oList = Array.isArray(ordData) ? ordData : (ordData.orders || ordData.data || []);
+        if (oList.length) {
+          db.orders = oList.map(normalizeOrder);
+        }
+      }
+
+      if (usrData) {
+        var uList = Array.isArray(usrData) ? usrData : (usrData.users || usrData.data || []);
+        if (uList.length) {
+          db.users = uList.map(function(u, i) {
+            return {
+              id: String(u.id || ("USR-" + i)),
+              name: u.name || u.full_name || "Customer",
+              phone: u.phone || u.mobile || "N/A",
+              address: u.address || "-",
+              gift: u.gift || "",
+              coupon: u.coupon || ""
+            };
+          });
+        }
+      }
+
+      saveDB();
+      renderSection(db.activeSec);
+
+      if (bar) {
+        if (connected) {
+          bar.className = "conn-bar";
+          bar.innerHTML = "<span>● Connected to Render Backend</span><span>Products: " + db.products.length + " | Orders: " + db.orders.length + "</span>";
+        } else {
+          bar.className = "conn-bar err";
+          bar.textContent = "Backend waking up on Render — tap Sync Live in 10s (Local mode active)";
+        }
+      }
+      if (showToast) alert(connected ? "Live Backend Synced! Orders: " + db.orders.length + ", Products: " + db.products.length : "Render server abhi start ho raha hai, 10 second baad dubara Sync dabayein.");
     }
 
     function getDefaultDeliveryDate(daysAhead) {
@@ -300,22 +434,72 @@
       }).join("");
     }
 
-    function readFilesAsDataUrls(fileList) {
+    // Compress phone gallery photos cleanly so all selected files convert reliably
+    function compressImageFiles(fileList) {
       var files = Array.from(fileList || []);
       return Promise.all(files.map(function(file) {
         return new Promise(function(resolve) {
           var reader = new FileReader();
-          reader.onload = function(ev) { resolve(String(ev.target.result || "")); };
+          reader.onload = function(ev) {
+            var img = new Image();
+            img.onload = function() {
+              try {
+                var maxW = 700;
+                var scale = img.width > maxW ? (maxW / img.width) : 1;
+                var canvas = document.createElement("canvas");
+                canvas.width = Math.round(img.width * scale);
+                canvas.height = Math.round(img.height * scale);
+                var ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                resolve(canvas.toDataURL("image/jpeg", 0.72));
+              } catch (err) {
+                resolve(String(ev.target.result || ""));
+              }
+            };
+            img.onerror = function() { resolve(String(ev.target.result || "")); };
+            img.src = String(ev.target.result || "");
+          };
           reader.onerror = function() { resolve(""); };
           reader.readAsDataURL(file);
         });
       }));
     }
 
+    async function pushOrderStatusToBackend(o) {
+      var payload = {
+        status: o.status,
+        delivery_date: o.deliveryDate,
+        deliveryDate: o.deliveryDate,
+        courier: o.courier,
+        awb: o.awb,
+        is_late: Boolean(o.isLateManual)
+      };
+      await apiTry([
+        "/api/admin/orders/" + encodeURIComponent(o.id),
+        "/api/orders/" + encodeURIComponent(o.id),
+        "/api/admin/orders/" + encodeURIComponent(o.id) + "/status"
+      ], {
+        method: "PUT",
+        headers: getAdminHeaders(),
+        body: JSON.stringify(payload)
+      });
+      await apiTry([
+        "/api/admin/orders/" + encodeURIComponent(o.id),
+        "/api/orders/" + encodeURIComponent(o.id)
+      ], {
+        method: "PATCH",
+        headers: getAdminHeaders(),
+        body: JSON.stringify(payload)
+      });
+    }
+
     function renderOrderCard(o) {
       var shipped = isOrderShipped(o);
+      var delivered = o.status === "Delivered";
       var late = isOrderLate(o);
-      var shipBadge = shipped ? '<span class="badge-pill green">SHIPPED ✓</span>' : (o.status === "Cancelled" ? '<span class="badge-pill red">CANCELLED</span>' : '<span class="badge-pill">NOT SHIPPED</span>');
+      var shipBadge = delivered
+        ? '<span class="badge-pill green">DELIVERED ✓</span>'
+        : (shipped ? '<span class="badge-pill green">SHIPPED ✓</span>' : (o.status === "Cancelled" ? '<span class="badge-pill red">CANCELLED</span>' : '<span class="badge-pill">NOT SHIPPED</span>'));
       var lateBadge = late ? '<span class="badge-pill late">⚠ LATE ORDER</span>' : '<span class="badge-pill green">ON TIME</span>';
       return (
         '<div class="row-item">' +
@@ -326,8 +510,9 @@
             '<div class="muted">Address: ' + o.address + '</div>' +
           '</div>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-            '<button type="button" class="btn-blue" data-ord-ship="' + o.id + '">Mark Shipped</button>' +
-            '<button type="button" class="btn-green" data-ord-awb="' + o.id + '">Ship / Date / AWB</button>' +
+            '<button type="button" class="btn-blue" data-ord-ship="' + o.id + '">1-Click Shipped</button>' +
+            '<button type="button" class="btn-green" data-ord-deliv="' + o.id + '">1-Click Delivered</button>' +
+            '<button type="button" class="btn-light" data-ord-awb="' + o.id + '">Courier / AWB</button>' +
             '<button type="button" class="btn-yellow" data-ord-date="' + o.id + '">Delivery Date</button>' +
             '<button type="button" class="btn-dark" data-ord-late="' + o.id + '">' + (late ? 'Unmark Late' : 'Mark Late') + '</button>' +
             '<button type="button" class="btn-light" data-ord-cancel="' + o.id + '">Cancel</button>' +
@@ -350,11 +535,15 @@
         addPrdBtn.addEventListener("click", async function() {
           var title = (document.getElementById("prd-title").value || "").trim();
           if (!title) return alert("Product Name likhein!");
-          var rawUrls = (document.getElementById("prd-imgs").value || "").split(/[\n,]+/).map(function(u) { return u.trim(); }).filter(Boolean);
+          addPrdBtn.disabled = true;
+          addPrdBtn.textContent = "Uploading & Saving...";
+          var rawUrls = (document.getElementById("prd-imgs").value || "").split(/[
+,]+/).map(function(u) { return u.trim(); }).filter(Boolean);
           var fileInput = document.getElementById("prd-img-files");
-          var uploadedImgs = (fileInput && fileInput.files && fileInput.files.length) ? (await readFilesAsDataUrls(fileInput.files)).filter(Boolean) : [];
+          var uploadedImgs = (fileInput && fileInput.files && fileInput.files.length) ? (await compressImageFiles(fileInput.files)).filter(Boolean) : [];
           var images = rawUrls.concat(uploadedImgs);
-          db.products.unshift({
+
+          var prod = {
             id: "PRD-" + Date.now().toString().slice(-6),
             title: title,
             baseCost: Number(document.getElementById("prd-cost").value || 0),
@@ -362,13 +551,38 @@
             deliveryFee: Number(document.getElementById("prd-del").value || 0),
             packagingFee: Number(document.getElementById("prd-pkg").value || 0),
             stock: Number(document.getElementById("prd-stock").value || 0),
+            minQty: Math.max(1, Number(document.getElementById("prd-minq").value || 1)),
             section: document.getElementById("prd-sec").value,
             isSale: Boolean(document.getElementById("prd-sale").checked),
             images: images
-          });
+          };
+
+          db.products.unshift(prod);
           saveDB();
+
+          await apiTry(["/api/admin/products", "/api/products"], {
+            method: "POST",
+            headers: getAdminHeaders(),
+            body: JSON.stringify({
+              title: prod.title,
+              name: prod.title,
+              price: prod.price,
+              base_cost: prod.baseCost,
+              delivery_fee: prod.deliveryFee,
+              packaging_fee: prod.packagingFee,
+              stock: prod.stock,
+              min_qty: prod.minQty,
+              moq: prod.minQty,
+              section: prod.section,
+              category: prod.section,
+              is_sale: prod.isSale,
+              images: prod.images,
+              image_url: prod.images[0] || ""
+            })
+          });
+
           renderSection(2);
-          alert("Product (" + images.length + " photos) add ho gaya!");
+          alert("Product (" + images.length + " photos, Min Qty: " + prod.minQty + ") live publish ho gaya!");
         });
       }
 
@@ -389,10 +603,14 @@
       });
 
       box.querySelectorAll("[data-prd-del]").forEach(function(b) {
-        b.addEventListener("click", function() {
+        b.addEventListener("click", async function() {
           var pid = b.getAttribute("data-prd-del");
           db.products = db.products.filter(function(x) { return x.id !== pid; });
           saveDB();
+          await apiTry(["/api/admin/products/" + encodeURIComponent(pid), "/api/products/" + encodeURIComponent(pid)], {
+            method: "DELETE",
+            headers: getAdminHeaders()
+          });
           renderSection(id);
         });
       });
@@ -407,17 +625,18 @@
 
       var fastOrdBtn = document.getElementById("create-fast-ord-btn");
       if (fastOrdBtn) {
-        fastOrdBtn.addEventListener("click", function() {
+        fastOrdBtn.addEventListener("click", async function() {
           var buyerName = (document.getElementById("ord-name").value || "").trim();
           var phone = (document.getElementById("ord-phone").value || "").trim();
           if (!buyerName || !phone) return alert("Customer Name aur Phone Number bharein!");
           var address = (document.getElementById("ord-addr").value || "").trim();
           var productId = document.getElementById("ord-prd").value;
-          var qty = Math.max(1, Number(document.getElementById("ord-qty").value || 1));
+          var prd = db.products.find(function(p) { return p.id === productId; });
+          var minRequired = prd ? Math.max(1, Number(prd.minQty || 1)) : 1;
+          var qty = Math.max(minRequired, Number(document.getElementById("ord-qty").value || minRequired));
           var status = document.getElementById("ord-status").value;
           var deliveryDate = document.getElementById("ord-del-date").value || getDefaultDeliveryDate(4);
           var isLateManual = Boolean(document.getElementById("ord-late").checked);
-          var prd = db.products.find(function(p) { return p.id === productId; });
           var itemTitle = prd ? prd.title : ((document.getElementById("ord-custom-item").value || "").trim() || "ZAMJO Product");
           var itemPrice = prd ? Number(prd.price) : Number(document.getElementById("ord-custom-price").value || 0);
           var delFee = prd ? Number(prd.deliveryFee) : Number(db.settings.defaultDelivery || 0);
@@ -427,7 +646,7 @@
           if (!db.users.some(function(u) { return u.phone === phone; })) {
             db.users.unshift({ id: "USR-" + Date.now().toString().slice(-5), name: buyerName, phone: phone, address: address || "-", gift: "", coupon: "" });
           }
-          db.orders.unshift({
+          var ord = {
             id: "ZMJ-" + Date.now().toString().slice(-6),
             buyerName: buyerName, phone: phone, address: address || "-",
             itemTitle: itemTitle, qty: qty,
@@ -436,22 +655,47 @@
             netProfit: (itemPrice - cost) * qty,
             status: status, deliveryDate: deliveryDate, isLateManual: isLateManual,
             courier: "Delhivery", awb: "AWB" + Math.floor(100000 + Math.random() * 900000)
-          });
+          };
+          db.orders.unshift(ord);
           saveDB();
+          await apiTry(["/api/admin/orders", "/api/orders"], {
+            method: "POST",
+            headers: getAdminHeaders(),
+            body: JSON.stringify(ord)
+          });
           renderSection(5);
-          alert("Order add ho gaya! Delivery Date: " + deliveryDate);
+          alert("Order add & sync ho gaya! (Qty: " + qty + ", Delivery: " + deliveryDate + ")");
         });
       }
 
+      // 1-Click Shipped
       box.querySelectorAll("[data-ord-ship]").forEach(function(b) {
-        b.addEventListener("click", function() {
+        b.addEventListener("click", async function() {
           var o = db.orders.find(function(x) { return x.id === b.getAttribute("data-ord-ship"); });
-          if (o) { o.status = "Shipped"; o.isLateManual = false; saveDB(); renderSection(id); }
+          if (!o) return;
+          o.status = "Shipped";
+          o.isLateManual = false;
+          saveDB();
+          renderSection(id);
+          await pushOrderStatusToBackend(o);
+        });
+      });
+
+      // 1-Click Delivered
+      box.querySelectorAll("[data-ord-deliv]").forEach(function(b) {
+        b.addEventListener("click", async function() {
+          var o = db.orders.find(function(x) { return x.id === b.getAttribute("data-ord-deliv"); });
+          if (!o) return;
+          o.status = "Delivered";
+          o.isLateManual = false;
+          saveDB();
+          renderSection(id);
+          await pushOrderStatusToBackend(o);
         });
       });
 
       box.querySelectorAll("[data-ord-awb]").forEach(function(b) {
-        b.addEventListener("click", function() {
+        b.addEventListener("click", async function() {
           var o = db.orders.find(function(x) { return x.id === b.getAttribute("data-ord-awb"); });
           if (!o) return;
           var c = prompt("Courier:", o.courier || "Delhivery");
@@ -466,38 +710,56 @@
           o.isLateManual = false;
           saveDB();
           renderSection(id);
+          await pushOrderStatusToBackend(o);
         });
       });
 
       box.querySelectorAll("[data-ord-date]").forEach(function(b) {
-        b.addEventListener("click", function() {
+        b.addEventListener("click", async function() {
           var o = db.orders.find(function(x) { return x.id === b.getAttribute("data-ord-date"); });
           if (!o) return;
           var d = prompt("Delivery Date (YYYY-MM-DD):", o.deliveryDate || getDefaultDeliveryDate(4));
-          if (d && d.trim()) { o.deliveryDate = d.trim(); saveDB(); renderSection(id); }
+          if (d && d.trim()) {
+            o.deliveryDate = d.trim();
+            saveDB();
+            renderSection(id);
+            await pushOrderStatusToBackend(o);
+          }
         });
       });
 
       box.querySelectorAll("[data-ord-late]").forEach(function(b) {
-        b.addEventListener("click", function() {
+        b.addEventListener("click", async function() {
           var o = db.orders.find(function(x) { return x.id === b.getAttribute("data-ord-late"); });
-          if (o) { o.isLateManual = !Boolean(o.isLateManual); saveDB(); renderSection(id); }
+          if (!o) return;
+          o.isLateManual = !Boolean(o.isLateManual);
+          saveDB();
+          renderSection(id);
+          await pushOrderStatusToBackend(o);
         });
       });
 
       box.querySelectorAll("[data-ord-cancel]").forEach(function(b) {
-        b.addEventListener("click", function() {
+        b.addEventListener("click", async function() {
           var o = db.orders.find(function(x) { return x.id === b.getAttribute("data-ord-cancel"); });
-          if (o) { o.status = "Cancelled"; saveDB(); renderSection(id); }
+          if (!o) return;
+          o.status = "Cancelled";
+          saveDB();
+          renderSection(id);
+          await pushOrderStatusToBackend(o);
         });
       });
 
       box.querySelectorAll("[data-ord-del]").forEach(function(b) {
-        b.addEventListener("click", function() {
+        b.addEventListener("click", async function() {
           var oid = b.getAttribute("data-ord-del");
           db.orders = db.orders.filter(function(x) { return x.id !== oid; });
           saveDB();
           renderSection(id);
+          await apiTry(["/api/admin/orders/" + encodeURIComponent(oid), "/api/orders/" + encodeURIComponent(oid)], {
+            method: "DELETE",
+            headers: getAdminHeaders()
+          });
         });
       });
 
@@ -523,11 +785,16 @@
 
       var whBtn = document.getElementById("wh-test-btn");
       if (whBtn) {
-        whBtn.addEventListener("click", function() {
+        whBtn.addEventListener("click", async function() {
           var amt = Number(document.getElementById("wh-test-amt").value || 299);
           var utr = ((document.getElementById("wh-test-utr").value || "").trim()) || ("UTR" + Date.now().toString().slice(-8));
           db.webhookLogs.unshift({ time: new Date().toLocaleTimeString("en-IN"), event: "MOBIKWIK_UPI_CREDITED", amount: amt, utr: utr, status: "VERIFIED" });
           saveDB();
+          await apiTry(["/api/webhooks/mobikwik", "/api/mobikwik/webhook"], {
+            method: "POST",
+            headers: getAdminHeaders(),
+            body: JSON.stringify({ upi: LOCKED_UPI, amount: amt, utr: utr })
+          });
           renderSection(9);
           alert("Webhook event logged for " + LOCKED_UPI);
         });
@@ -573,32 +840,32 @@
             '<div class="kpi-box"><div class="kpi-label">Active Products</div><div class="kpi-val">' + m.totalProducts + '</div></div>' +
           '</div>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">' +
-            '<button type="button" class="btn-blue" data-open-sec="2">+ Add Product</button>' +
-            '<button type="button" class="btn-orange" data-open-sec="5">⚡ Orders & Delivery Date</button>' +
+            '<button type="button" class="btn-blue" data-open-sec="2">+ Add Product (Multi-Photo + Min Qty)</button>' +
+            '<button type="button" class="btn-orange" data-open-sec="5">⚡ Live Orders (1-Click Ship/Delivered)</button>' +
             '<button type="button" class="btn-green" data-open-sec="8">🏆 Top Buyers</button>' +
             '<button type="button" class="btn-dark" data-open-sec="21">🔐 Change Password</button>' +
           '</div>' +
-          '<h4 style="margin:0 0 8px;">Recent Orders</h4>' +
-          (db.orders.slice(0, 5).map(renderOrderCard).join("") || '<div class="muted">Abhi koi order nahi hai.</div>');
+          '<h4 style="margin:0 0 8px;">Recent Live Orders</h4>' +
+          (db.orders.slice(0, 6).map(renderOrderCard).join("") || '<div class="muted">Abhi koi order nahi hai. Upar "Sync Live" dabayein ya storefront se order test karein.</div>');
       } else if (id === 2) {
         box.innerHTML =
           '<div style="margin-bottom:16px;">' +
             '<div class="grid-2"><div><label>Product Name *</label><input id="prd-title" placeholder="e.g. Earbuds" /></div><div><label>Target Section</label><select id="prd-sec">' + sectionSelectOptions("Trending Deals") + '</select></div></div>' +
-            '<div class="grid-3"><div><label>Base Cost (₹)</label><input id="prd-cost" type="number" value="150" /></div><div><label>Selling Price (₹) *</label><input id="prd-price" type="number" value="299" /></div><div><label>Stock *</label><input id="prd-stock" type="number" value="15" /></div></div>' +
-            '<div class="grid-2"><div><label>Delivery Fee (₹)</label><input id="prd-del" type="number" value="' + db.settings.defaultDelivery + '" /></div><div><label>Packaging Fee (₹)</label><input id="prd-pkg" type="number" value="' + db.settings.defaultPackaging + '" /></div></div>' +
+            '<div class="grid-3"><div><label>Base Cost (₹)</label><input id="prd-cost" type="number" value="150" /></div><div><label>Selling Price (₹) *</label><input id="prd-price" type="number" value="299" /></div><div><label>Total Stock *</label><input id="prd-stock" type="number" value="20" /></div></div>' +
+            '<div class="grid-3"><div><label>Minimum Order Qty *</label><input id="prd-minq" type="number" value="1" min="1" /></div><div><label>Delivery Fee (₹)</label><input id="prd-del" type="number" value="' + db.settings.defaultDelivery + '" /></div><div><label>Packaging Fee (₹)</label><input id="prd-pkg" type="number" value="' + db.settings.defaultPackaging + '" /></div></div>' +
             '<div class="grid-2"><div><label>Multiple Image URLs</label><textarea id="prd-imgs" rows="2" placeholder="https://img1.jpg, https://img2.jpg"></textarea></div><div><label>Multiple Photos From Phone</label><input id="prd-img-files" type="file" accept="image/*" multiple /></div></div>' +
             '<label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><input id="prd-sale" type="checkbox" style="width:auto;margin:0;" />Limited Stock Sale</label>' +
-            '<button type="button" id="save-prd-btn" class="btn-blue" style="width:100%;padding:12px;">Save Product & Publish</button>' +
+            '<button type="button" id="save-prd-btn" class="btn-blue" style="width:100%;padding:12px;">Save Product & Sync Live</button>' +
           '</div>' +
-          '<h4 style="margin:0 0 8px;">All Products (' + db.products.length + ')</h4>' +
+          '<h4 style="margin:0 0 8px;">Live Products (' + db.products.length + ')</h4>' +
           (db.products.map(function(p) {
             var imgs = Array.isArray(p.images) ? p.images : [];
             var thumbs = imgs.length ? '<div class="thumb-strip">' + imgs.map(function(u) { return '<img src="' + u + '" class="thumb-img" alt="img" />'; }).join("") + '</div>' : '';
-            return '<div class="row-item"><div><strong>' + p.title + '</strong> <span class="badge-pill">' + p.section + '</span> <span class="badge-pill">' + imgs.length + ' Photos</span><div class="muted">₹' + p.price + ' | Del ₹' + p.deliveryFee + ' | Pkg ₹' + p.packagingFee + ' | Stock: <strong>' + p.stock + '</strong></div>' + thumbs + '</div><div style="display:flex;gap:6px;"><button type="button" class="btn-light" data-prd-restock="' + p.id + '">+5 Stock</button><button type="button" class="btn-red" data-prd-del="' + p.id + '">Delete</button></div></div>';
-          }).join("") || '<div class="muted">Abhi koi product add nahi hai.</div>');
+            return '<div class="row-item"><div><strong>' + p.title + '</strong> <span class="badge-pill">' + p.section + '</span> <span class="badge-pill">Min Qty: ' + (p.minQty || 1) + '</span> <span class="badge-pill">' + imgs.length + ' Photos</span><div class="muted">₹' + p.price + ' | Del ₹' + p.deliveryFee + ' | Pkg ₹' + p.packagingFee + ' | Stock: <strong>' + p.stock + '</strong></div>' + thumbs + '</div><div style="display:flex;gap:6px;"><button type="button" class="btn-light" data-prd-restock="' + p.id + '">+5 Stock</button><button type="button" class="btn-red" data-prd-del="' + p.id + '">Delete</button></div></div>';
+          }).join("") || '<div class="muted">Abhi koi product nahi hai.</div>');
       } else if (id === 3) {
         box.innerHTML = db.products.map(function(p) {
-          return '<div class="row-item"><div><strong>' + p.title + '</strong><div class="muted">₹' + p.price + ' • Stock: ' + p.stock + '</div></div><div style="min-width:210px;"><select style="margin:0;" data-prd-sec="' + p.id + '">' + sectionSelectOptions(p.section) + '</select></div></div>';
+          return '<div class="row-item"><div><strong>' + p.title + '</strong><div class="muted">₹' + p.price + ' • Stock: ' + p.stock + ' • Min Qty: ' + (p.minQty || 1) + '</div></div><div style="min-width:210px;"><select style="margin:0;" data-prd-sec="' + p.id + '">' + sectionSelectOptions(p.section) + '</select></div></div>';
         }).join("") || '<div class="muted">Pehle Section 2 mein product add karein.</div>';
       } else if (id === 4) {
         var saleList = db.products.filter(function(p) { return p.isSale || Number(p.stock) <= 10; });
@@ -606,18 +873,18 @@
           return '<div class="row-item"><div><strong>' + p.title + '</strong> <span class="badge-pill sale">STOCK LEFT: ' + p.stock + '</span><div class="muted">₹' + p.price + ' • ' + p.section + '</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-light" data-prd-sold="' + p.id + '">-1</button><button type="button" class="btn-green" data-prd-restock="' + p.id + '">+5</button></div></div>';
         }).join("") || '<div class="muted">Koi sale item nahi hai.</div>';
       } else if (id === 5 || id === 6) {
-        var prdOpts = db.products.map(function(p) { return '<option value="' + p.id + '">' + p.title + ' — ₹' + p.price + '</option>'; }).join("");
+        var prdOpts = db.products.map(function(p) { return '<option value="' + p.id + '">' + p.title + ' — ₹' + p.price + ' (Min Qty: ' + (p.minQty || 1) + ')</option>'; }).join("");
         var formHtml = id === 5 ? (
           '<div style="margin-bottom:16px;">' +
             '<div class="grid-3"><div><label>Customer Name *</label><input id="ord-name" /></div><div><label>Phone *</label><input id="ord-phone" /></div><div><label>Address</label><input id="ord-addr" /></div></div>' +
             '<div class="grid-3"><div><label>Select Product</label><select id="ord-prd"><option value="">-- Custom --</option>' + prdOpts + '</select></div><div><label>Custom Item</label><input id="ord-custom-item" /></div><div><label>Price (₹)</label><input id="ord-custom-price" type="number" value="299" /></div></div>' +
             '<div class="grid-3"><div><label>Qty</label><input id="ord-qty" type="number" value="1" min="1" /></div><div><label>Status</label><select id="ord-status"><option value="Not Shipped">Not Shipped</option><option value="Shipped">Shipped</option><option value="Delivered">Delivered</option></select></div><div><label>Delivery Date</label><input id="ord-del-date" type="date" value="' + getDefaultDeliveryDate(4) + '" /></div></div>' +
             '<label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><input id="ord-late" type="checkbox" style="width:auto;margin:0;" />Mark Late</label>' +
-            '<button type="button" id="create-fast-ord-btn" class="btn-orange" style="width:100%;padding:12px;">⚡ Create & Track Order</button>' +
+            '<button type="button" id="create-fast-ord-btn" class="btn-orange" style="width:100%;padding:12px;">⚡ Create & Sync Order</button>' +
           '</div>'
         ) : "";
         var listSource = id === 6 ? db.orders.filter(function(o) { return o.status !== "Cancelled"; }) : db.orders;
-        box.innerHTML = formHtml + (listSource.map(renderOrderCard).join("") || '<div class="muted">Abhi koi order nahi hai.</div>');
+        box.innerHTML = formHtml + '<h4 style="margin:0 0 8px;">Orders (' + listSource.length + ')</h4>' + (listSource.map(renderOrderCard).join("") || '<div class="muted">Abhi koi order nahi hai.</div>');
       } else if (id === 7) {
         var cancelled = db.orders.filter(function(o) { return o.status === "Cancelled"; });
         box.innerHTML = cancelled.map(function(o) {
@@ -650,7 +917,7 @@
           '<div class="grid-3"><div><label>Old Password</label><input id="chg-old-pass" type="password" value="' + creds.password + '" /></div><div><label>Number</label><input id="chg-new-num" type="tel" value="' + creds.number + '" /></div><div><label>Password</label><input id="chg-new-pass" type="password" value="' + creds.password + '" /></div></div>' +
           '<button type="button" id="save-cred-btn" class="btn-blue">Save Number & Password</button>';
       } else {
-        box.innerHTML = '<div class="row-item"><div><strong>Active</strong><div class="muted">UPI: ' + LOCKED_UPI + ' • Orders: ' + m.totalOrders + ' • Users: ' + m.totalUsers + '</div></div><button type="button" class="btn-blue" data-open-sec="1">Dashboard</button></div>';
+        box.innerHTML = '<div class="row-item"><div><strong>Live Connected</strong><div class="muted">UPI: ' + LOCKED_UPI + ' • Orders: ' + m.totalOrders + ' • Users: ' + m.totalUsers + '</div></div><button type="button" class="btn-blue" data-open-sec="1">Dashboard</button></div>';
       }
 
       wireSectionControls(id);
@@ -700,7 +967,7 @@
       var syncBtn = document.getElementById("top-sync-btn");
       if (syncBtn && !syncBtn.__bound) {
         syncBtn.__bound = true;
-        syncBtn.addEventListener("click", function() { renderSection(db.activeSec); alert("Synced!"); });
+        syncBtn.addEventListener("click", function() { syncAllFromBackend(true); });
       }
 
       var drawerList = document.getElementById("drawerList");
