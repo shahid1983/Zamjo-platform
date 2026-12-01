@@ -74,6 +74,86 @@
 </head>
 <body>
 
+<!-- ZAMJO_ADMIN_PASS_GATE_V1_START -->
+<div id="zamjo-pass-gate" style="position:fixed;inset:0;z-index:999999;background:#0b1120;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,-apple-system,sans-serif;">
+  <div style="width:100%;max-width:360px;background:#111827;border:1px solid #1f2937;border-radius:16px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.6);color:#f9fafb;text-align:center;">
+    <div style="font-size:13px;font-weight:700;letter-spacing:1px;color:#facc15;margin-bottom:6px;">ZAMJO ADMIN SECURITY</div>
+    <h2 style="margin:0 0 8px;font-size:20px;font-weight:700;">Enter Admin Password</h2>
+    <p style="margin:0 0 18px;font-size:13px;color:#9ca3af;">Panel kholne ke liye apna password ya number daalein</p>
+    <form id="zamjo-gate-form" autocomplete="on">
+      <input id="zamjo-gate-input" name="password" type="password" inputmode="text" placeholder="Enter password / number" required
+        style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;border:1px solid #374151;background:#0f172a;color:#fff;font-size:16px;outline:none;margin-bottom:10px;" />
+      <label style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#9ca3af;margin-bottom:14px;cursor:pointer;">
+        <span><input id="zamjo-gate-remember" type="checkbox" checked style="vertical-align:middle;margin-right:6px;" />Save password on this device</span>
+        <span id="zamjo-gate-toggle" style="color:#60a5fa;font-weight:600;">Show</span>
+      </label>
+      <div id="zamjo-gate-err" style="display:none;color:#f87171;font-size:12px;margin-bottom:10px;">Galat password! Dobara try karein.</div>
+      <button type="submit" style="width:100%;padding:12px;border:none;border-radius:10px;background:#2563eb;color:#fff;font-size:15px;font-weight:700;cursor:pointer;">Unlock Admin Panel</button>
+    </form>
+  </div>
+</div>
+<script>
+(function() {
+  const ALLOWED = ["8929775048", "Mohd0608"];
+  const STORE_KEY = "zamjo_admin_unlocked_pass_v1";
+  const SAVED_INPUT_KEY = "zamjo_admin_saved_input_v1";
+
+  const gate = document.getElementById("zamjo-pass-gate");
+  const form = document.getElementById("zamjo-gate-form");
+  const inp = document.getElementById("zamjo-gate-input");
+  const rem = document.getElementById("zamjo-gate-remember");
+  const err = document.getElementById("zamjo-gate-err");
+  const tog = document.getElementById("zamjo-gate-toggle");
+
+  function isValidPass(v) {
+    const val = String(v || "").trim();
+    return ALLOWED.includes(val);
+  }
+
+  // Always show lock gate on every fresh open, prefill saved password if user checked save
+  const savedVal = localStorage.getItem(SAVED_INPUT_KEY) || "";
+  if (savedVal && inp) {
+    inp.value = savedVal;
+  }
+
+  if (tog && inp) {
+    tog.addEventListener("click", function() {
+      const isPwd = inp.type === "password";
+      inp.type = isPwd ? "text" : "password";
+      tog.textContent = isPwd ? "Hide" : "Show";
+    });
+  }
+
+  if (form) {
+    form.addEventListener("submit", function(e) {
+      e.preventDefault();
+      const val = String(inp.value || "").trim();
+      if (isValidPass(val)) {
+        err.style.display = "none";
+        sessionStorage.setItem(STORE_KEY, "1");
+        if (rem && rem.checked) {
+          localStorage.setItem(SAVED_INPUT_KEY, val);
+        } else {
+          localStorage.removeItem(SAVED_INPUT_KEY);
+        }
+        gate.style.display = "none";
+      } else {
+        err.style.display = "block";
+        inp.focus();
+      }
+    });
+  }
+
+  window.lockZamjoAdmin = function() {
+    sessionStorage.removeItem(STORE_KEY);
+    gate.style.display = "flex";
+    if (inp) inp.focus();
+  };
+})();
+</script>
+<!-- ZAMJO_ADMIN_PASS_GATE_V1_END -->
+
+
 <header>
   <div class="h-left">
     <button class="menu-btn" onclick="toggleDrawer(true)">☰</button>
