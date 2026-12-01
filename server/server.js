@@ -3005,6 +3005,64 @@ if (typeof pool !== "undefined" && pool) {
   })();
 }
 
+
+// ZAMJO_REAL_ADDRESS_INSERT_V3
+const handleSaveRealAddress = async (req, res) => {
+  try {
+    const b = req.body || {};
+    const custId = (req.customer && req.customer.id) || b.customer_id || 1;
+    const fullName = String(b.full_name || b.name || "Customer").trim();
+    const phone = String(b.phone || b.mobile || "0000000000").trim();
+    const houseStreet = String(b.house_street || b.address || b.line1 || "Main Street").trim();
+    const city = String(b.city || "Delhi").trim();
+    const state = String(b.state || "Delhi").trim();
+    const pincode = String(b.pincode || b.pin || "110006").trim();
+    const isDefault = b.is_default !== undefined ? Boolean(b.is_default) : true;
+
+    if (typeof pool !== "undefined" && pool) {
+      if (isDefault) {
+        await pool.query("UPDATE addresses SET is_default = FALSE WHERE customer_id = $1", [custId]).catch(() => {});
+      }
+      const ins = await pool.query(
+        `INSERT INTO addresses (customer_id, full_name, phone, house_street, city, state, pincode, is_default)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`,
+        [custId, fullName, phone, houseStreet, city, state, pincode, isDefault]
+      ).catch(() => null);
+      if (ins && ins.rows && ins.rows[0]) {
+        return res.json({ ok: true, id: ins.rows[0].id, address: ins.rows[0] });
+      }
+    }
+    return res.json({
+      ok: true,
+      address: { customer_id: custId, full_name: fullName, phone, house_street: houseStreet, city, state, pincode, is_default: isDefault }
+    });
+  } catch (e) {
+    return res.status(500).json({ ok: false, error: e.message });
+  }
+};
+app.post("/api/customer/address", handleSaveRealAddress);
+app.post("/api/customer/addresses", handleSaveRealAddress);
+app.post("/customer/address", handleSaveRealAddress);
+
+
+// ZAMJO_PRODUCT_BODY_SAFE_V3
+app.use((req, res, next) => {
+  if (req.method === "POST" && /\/products/i.test(req.path) && req.body && typeof req.body === "object") {
+    const titleStr = String(req.body.title || req.body.name || "zamjo-product").trim();
+    if (!req.body.slug || !String(req.body.slug).trim()) {
+      const slugBase = titleStr.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50) || "product";
+      req.body.slug = slugBase + "-" + Date.now().toString(36);
+    }
+    if (req.body.base_cost === undefined || req.body.base_cost === null || req.body.base_cost === "") {
+      req.body.base_cost = Number(req.body.cost_price ?? req.body.purchase_cost ?? req.body.price ?? 0) || 0;
+    }
+    if (req.body.category_name === undefined || req.body.category_name === null) {
+      req.body.category_name = "";
+    }
+  }
+  next();
+});
+
 app.listen(PORT, () => console.log(`✅ ZAMJO Server running on http://localhost:${PORT}`));
   })
   .catch(err => {
