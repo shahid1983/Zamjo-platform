@@ -1,3 +1,4 @@
+const LOCKED_UPI = "9873958438@mbk";
 require('dotenv').config();
 const express = require('express');
 const { Pool } = require('pg');
@@ -298,7 +299,7 @@ async function ensureStep5Tables() {
     if (pRes.rows.length) {
       await pool.query(
         `INSERT INTO tiered_deals (title, product_id, deal_price, max_slots, first_order_only)
-         VALUES ('First-Buyer Starter Loot (First 15 Buyers)', $1, 149.99, 15, TRUE)`,
+         VALUES ('ZAMJO Exclusive Offer (First 15 Buyers)', $1, 149.99, 15, TRUE)`,
         [pRes.rows[0].id]
       );
     }
@@ -499,7 +500,7 @@ async function initDatabase() {
       { cat: 'electronics', title: 'BassPro Wireless Bluetooth Neckband', slug: 'basspro-neckband', sku: 'ZMJ-EL-101', base: 245, mrp: 799, stock: 45, combo: false, desc: '40H playtime, deep bass, fast charging & splash proof.' },
       { cat: 'combos', title: 'Family Kitchen 4-in-1 Steel Container Combo', slug: 'kitchen-steel-combo', sku: 'ZMJ-CB-201', base: 395, mrp: 999, stock: 30, combo: true, desc: 'Airtight stainless steel storage combo pack for every home.' },
       { cat: 'combos', title: 'Smart Fitness Watch + Extra Strap Combo', slug: 'smartwatch-combo', sku: 'ZMJ-CB-202', base: 495, mrp: 1499, stock: 28, combo: true, desc: 'HD display smartwatch with bonus silicone strap.' },
-      { cat: 'fashion', title: 'Men Everyday Cotton Polo T-Shirt', slug: 'cotton-polo-tshirt', sku: 'ZMJ-FS-301', base: 195, mrp: 699, stock: 60, combo: false, desc: '100% combed breathable cotton for daily comfort.' }
+      { cat: 'fashion', title: 'ZAMJO Everyday Polo T-Shirt', slug: 'cotton-polo-tshirt', sku: 'ZMJ-FS-301', base: 195, mrp: 699, stock: 60, combo: false, desc: '100% combed breathable cotton for daily comfort.' }
     ];
     for (const s of samples) {
       await pool.query(
