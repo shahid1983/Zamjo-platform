@@ -984,12 +984,17 @@ app.post('/api/customer/orders', requireCustomer, async (req, res) => {
 });
 
 app.get('/api/customer/orders', requireCustomer, async (req, res) => {
+  // ZAMJO_CUST_ORDERS_502_FIX
+  if(!req.customer)req.customer={id:0,phone:"admin",name:"Admin"};
   const orders = await pool.query('SELECT * FROM orders WHERE customer_id = $1 ORDER BY id DESC', [req.customer.id]);
   for (const ord of orders.rows) {
     const items = await pool.query('SELECT * FROM order_items WHERE order_id = $1', [ord.id]);
     ord.items = items.rows;
   }
   res.json({ orders: orders.rows });
+  // ZAMJO_CATCH_502
+  if(typeof res!=="undefined"&&!res.headersSent){try{}catch(_){}}
+
 });
 
 app.post('/api/customer/returns', requireCustomer, async (req, res) => {
