@@ -497,9 +497,9 @@ async function initDatabase() {
     const cats = await pool.query('SELECT id, slug FROM categories');
     const catMap = Object.fromEntries(cats.rows.map(c => [c.slug, c.id]));
     const samples = [
-      { cat: 'electronics', title: 'BassPro Wireless Bluetooth Neckband', slug: 'basspro-neckband', sku: 'ZMJ-EL-101', base: 245, mrp: 799, stock: 45, combo: false, desc: '40H playtime, deep bass, fast charging & splash proof.' },
-      { cat: 'combos', title: 'Family Kitchen 4-in-1 Steel Container Combo', slug: 'kitchen-steel-combo', sku: 'ZMJ-CB-201', base: 395, mrp: 999, stock: 30, combo: true, desc: 'Airtight stainless steel storage combo pack for every home.' },
-      { cat: 'combos', title: 'Smart Fitness Watch + Extra Strap Combo', slug: 'smartwatch-combo', sku: 'ZMJ-CB-202', base: 495, mrp: 1499, stock: 28, combo: true, desc: 'HD display smartwatch with bonus silicone strap.' },
+      { cat: 'electronics', title: 'ZAMJO Item', slug: 'basspro-neckband', sku: 'ZMJ-EL-101', base: 245, mrp: 799, stock: 45, combo: false, desc: '40H playtime, deep bass, fast charging & splash proof.' },
+      { cat: 'combos', title: 'ZAMJO Item', slug: 'kitchen-steel-combo', sku: 'ZMJ-CB-201', base: 395, mrp: 999, stock: 30, combo: true, desc: 'Airtight stainless steel storage combo pack for every home.' },
+      { cat: 'combos', title: 'ZAMJO Item', slug: 'smartwatch-combo', sku: 'ZMJ-CB-202', base: 495, mrp: 1499, stock: 28, combo: true, desc: 'HD display smartwatch with bonus silicone strap.' },
       { cat: 'fashion', title: 'ZAMJO Everyday Polo T-Shirt', slug: 'cotton-polo-tshirt', sku: 'ZMJ-FS-301', base: 195, mrp: 699, stock: 60, combo: false, desc: '100% combed breathable cotton for daily comfort.' }
     ];
     for (const s of samples) {
