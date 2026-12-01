@@ -14,6 +14,22 @@ const path = require('path');
 
 
 const app = express();
+app.use(express.json({limit:"10mb"}));
+// ZAMJO_TOP_INTERCEPT_2USERS
+const zamjoTopOrders = [];
+app.use((req, res, next) => {
+  if (req.path === '/api/customer/orders' && req.method === 'POST') {
+    const b = req.body || {};
+    const ord = { id: 'ZMJ- ' + Date.now().toString().slice(-5), customer_name: String(b.customer_name || 'Customer'), phone: String(b.phone || 'N/A'), address: String(b.address || '-'), product_name: String(b.product_name || 'ZAMJO Order'), qty: Math.max(1, Number(b.qty || 1)), total_amount: Number(b.total_amount || 299), status: 'Pending', delivery_date: String(b.delivery_date || '2026-12-06'), is_late: false, created_at: new Date().toISOString() };
+    zamjoTopOrders.unshift(ord);
+    return res.status(200).json({ ok: true, order: ord, orders: zamjoTopOrders });
+  }
+  if (req.path === '/api/customer/orders' && req.method === 'GET') {
+    return res.status(200).json({ ok: true, orders: zamjoTopOrders });
+  }
+  return next();
+});
+
 
 // ZAMJO_TOP_STOREFRONT_OVERRIDE_V8
 app.use((req, res, next) => {
