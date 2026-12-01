@@ -474,6 +474,8 @@
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initHandlers);
     else initHandlers();
   })();
-  </script>
+  function topBuyersHtml(){var m={};(window.state||{ords:[]}).ords.filter(function(o){return o.status!=="Cancelled"}).forEach(function(o){var k=(o.phone&&o.phone!=="N/A")?o.phone:o.buyer;if(!m[k])m[k]={k:k,n:o.buyer,ph:o.phone,sp:0,cnt:0};m[k].sp+=Number(o.amt||0);m[k].cnt+=1});var list=Object.values(m).sort(function(x,y){return y.sp-x.sp});if(!list.length)return "<div class=muted>Abhi koi order nahi aaya hai. Order aane par Top Buyers rank honge.</div>";return list.map(function(b,i){return "<div class=row><div><strong>#"+(i+1)+" "+b.n+"</strong> ("+b.ph+") <span class='pill ok'>₹"+b.sp+" • "+b.cnt+" Orders</span></div><div style='display:flex;gap:6px;flex-wrap:wrap'><input id='g-"+encodeURIComponent(b.k)+"' placeholder='Gift' style='width:130px;margin:0'/><input id='c-"+encodeURIComponent(b.k)+"' placeholder='Coupon' style='width:120px;margin:0'/><button type=button class=b2 onclick='(function(k,e){var g=(document.getElementById('g-'+e)||{}).value||'',c=(document.getElementById('c-'+e)||{}).value||'';alert('Reward saved for '+k+' | Gift: '+(g||'-')+' | Coupon: '+(c||'-'))})('"+b.k+"','"+encodeURIComponent(b.k)+"')'>Give Reward</button></div></div>"}).join("")}
+setInterval(function(){var vw=document.getElementById('vw');if(vw&&vw.innerHTML.includes('8. Top Buyers')&&!vw.innerHTML.includes('Give Reward')){vw.innerHTML="<div class=card><h3 class=sec-title>8. Top Buyers & Gifts / Coupons</h3>"+topBuyersHtml()+"</div>"}},400);
+</script>
 </body>
 </html>
