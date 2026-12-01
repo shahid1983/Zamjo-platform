@@ -10,6 +10,23 @@ const rateLimit = require('express-rate-limit');
 const fs = require('fs');
 const path = require('path');
 
+
+// ZAMJO_TOP_STOREFRONT_OVERRIDE_V7
+app.use((req, res, next) => {
+  if (req.method === "GET" && (req.path === "/" || req.path === "/index.html")) {
+    const path = require("path");
+    const fs = require("fs");
+    const sf = path.join(__dirname, "..", "storefront", "index.html");
+    const sfAlt = path.join(__dirname, "storefront", "index.html");
+    const target = fs.existsSync(sf) ? sf : (fs.existsSync(sfAlt) ? sfAlt : null);
+    if (target) {
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      return res.sendFile(target);
+    }
+  }
+  next();
+});
+
 const app = express();
 
 
