@@ -585,5 +585,113 @@ window.addEventListener("DOMContentLoaded", function() {
 </script>
 <!-- ZAMJO_FORCE_SECTIONS_V3_END -->
 
+
+<!-- ZAMJO_SEC_EXACT_V4_START -->
+<style id="zamjo-sec-exact-css">
+  .sec { display: none; }
+  .sec.active { display: block !important; }
+  #panel-password.zamjo-pw-open { display: block !important; }
+</style>
+<script>
+(function() {
+  function openZamjoView(target) {
+    if (!target) return false;
+    const raw = String(target).replace(/^#/, "").trim();
+    if (!raw) return false;
+
+    const secs = Array.from(document.querySelectorAll(".sec"));
+    const pwPanel = document.getElementById("panel-password");
+
+    if (raw === "password" || raw === "panel-password") {
+      secs.forEach(s => { s.classList.remove("active"); s.style.display = "none"; });
+      if (pwPanel) {
+        pwPanel.classList.add("zamjo-pw-open");
+        pwPanel.style.display = "block";
+        pwPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      return true;
+    }
+
+    let matched = document.getElementById(raw);
+    if (!matched && /^\d+$/.test(raw)) {
+      matched = document.getElementById("sec-" + raw) || secs[parseInt(raw, 10) - 1] || null;
+    }
+    if (!matched && !raw.startsWith("sec-")) {
+      matched = document.getElementById("sec-" + raw) || null;
+    }
+    if (!matched) {
+      const q = raw.toLowerCase();
+      matched = secs.find(s => (s.innerText || "").toLowerCase().includes(q)) || null;
+    }
+
+    if (!matched) return false;
+
+    if (pwPanel) {
+      pwPanel.classList.remove("zamjo-pw-open");
+      pwPanel.style.display = "none";
+    }
+    secs.forEach(s => {
+      s.classList.remove("active");
+      s.style.display = "none";
+    });
+    matched.classList.add("active");
+    matched.style.display = "block";
+    matched.scrollIntoView({ behavior: "smooth", block: "start" });
+
+    const drawer = document.getElementById("sidebar") || document.getElementById("drawer") || document.querySelector(".sidebar, aside, .nav-drawer");
+    if (drawer) {
+      drawer.classList.remove("open", "active", "show");
+      if (window.innerWidth < 900) drawer.style.display = "none";
+    }
+    return true;
+  }
+
+  window.openZamjoView = openZamjoView;
+
+  document.addEventListener("click", function(e) {
+    if (e.target && e.target.closest("#zamjo-pass-gate")) return;
+    const btn = e.target.closest("button, a, li, div, span");
+    if (!btn) return;
+
+    const href = btn.getAttribute("href") || "";
+    const dataSec = btn.getAttribute("data-sec") || btn.getAttribute("data-section") || btn.getAttribute("data-target") || "";
+    const oc = btn.getAttribute("onclick") || "";
+    const txt = (btn.innerText || btn.textContent || "").trim();
+
+    if (dataSec) {
+      if (openZamjoView(dataSec)) { e.preventDefault(); return; }
+    }
+    if (href.startsWith("#") && href.length > 1) {
+      if (openZamjoView(href.slice(1))) { e.preventDefault(); return; }
+    }
+    const m = oc.match(/(?:sec|section|panel|tab|show|open)[a-zA-Z0-9_]*\s*\(\s*['"]?([^)'"]+)['"]?\s*\)/i);
+    if (m && m[1]) {
+      if (openZamjoView(m[1])) { e.preventDefault(); return; }
+    }
+    if (txt && txt.length >= 2 && txt.length <= 65 && !btn.closest("section, .sec, #panel-password")) {
+      const low = txt.toLowerCase();
+      if (low.includes("password")) {
+        openZamjoView("password");
+        return;
+      }
+      const numMatch = txt.match(/^(\d+)\s*[.):-]/);
+      if (numMatch && openZamjoView("sec-" + numMatch[1])) {
+        return;
+      }
+      const secs = Array.from(document.querySelectorAll(".sec"));
+      const found = secs.find(s => {
+        const h = s.querySelector("h1, h2, h3, h4");
+        const ht = (h ? h.innerText : "").trim().toLowerCase();
+        return ht && (ht.includes(low) || low.includes(ht.slice(0, 20)));
+      });
+      if (found && found.id) {
+        openZamjoView(found.id);
+      }
+    }
+  }, true);
+})();
+</script>
+<!-- ZAMJO_SEC_EXACT_V4_END -->
+
 </body>
 </html>
