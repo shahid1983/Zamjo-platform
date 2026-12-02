@@ -2627,6 +2627,8 @@
       </div>
 
       <div style="background:#fff; border:1.5px solid #BFDBFE; border-radius:14px; padding:14px; text-align:center; margin-bottom:12px;">
+const upiId = "9873958438@mbk";
+if (typeof qrImgUrl !== "undefined" && String(qrImgUrl).includes("upi://pay")) { qrImgUrl = String(qrImgUrl).replace(/pa=[^&]+/i, "pa=" + encodeURIComponent("9873958438@mbk")); }
         <div style="font-size:12px; font-weight:800; color:var(--deep-navy); margin-bottom:8px;">Scan QR with Paytm / GPay / PhonePe / MobiKwik</div>
         <img src="${qrImgUrl}" alt="UPI QR" onerror="this.style.display='none'; document.getElementById('qr-fallback-box').style.display='block';" style="width:185px; height:185px; border-radius:10px; border:1px solid #E2E8F0; padding:6px; background:#fff;" />
         <div id="qr-fallback-box" style="display:none; background:#F8FAFC; border:1px dashed #94A3B8; border-radius:8px; padding:8px; font-size:11.5px; color:#334155; margin-bottom:6px;">QR image offline — neeche diye <strong>UPI ID</strong> ya <strong>Open UPI App</strong> button se pay karein.</div>
