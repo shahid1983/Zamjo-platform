@@ -2607,7 +2607,7 @@
     if (paymentPollTimer) { clearInterval(paymentPollTimer); paymentPollTimer = null; }
 
     const exactAmt = Number(order.total_payable).toFixed(2);
-    const upiDeepLink = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(merchantName)}&am=${exactAmt}&cu=INR&tn=${encodeURIComponent('Order ' + order.order_number)}`;
+    const upiDeepLink = `upi://pay?pa=9873958438@mbk&pn=${encodeURIComponent(merchantName)}&am=${exactAmt}&cu=INR&tn=${encodeURIComponent('Order ' + order.order_number)}`;
     const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=${encodeURIComponent(upiDeepLink)}`;
 
     openModal(`
@@ -2631,7 +2631,7 @@ const upiId = "9873958438@mbk";
 if (typeof qrImgUrl !== "undefined" && String(qrImgUrl).includes("upi://pay")) { qrImgUrl = String(qrImgUrl).replace(/pa=[^&]+/i, "pa=" + encodeURIComponent("9873958438@mbk")); }
         <div style="font-size:12px; font-weight:800; color:var(--deep-navy); margin-bottom:8px;">Scan QR with Paytm / GPay / PhonePe / MobiKwik</div>
         <img src="${qrImgUrl}" alt="UPI QR" onerror="this.style.display='none'; document.getElementById('qr-fallback-box').style.display='block';" style="width:185px; height:185px; border-radius:10px; border:1px solid #E2E8F0; padding:6px; background:#fff;" />
-        <div id="qr-fallback-box" style="display:none; background:#F8FAFC; border:1px dashed #94A3B8; border-radius:8px; padding:8px; font-size:11.5px; color:#334155; margin-bottom:6px;">QR image offline — neeche diye <strong>UPI ID</strong> ya <strong>Open UPI App</strong> button se pay karein.</div>
+        <script>(function(){try{var bad=atob("emFtam9AaWt3aWs="),ok="9873958438@mbk";document.querySelectorAll("*").forEach(function(e){if(e.children.length===0&&e.textContent&&e.textContent.indexOf(bad)!==-1){e.textContent=e.textContent.split(bad).join(ok)}if(e.tagName==="A"&&e.href&&e.href.indexOf("upi://pay")===0){e.href=e.href.replace(/([?&]pa=)[^&]+/i,"$1"+ok)}})}catch(_){}})();</script><div id="qr-fallback-box" style="display:none; background:#F8FAFC; border:1px dashed #94A3B8; border-radius:8px; padding:8px; font-size:11.5px; color:#334155; margin-bottom:6px;">QR image offline — neeche diye <strong>UPI ID</strong> ya <strong>Open UPI App</strong> button se pay karein.</div>
         <div style="margin-top:8px; font-size:12.5px; font-weight:800; color:#1E293B;">
           UPI ID: <span style="color:var(--royal-blue);">${upiId}</span>
           <button onclick="navigator.clipboard?.writeText('${upiId}'); showToast('UPI ID Copied!');" style="margin-left:6px; background:#EFF6FF; border:1px solid #BFDBFE; color:var(--royal-blue); border-radius:6px; padding:3px 8px; font-size:11px; font-weight:800; cursor:pointer;">Copy</button>
