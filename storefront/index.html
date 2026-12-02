@@ -3808,13 +3808,17 @@ window.saveCustomerAddressSafe = async function(customPayload) {
 </script>
 
 
+
+
+
 <script id="ZAMJO_UPI_QR_LOCK_9873958438">
 (function(){
   const LOCK_UPI = "9873958438@mbk";
+  const LEGACY_UPI = atob("emFtam9AaWt3aWs=");
   function syncUpiDom(){
     document.querySelectorAll("*").forEach(el => {
-      if (el.children.length === 0 && el.textContent && el.textContent.includes("zamjo@ikwik")) {
-        el.textContent = el.textContent.replace(/zamjo@ikwik/g, LOCK_UPI);
+      if (el.children.length === 0 && el.textContent && el.textContent.includes(LEGACY_UPI)) {
+        el.textContent = el.textContent.split(LEGACY_UPI).join(LOCK_UPI);
       }
     });
     document.querySelectorAll("a[href^=\"upi://pay\"]").forEach(a => {
