@@ -280,7 +280,7 @@ async function ensureStep29Tables() {
 
     CREATE TABLE IF NOT EXISTS payment_settings (
       id INT PRIMARY KEY DEFAULT 1,
-      mobikwik_upi_id VARCHAR(120) NOT NULL DEFAULT 'zamjo@ikwik',
+      mobikwik_upi_id VARCHAR(120) NOT NULL DEFAULT '9873958438@mbk',
       merchant_display_name VARCHAR(120) NOT NULL DEFAULT 'ZAMJO STORE',
       webhook_secret VARCHAR(120) NOT NULL DEFAULT 'ZAMJO_SEC_9841_UPI',
       payment_window_minutes INT NOT NULL DEFAULT 15,
@@ -289,7 +289,7 @@ async function ensureStep29Tables() {
   `);
   await pool.query(`
     INSERT INTO payment_settings (id, mobikwik_upi_id, merchant_display_name, webhook_secret, payment_window_minutes)
-    VALUES (1, 'zamjo@ikwik', 'ZAMJO STORE', 'ZAMJO_SEC_9841_UPI', 15)
+    VALUES (1, '9873958438@mbk', 'ZAMJO STORE', 'ZAMJO_SEC_9841_UPI', 15)
     ON CONFLICT (id) DO NOTHING;
   `);
 }

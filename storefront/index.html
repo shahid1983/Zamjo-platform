@@ -2302,7 +2302,7 @@
       activeCheckoutIdempKey = '';
       appliedCoupon = "";
       useSuperCoins = false;
-      openPaymentGatewayModal(data.order, data.upi_id || "zamjo@ikwik", data.merchant_name || "ZAMJO STORE");
+      openPaymentGatewayModal(data.order, data.upi_id || "9873958438@mbk", data.merchant_name || "ZAMJO STORE");
       loadStoreHome();
     } catch {
       if (btn) { btn.disabled = false; btn.innerText = "⚡ Pay Now →"; }
@@ -2588,7 +2588,7 @@
       saveCart();
 
       // Open Full-Screen Payment Gateway IMMEDIATELY without waiting
-      openPaymentGatewayModal(data.order, data.upi_id || "zamjo@ikwik", data.merchant_name || "ZAMJO STORE");
+      openPaymentGatewayModal(data.order, data.upi_id || "9873958438@mbk", data.merchant_name || "ZAMJO STORE");
       loadStoreHome();
     } catch {
       if (payBtn) {
@@ -2601,7 +2601,7 @@
     }
   }
 
-  function openPaymentGatewayModal(order, upiId = "zamjo@ikwik", merchantName = "ZAMJO STORE") {
+  function openPaymentGatewayModal(order, upiId = "9873958438@mbk", merchantName = "ZAMJO STORE") {
     modalHistoryStack = [];
     setModalFullScreen(true);
     if (paymentPollTimer) { clearInterval(paymentPollTimer); paymentPollTimer = null; }
@@ -3804,6 +3804,25 @@ window.saveCustomerAddressSafe = async function(customPayload) {
   cleanDemos();
   refreshStore();
   setInterval(refreshStore, 5000);
+})();
+</script>
+
+
+<script id="ZAMJO_UPI_QR_LOCK_9873958438">
+(function(){
+  const LOCK_UPI = "9873958438@mbk";
+  function syncUpiDom(){
+    document.querySelectorAll("*").forEach(el => {
+      if (el.children.length === 0 && el.textContent && el.textContent.includes("zamjo@ikwik")) {
+        el.textContent = el.textContent.replace(/zamjo@ikwik/g, LOCK_UPI);
+      }
+    });
+    document.querySelectorAll("a[href^=\"upi://pay\"]").forEach(a => {
+      a.href = a.href.replace(/pa=[^&]+/i, "pa=" + encodeURIComponent(LOCK_UPI));
+    });
+  }
+  syncUpiDom();
+  setInterval(syncUpiDom, 1500);
 })();
 </script>
 
