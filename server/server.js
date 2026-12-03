@@ -15,6 +15,56 @@ const path = require('path');
 
 const app = express();
 
+// ZAMJO_ONE_CMD_ALL_FIXED_V7
+if (typeof items === "undefined") { var items = []; }
+const __zOrders = [];
+const __zPayments = [];
+if (typeof app !== "undefined" && app && typeof app.use === "function") {
+  app.use((req, res, next) => {
+    const u = (req.originalUrl || req.url || "").split("?")[0];
+    if (u === "/api/customer/orders") {
+      if (req.method === "GET") return res.status(200).json({ ok: true, orders: __zOrders });
+      if (req.method === "POST") {
+        const x = req.body || {};
+        const ord = {
+          id: "ZMJ-" + Date.now().toString().slice(-5),
+          customer_name: String(x.customer_name || "Customer"),
+          phone: String(x.phone || "9999999999"),
+          address: String(x.address || "New Delhi-6"),
+          product_name: String(x.product_name || "ZAMJO Item"),
+          qty: Math.max(1, Number(x.qty || 1)),
+          total_amount: Number(x.total_amount || 299),
+          status: "Pending",
+          created_at: new Date().toISOString()
+        };
+        __zOrders.unshift(ord);
+        return res.status(200).json({ ok: true, order: ord, orders: __zOrders });
+      }
+    }
+    if (u === "/api/payments/upi-webhook" || u === "/api/payments/webhook") {
+      if (req.method === "GET") return res.status(200).json({ ok: true, upi_id: "9873958438@mbk", payments: __zPayments });
+      if (req.method === "POST") {
+        const b = req.body || {};
+        const rec = {
+          id: "WH-" + Date.now().toString().slice(-5),
+          upi_id: "9873958438@mbk",
+          order_id: String(b.order_id || b.orderId || ""),
+          title: String(b.title || ""),
+          message: String(b.message || ""),
+          source: String(b.source || "macrodroid"),
+          status: "Confirmed",
+          payment_status: "Paid",
+          confirmed_at: new Date().toISOString()
+        };
+        __zPayments.unshift(rec);
+        __zOrders.forEach((o) => { if (rec.order_id && String(o.id) === rec.order_id) { o.status = "Confirmed"; o.payment_status = "Paid"; } });
+        return res.status(200).json({ ok: true, confirmed: true, payment: rec, payments: __zPayments });
+      }
+    }
+    next();
+  });
+}
+
 // ZAMJO_ABSOLUTE_FINAL_OVERRIDE_V6
 const __zamjoConfirmed = [];
 const __zamjoOrders = [];
