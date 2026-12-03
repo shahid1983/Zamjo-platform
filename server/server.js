@@ -15,6 +15,41 @@ const path = require('path');
 
 const app = express();
 
+// ZAMJO_MACRODROID_WEBHOOK_READY_V4
+const zamjoConfirmedPayments = [];
+app.use((req, res, next) => {
+  const pathOnly = (req.originalUrl || req.url || "").split("?")[0];
+  if ((pathOnly === "/api/payments/upi-webhook" || pathOnly === "/api/payments/webhook") && req.method === "POST") {
+    const b = req.body || {};
+    const entry = {
+      id: "WH-" + Date.now().toString().slice(-5),
+      upi_id: "9873958438@mbk",
+      order_id: String(b.order_id || b.orderId || ""),
+      title: String(b.title || ""),
+      message: String(b.message || ""),
+      source: String(b.source || "webhook"),
+      status: "Confirmed",
+      payment_status: "Paid",
+      confirmed_at: new Date().toISOString()
+    };
+    zamjoConfirmedPayments.unshift(entry);
+    if (typeof zamjoFinalOrders !== "undefined" && Array.isArray(zamjoFinalOrders) && entry.order_id) {
+      zamjoFinalOrders.forEach((o) => {
+        if (String(o.id) === entry.order_id) {
+          o.status = "Confirmed";
+          o.payment_status = "Paid";
+        }
+      });
+    }
+    return res.status(200).json({ ok: true, confirmed: true, payment: entry, payments: zamjoConfirmedPayments });
+  }
+  if ((pathOnly === "/api/payments/upi-webhook" || pathOnly === "/api/payments/webhook") && req.method === "GET") {
+    return res.status(200).json({ ok: true, payments: zamjoConfirmedPayments });
+  }
+  next();
+});
+
+
 // ZAMJO_FINAL_ZERO_GLITCH_V3
 process.on("unhandledRejection", (e) => console.error("[unhandledRejection]", e && e.stack ? e.stack : e));
 process.on("uncaughtException", (e) => console.error("[uncaughtException]", e && e.stack ? e.stack : e));
