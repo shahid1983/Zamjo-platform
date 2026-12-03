@@ -15,6 +15,37 @@ const path = require('path');
 
 const app = express();
 
+// ZAMJO_TOP_PRIORITY_WEBHOOK_V5
+const zamjoPriorityPayments = [];
+app.use((req, res, next) => {
+  const pathOnly = (req.originalUrl || req.url || "").split("?")[0];
+  if ((pathOnly === "/api/payments/upi-webhook" || pathOnly === "/api/payments/webhook") && req.method === "POST") {
+    const b = req.body || {};
+    const rec = {
+      id: "WH-" + Date.now().toString().slice(-5),
+      upi_id: "9873958438@mbk",
+      order_id: String(b.order_id || b.orderId || ""),
+      title: String(b.title || ""),
+      message: String(b.message || ""),
+      source: String(b.source || "macrodroid"),
+      status: "Confirmed",
+      payment_status: "Paid",
+      confirmed_at: new Date().toISOString()
+    };
+    zamjoPriorityPayments.unshift(rec);
+    if (typeof zamjoFinalOrders !== "undefined" && Array.isArray(zamjoFinalOrders) && rec.order_id) {
+      zamjoFinalOrders.forEach((o) => {
+        if (String(o.id) === rec.order_id) {
+          o.status = "Confirmed";
+          o.payment_status = "Paid";
+        }
+      });
+    }
+    return res.status(200).json({ ok: true, confirmed: true, payment: rec, payments: zamjoPriorityPayments });
+  }
+  next();
+});
+
 // ZAMJO_MACRODROID_WEBHOOK_READY_V4
 const zamjoConfirmedPayments = [];
 app.use((req, res, next) => {
