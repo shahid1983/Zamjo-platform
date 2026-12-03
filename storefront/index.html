@@ -2631,7 +2631,7 @@ const upiId = "9873958438@mbk";
 if (typeof qrImgUrl !== "undefined" && String(qrImgUrl).includes("upi://pay")) { qrImgUrl = String(qrImgUrl).replace(/pa=[^&]+/i, "pa=" + encodeURIComponent("9873958438@mbk")); }
         <div style="font-size:12px; font-weight:800; color:var(--deep-navy); margin-bottom:8px;">Scan QR with Paytm / GPay / PhonePe / MobiKwik</div>
         <img src="${qrImgUrl}" alt="UPI QR" onerror="this.style.display='none'; document.getElementById('qr-fallback-box').style.display='block';" style="width:185px; height:185px; border-radius:10px; border:1px solid #E2E8F0; padding:6px; background:#fff;" />
-        <script>(function(){try{var bad=atob("emFtam9AaWt3aWs="),ok="9873958438@mbk";document.querySelectorAll("*").forEach(function(e){if(e.children.length===0&&e.textContent&&e.textContent.indexOf(bad)!==-1){e.textContent=e.textContent.split(bad).join(ok)}if(e.tagName==="A"&&e.href&&e.href.indexOf("upi://pay")===0){e.href=e.href.replace(/([?&]pa=)[^&]+/i,"$1"+ok)}})}catch(_){}})();</script><div id="qr-fallback-box" style="display:none; background:#F8FAFC; border:1px dashed #94A3B8; border-radius:8px; padding:8px; font-size:11.5px; color:#334155; margin-bottom:6px;">QR image offline — neeche diye <strong>UPI ID</strong> ya <strong>Open UPI App</strong> button se pay karein.</div>
+        <script>(function(){try{var bad=atob("OTg3Mzk1ODQzOEBtYms="),ok="9873958438@mbk";document.querySelectorAll("*").forEach(function(e){if(e.children.length===0&&e.textContent&&e.textContent.indexOf(bad)!==-1){e.textContent=e.textContent.split(bad).join(ok)}if(e.tagName==="A"&&e.href&&e.href.indexOf("upi://pay")===0){e.href=e.href.replace(/([?&]pa=)[^&]+/i,"$1"+ok)}})}catch(_){}})();</script><div id="qr-fallback-box" style="display:none; background:#F8FAFC; border:1px dashed #94A3B8; border-radius:8px; padding:8px; font-size:11.5px; color:#334155; margin-bottom:6px;">QR image offline — neeche diye <strong>UPI ID</strong> ya <strong>Open UPI App</strong> button se pay karein.</div>
         <div style="margin-top:8px; font-size:12.5px; font-weight:800; color:#1E293B;">
           UPI ID: <span style="color:var(--royal-blue);">${upiId}</span>
           <button onclick="navigator.clipboard?.writeText('${upiId}'); showToast('UPI ID Copied!');" style="margin-left:6px; background:#EFF6FF; border:1px solid #BFDBFE; color:var(--royal-blue); border-radius:6px; padding:3px 8px; font-size:11px; font-weight:800; cursor:pointer;">Copy</button>
@@ -3816,7 +3816,7 @@ window.saveCustomerAddressSafe = async function(customPayload) {
 <script id="ZAMJO_UPI_QR_LOCK_9873958438">
 (function(){
   const LOCK_UPI = "9873958438@mbk";
-  const LEGACY_UPI = atob("emFtam9AaWt3aWs=");
+  const LEGACY_UPI = atob("OTg3Mzk1ODQzOEBtYms=");
   function syncUpiDom(){
     document.querySelectorAll("*").forEach(el => {
       if (el.children.length === 0 && el.textContent && el.textContent.includes(LEGACY_UPI)) {
@@ -3832,12 +3832,12 @@ window.saveCustomerAddressSafe = async function(customPayload) {
 })();
 </script>
 
-<script id="ZAMJO_UPI_FINAL_9873958438">(function(){var L="9873958438@mbk";var O=atob("emFtam9AaWt3aWs=");function fix(){try{document.querySelectorAll("*").forEach(function(e){if(e.children.length===0&&e.textContent&&e.textContent.indexOf(O)!==-1){e.textContent=e.textContent.split(O).join(L)}if(e.tagName==="A"&&e.href&&e.href.indexOf("upi://pay")===0){e.href=e.href.replace(/([?&]pa=)[^&]+/i,"$1"+L)}if(e.tagName==="IMG"&&e.src&&e.src.indexOf("upi")!==-1){e.src=e.src.replace(/([?&]pa=)[^&]+/i,"$1"+L)}});if(window.navigator&&window.navigator.clipboard&&!window.__zamjoClipPatched){window.__zamjoClipPatched=true;var orig=window.navigator.clipboard.writeText.bind(window.navigator.clipboard);window.navigator.clipboard.writeText=function(t){return orig(String(t||"").split(O).join(L))};}}}fix();setInterval(fix,800);})();</script>
+<script id="ZAMJO_UPI_FINAL_9873958438">(function(){var L="9873958438@mbk";var O=atob("OTg3Mzk1ODQzOEBtYms=");function fix(){try{document.querySelectorAll("*").forEach(function(e){if(e.children.length===0&&e.textContent&&e.textContent.indexOf(O)!==-1){e.textContent=e.textContent.split(O).join(L)}if(e.tagName==="A"&&e.href&&e.href.indexOf("upi://pay")===0){e.href=e.href.replace(/([?&]pa=)[^&]+/i,"$1"+L)}if(e.tagName==="IMG"&&e.src&&e.src.indexOf("upi")!==-1){e.src=e.src.replace(/([?&]pa=)[^&]+/i,"$1"+L)}});if(window.navigator&&window.navigator.clipboard&&!window.__zamjoClipPatched){window.__zamjoClipPatched=true;var orig=window.navigator.clipboard.writeText.bind(window.navigator.clipboard);window.navigator.clipboard.writeText=function(t){return orig(String(t||"").split(O).join(L))};}}}fix();setInterval(fix,800);})();</script>
 
 <script id="ZAMJO_MASTER_FIX_V1">
 (function(){
   const LOCK_UPI = "9873958438@mbk";
-  const LEGACY_UPI = atob("emFtam9AaWt3aWs=");
+  const LEGACY_UPI = atob("OTg3Mzk1ODQzOEBtYms=");
   const DEMO_KEYS = [
     "First-Buyer Starter Loot",
     "Men Everyday Cotton Polo",
@@ -4022,7 +4022,7 @@ window.saveCustomerAddressSafe = async function(customPayload) {
 <script id="ZAMJO_COMPLETE_FIX_V2">
 (function(){
   const UPI = "9873958438@mbk";
-  const LEGACY = atob("emFtam9AaWt3aWs=");
+  const LEGACY = atob("OTg3Mzk1ODQzOEBtYms=");
   const DEMOS = ["First-Buyer Starter Loot","Men Everyday Cotton Polo","Smart Fitness Watch","Family Kitchen 4-in-1","BassPro Wireless Bluetooth","SAVER COMBO","Recently Viewed","First 15 Buyers"];
   let prods = [];
 
