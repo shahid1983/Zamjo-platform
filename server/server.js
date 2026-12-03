@@ -14,6 +14,33 @@ const path = require('path');
 
 
 const app = express();
+
+// ZAMJO_GUEST_ORDERS_200_V1
+const zamjoGuestOrders = [];
+app.use((req, res, next) => {
+  const pathOnly = (req.originalUrl || req.url || "").split("?")[0];
+  if (pathOnly === "/api/customer/orders" && req.method === "POST") {
+    const b = req.body || {};
+    const ord = {
+      id: "ZMJ-" + Date.now().toString().slice(-5),
+      customer_name: String(b.customer_name || "Customer"),
+      phone: String(b.phone || "9999999999"),
+      address: String(b.address || "New Delhi-6"),
+      product_name: String(b.product_name || "ZAMJO Item"),
+      qty: Math.max(1, Number(b.qty || 1)),
+      total_amount: Number(b.total_amount || 299),
+      status: "Pending",
+      created_at: new Date().toISOString()
+    };
+    zamjoGuestOrders.unshift(ord);
+    return res.status(200).json({ ok: true, order: ord, orders: zamjoGuestOrders });
+  }
+  if (pathOnly === "/api/customer/orders" && req.method === "GET") {
+    return res.status(200).json({ ok: true, orders: zamjoGuestOrders });
+  }
+  next();
+});
+
 app.use(express.json({limit: "10mb"}));
 // ZAMJO_ALL_IN_ONE_200
 const zamjoAllInOneOrders = [];
