@@ -15,6 +15,56 @@ const path = require('path');
 
 const app = express();
 
+// ZAMJO_ABSOLUTE_FINAL_OVERRIDE_V6
+const __zamjoConfirmed = [];
+const __zamjoOrders = [];
+if (typeof app !== "undefined" && app && typeof app.use === "function") {
+  app.use((req, res, next) => {
+    const u = (req.originalUrl || req.url || "").split("?")[0];
+    if (u === "/api/payments/upi-webhook" || u === "/api/payments/webhook") {
+      if (req.method === "GET") {
+        return res.status(200).json({ ok: true, upi_id: "9873958438@mbk", confirmed: __zamjoConfirmed });
+      }
+      if (req.method === "POST") {
+        const b = req.body || {};
+        const item = {
+          id: "WH-" + Date.now().toString().slice(-5),
+          upi_id: "9873958438@mbk",
+          order_id: String(b.order_id || b.orderId || ""),
+          title: String(b.title || ""),
+          message: String(b.message || ""),
+          source: String(b.source || "macrodroid"),
+          status: "Confirmed",
+          payment_status: "Paid",
+          confirmed_at: new Date().toISOString()
+        };
+        __zamjoConfirmed.unshift(item);
+        return res.status(200).json({ ok: true, confirmed: true, payment: item, payments: __zamjoConfirmed });
+      }
+    }
+    if (u === "/api/customer/orders") {
+      if (req.method === "GET") return res.status(200).json({ ok: true, orders: __zamjoOrders });
+      if (req.method === "POST") {
+        const x = req.body || {};
+        const ord = {
+          id: "ZMJ-" + Date.now().toString().slice(-5),
+          customer_name: String(x.customer_name || "Customer"),
+          phone: String(x.phone || "9999999999"),
+          address: String(x.address || "New Delhi-6"),
+          product_name: String(x.product_name || "ZAMJO Item"),
+          qty: Math.max(1, Number(x.qty || 1)),
+          total_amount: Number(x.total_amount || 299),
+          status: "Pending",
+          created_at: new Date().toISOString()
+        };
+        __zamjoOrders.unshift(ord);
+        return res.status(200).json({ ok: true, order: ord, orders: __zamjoOrders });
+      }
+    }
+    next();
+  });
+}
+
 // ZAMJO_TOP_PRIORITY_WEBHOOK_V5
 const zamjoPriorityPayments = [];
 app.use((req, res, next) => {
