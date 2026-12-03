@@ -110,6 +110,15 @@ app.use((req, res, next) => {
 });
 
 const PORT = process.env.PORT || 5000;
+
+// ZAMJO_CRASH_GUARD_V1
+process.on("unhandledRejection", (err) => {
+  console.error("[ZAMJO unhandledRejection]", err && err.stack ? err.stack : err);
+});
+process.on("uncaughtException", (err) => {
+  console.error("[ZAMJO uncaughtException]", err && err.stack ? err.stack : err);
+});
+
 const JWT_SECRET = process.env.JWT_SECRET || 'zamjo_secret_2026';
 
 const pool = new Pool({
