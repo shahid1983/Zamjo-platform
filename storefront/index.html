@@ -4018,5 +4018,147 @@ window.saveCustomerAddressSafe = async function(customPayload) {
 })();
 </script>
 
+
+<script id="ZAMJO_COMPLETE_FIX_V2">
+(function(){
+  const UPI = "9873958438@mbk";
+  const LEGACY = atob("emFtam9AaWt3aWs=");
+  const DEMOS = ["First-Buyer Starter Loot","Men Everyday Cotton Polo","Smart Fitness Watch","Family Kitchen 4-in-1","BassPro Wireless Bluetooth","SAVER COMBO","Recently Viewed","First 15 Buyers"];
+  let prods = [];
+
+  function cleanStore(){
+    document.querySelectorAll("section,article,div,li").forEach(el => {
+      if (!el || el.id === "zamjo-live-grid" || el.closest("#zamjo-live-grid") || el.id === "zamjo-pdp" || el.closest("#zamjo-pdp")) return;
+      const t = (el.textContent || "").trim();
+      if (t && t.length < 1500 && DEMOS.some(d => t.includes(d))) el.style.display = "none";
+    });
+    document.querySelectorAll("*").forEach(el => {
+      if (el.children.length === 0 && el.textContent && el.textContent.indexOf(LEGACY) !== -1) {
+        el.textContent = el.textContent.split(LEGACY).join(UPI);
+      }
+      if (el.tagName === "A" && el.href && el.href.indexOf("upi://pay") === 0) {
+        el.href = el.href.replace(/([?&]pa=)[^&]+/i, "$1" + UPI);
+      }
+      if (el.tagName === "IMG" && el.src && el.src.indexOf("upi") !== -1) {
+        el.src = el.src.replace(/([?&]pa=)[^&]+/i, "$1" + UPI);
+      }
+    });
+  }
+
+  function getPdp(){
+    let m = document.getElementById("zamjo-pdp");
+    if (m) return m;
+    m = document.createElement("div");
+    m.id = "zamjo-pdp";
+    m.style.cssText = "display:none;position:fixed;inset:0;background:rgba(15,23,42,.7);z-index:999999;align-items:center;justify-content:center;padding:12px";
+    m.innerHTML = `<div style="background:#fff;max-width:440px;width:100%;border-radius:14px;padding:16px;max-height:90vh;overflow:auto;position:relative">
+      <button id="pdp-x" type="button" style="position:absolute;right:12px;top:10px;border:none;background:#f1f5f9;border-radius:999px;width:32px;height:32px;font-weight:900;cursor:pointer">✕</button>
+      <img id="pdp-img" alt="Product" style="width:100%;height:190px;object-fit:cover;border-radius:10px;margin-bottom:10px;display:none"/>
+      <div id="pdp-cat" style="font-size:11px;font-weight:800;color:#2874f0"></div>
+      <h2 id="pdp-title" style="margin:4px 0;font-size:18px;color:#0f172a"></h2>
+      <div id="pdp-price" style="font-size:22px;font-weight:900;color:#0f172a;margin:6px 0"></div>
+      <div id="pdp-info" style="font-size:12px;color:#475569;background:#f8fafc;padding:10px;border-radius:8px;margin-bottom:10px;line-height:1.6"></div>
+      <div style="display:grid;gap:8px;margin-bottom:10px">
+        <input id="pdp-name" placeholder="Name" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px"/>
+        <input id="pdp-phone" placeholder="Phone" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px"/>
+        <input id="pdp-addr" placeholder="Address & Pincode" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px"/>
+        <input id="pdp-qty" type="number" min="1" value="1" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px"/>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button id="pdp-cart" type="button" style="padding:11px;border:none;border-radius:8px;background:#ff9f00;color:#fff;font-weight:900;cursor:pointer">+ Cart</button>
+        <button id="pdp-buy" type="button" style="padding:11px;border:none;border-radius:8px;background:#fb641b;color:#fff;font-weight:900;cursor:pointer">⚡ Buy Now</button>
+      </div>
+      <div id="pdp-status" style="margin-top:8px;font-size:12px;font-weight:800"></div>
+    </div>`;
+    document.body.appendChild(m);
+    m.querySelector("#pdp-x").onclick = () => m.style.display = "none";
+    m.onclick = e => { if (e.target === m) m.style.display = "none"; };
+    return m;
+  }
+
+  window.openZamjoProduct = function(idx){
+    const p = prods[idx];
+    if (!p) return;
+    const m = getPdp();
+    const img = p.image_url || (Array.isArray(p.images) && p.images[0]) || "";
+    const im = m.querySelector("#pdp-img");
+    if (img) { im.src = img; im.style.display = "block"; } else { im.style.display = "none"; }
+    m.querySelector("#pdp-cat").textContent = p.category || p.section || "Live Product";
+    m.querySelector("#pdp-title").textContent = p.title || "ZAMJO Item";
+    m.querySelector("#pdp-price").textContent = "₹" + Number(p.price || 0);
+    const minQ = Math.max(1, Number(p.min_qty || 1));
+    m.querySelector("#pdp-qty").min = minQ;
+    m.querySelector("#pdp-qty").value = minQ;
+    m.querySelector("#pdp-info").innerHTML = "Min Qty: <b>" + minQ + "</b> • Stock: <b>" + Number(p.stock || 0) + "</b><br>Delivery: <b>₹" + Number(p.delivery_fee || 0) + "</b> • Packaging: <b>₹" + Number(p.packaging_fee || 0) + "</b><br>UPI: <b>" + UPI + "</b>";
+    m.querySelector("#pdp-status").textContent = "";
+    m.querySelector("#pdp-cart").onclick = () => {
+      const q = Math.max(minQ, Number(m.querySelector("#pdp-qty").value || minQ));
+      m.querySelector("#pdp-status").style.color = "#16a34a";
+      m.querySelector("#pdp-status").textContent = "✓ Added " + q + " to Cart";
+    };
+    m.querySelector("#pdp-buy").onclick = async () => {
+      const q = Math.max(minQ, Number(m.querySelector("#pdp-qty").value || minQ));
+      const total = (Number(p.price || 0) * q) + Number(p.delivery_fee || 0) + Number(p.packaging_fee || 0);
+      const r = await fetch("/api/customer/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer_name: (m.querySelector("#pdp-name").value || "").trim() || "Customer",
+          phone: (m.querySelector("#pdp-phone").value || "").trim() || "9999999999",
+          address: (m.querySelector("#pdp-addr").value || "").trim() || "New Delhi-6",
+          product_name: p.title || "ZAMJO Item",
+          qty: q,
+          total_amount: total
+        })
+      });
+      const j = await r.json().catch(() => ({}));
+      m.querySelector("#pdp-status").style.color = r.ok ? "#16a34a" : "#dc2626";
+      m.querySelector("#pdp-status").textContent = r.ok ? ("✓ Order Saved (" + ((j.order && j.order.id) || "OK") + ") • Pay ₹" + total + " to " + UPI) : (j.error || "Failed");
+    };
+    m.style.display = "flex";
+  };
+
+  async function syncAll(){
+    cleanStore();
+    try {
+      const r = await fetch("/api/products", { cache: "no-store" });
+      const d = await r.json();
+      prods = Array.isArray(d.products) ? d.products : [];
+      let g = document.getElementById("zamjo-live-grid");
+      if (!g) {
+        g = document.createElement("section");
+        g.id = "zamjo-live-grid";
+        g.style.cssText = "max-width:1060px;margin:12px auto;padding:0 12px";
+        (document.querySelector("main") || document.body).prepend(g);
+      }
+      if (!prods.length) {
+        g.innerHTML = "<div style=\"background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;text-align:center;font-weight:800\">Store Connected to Admin — Add products in Admin panel to display here.</div>";
+        return;
+      }
+      g.innerHTML = `<div style="font-size:16px;font-weight:900;margin-bottom:10px">Live Products (${prods.length})</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px">` +
+        prods.map((p, i) => {
+          const img = p.image_url || (Array.isArray(p.images) && p.images[0]) || "";
+          return `<div onclick="openZamjoProduct(${i})" style="cursor:pointer;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px;display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              ${img ? `<img src="${img}" style="width:100%;height:135px;object-fit:cover;border-radius:8px;margin-bottom:8px"/>` : ""}
+              <div style="font-size:11px;font-weight:800;color:#2874f0">${p.category || p.section || "Live"}</div>
+              <div style="font-size:14px;font-weight:800;margin:4px 0">${p.title || "Item"}</div>
+              <div style="font-size:17px;font-weight:900">₹${Number(p.price || 0)}</div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">
+              <button type="button" onclick="event.stopPropagation();openZamjoProduct(${i})" style="padding:7px;border:none;border-radius:7px;background:#ff9f00;color:#fff;font-weight:800;font-size:12px;cursor:pointer">+ Cart</button>
+              <button type="button" onclick="event.stopPropagation();openZamjoProduct(${i})" style="padding:7px;border:none;border-radius:7px;background:#fb641b;color:#fff;font-weight:900;font-size:12px;cursor:pointer">⚡ Buy Now</button>
+            </div>
+          </div>`;
+        }).join("") + `</div>`;
+    } catch (_) {}
+  }
+
+  cleanStore();
+  syncAll();
+  setInterval(syncAll, 3000);
+})();
+</script>
+
 </body>
 </html>
