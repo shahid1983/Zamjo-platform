@@ -609,6 +609,7 @@ async function ensureStep5Tables() {
 }
 
 async function initDatabase() {
+  try {
   const schemaPath = path.join(__dirname, 'schema.sql');
   const schemaSql = fs.readFileSync(schemaPath, 'utf8');
   await pool.query(schemaSql);
@@ -838,6 +839,7 @@ async function initDatabase() {
       ('FREESHIP', 'freeship', 49, 499, 49, '2027-12-31')
     `);
   }
+  } catch (e) {}
 }
 
 function requireCustomer(req, res, next) {
